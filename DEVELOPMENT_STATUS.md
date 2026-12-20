@@ -1,5 +1,11 @@
 # Development status
 
+## L1–L4 — v0.7.1 private candidate (2026-12-20)
+- Baseline `58ba00a`, develop. L1 `03249f3`, L2 `2237d77`, L3 `99d375c`. Exact supplied 216 template slots and Q18 matching; separate content and protocol hashes, no historical registry/Worker changes.
+- Private game `/candidate/v2/` and Inspector selectors; independent 4/2-round sessions, matched task seeds, gap worker and descriptive results. Ordinary 12/20 report unchanged. No real data collection.
+- Real Chromium: 20 main rounds (60 stimuli), all 12 Progress and 6 Long stimuli (including 3 × 120 s), interim reports, exit and zero workers; virtual 1000 allocations/lab, 100 seeds at each XP04 duration; real dense/gap prefix tests passed. See TEST_REPORT.md for evidence and outstanding acceptance.
+- Privately loaded on existing 8766 Inspector only. No public activation or changes to Mainweb, proxy, DNS/tunnel, other production services, or research ingress. Human/physical-device review and protocol approval PENDING.
+
 ## M0 — complete (2026-12-20)
 - Raspberry Pi 5 B rev 1.1, aarch64, 4 Cortex-A76 cores; Node 24.23.0, npm 12.2.3, Python 3.13.5, Chromium installed.
 - RAM 7.9 GiB, available 3.8 GiB; swap 1.9/2 GiB used; disk 160 GiB available. Keep build and test load low.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1-candidate.1 / extra-progress and extra-long draft.1 (private)
+- L1: supplied 216-slot log library with kind-specific selection and Q18 matched pools, independently seeded identifiers and local display traces.
+- L2: versioned private game with frozen historical allocation/report behavior and optional lab navigation.
+- L3: independent Progress/Long registries, gap Task Worker, shared-in-triad duration/seed, optional private ratings, interim reports and Inspector review.
+- L4: focused allocation, isolation, content, real-duration browser, security and resource acceptance; evidence indexed locally. No public or research activation.
+
 ## 0.6.0-draft.1
 - M0: audited host and established development constraints and isolated port candidate.
 - M1: seeded online progress engine and isolated worker protocol with causal tests.

@@ -1,5 +1,7 @@
 # ChronoGestalt / 时间统感
 
+Private v0.7.1 draft: SSH-forward port 8766, then open `http://127.0.0.1:8766/candidate/v2/` for the unchanged 12/20 structure with new logs and two independent Beta Extra labs. `http://127.0.0.1:8766/inspector/` offers review selectors and private exports. See `EXPERIMENT_PROTOCOL_v0.7.1.md`. Public default, historic hashes and research-off policy remain unchanged.
+
 Bilingual mode-B waiting-perception game. Active demo: `0.6.1-experience-draft.1`, preserving original `0.6.0-draft.1` research engineering baseline. No research uploads, accounts, external AI or telemetry.
 
 ```sh
