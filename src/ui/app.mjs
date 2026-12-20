@@ -39,6 +39,7 @@ function heading(eyebrow,title,description,parent=app) {
   if(description)el('p',description,parent,'lede');return h;
 }
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const extraDelay=(ms,signal)=>new Promise((resolve,reject)=>{if(signal.aborted){reject(Error('interrupted'));return;}const finish=()=>{signal.removeEventListener('abort',cancel);resolve();};const timer=setTimeout(finish,ms);const cancel=()=>{clearTimeout(timer);signal.removeEventListener('abort',cancel);reject(Error('interrupted'));};signal.addEventListener('abort',cancel,{once:true});});
 function actions(parent=app) {return el('div',undefined,parent,'actions');}
 function exitButton(parent=app) {button(tr('退出挑战','Exit challenge'),exit,parent,'quiet exit','exit');}
 function progress(parent=app,practice=false,phase='') {
@@ -120,8 +121,8 @@ async function play(practice) {
   try {
     for(const [index,condition] of trial.conditions.entries()) {
       check();const result=await playRun(condition,taskScreen(condition,practice),signal,owned.parameters);runs.push(result);
-      await delay(owned.parameters.completionMs);check();
-      if(index<2){gapScreen(practice,trial.conditions[index+1].label);await delay(owned.parameters.gapMs);check();}
+      await (owned.extra?extraDelay(owned.parameters.completionMs,signal):delay(owned.parameters.completionMs));check();
+      if(index<2){gapScreen(practice,trial.conditions[index+1].label);await (owned.extra?extraDelay(owned.parameters.gapMs,signal):delay(owned.parameters.gapMs));check();}
     }
     busy=false;if(!practice&&runs.some(run=>!run.quality.timingValid))throw Error('timing');answer(trial,runs,practice);
   } catch(error) {
@@ -179,7 +180,7 @@ function saveCard(stats){
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;const ctx=canvas.getContext('2d');ctx.fillStyle='#13222b';ctx.fillRect(0,0,1080,720);ctx.fillStyle='#74d6be';ctx.font='bold 30px sans-serif';ctx.fillText('CHRONOGESTALT / TIME IS FELT',64,75);ctx.fillStyle='#f3f6f1';ctx.font='bold 58px sans-serif';ctx.fillText(roleText(stats.role),64,170,950);ctx.font='30px sans-serif';ctx.fillText(tr(`完成 ${stats.completed} · 可区分 ${stats.distinctRounds} · 并列 ${stats.tieRounds}`,`${stats.completed} completed · ${stats.distinctRounds} distinct · ${stats.tieRounds} tied`),64,235,950);ctx.font='28px sans-serif';ctx.fillText(tr('本次选择描述 · 非心理诊断','Description of this session · Not a psychological diagnosis'),64,610,950);ctx.fillText(stats.reportVersion,64,670);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 }
 function showReport(){
- if(!session||!reportReady(session.responses.length))return;controller?.abort();screen('report','report-screen');if(isExtra()){const valid=session.responses.filter(row=>row.status==='valid'),ties=valid.filter(row=>row.tie).length;heading('BETA EXTRA',tr('本次体验回顾','Your experiment experience'),tr('结果仅描述本次体验，不影响等待类型报告。','These observations describe this experience only and do not affect your waiting profile.'));el('p',tr(`完成 ${valid.length} 轮 · 可区分 ${valid.length-ties} · 无法区分 ${ties}`,`${valid.length} completed · ${valid.length-ties} distinct · ${ties} indistinguishable`));const row=actions();if(session.responses.length<target)button(tr('继续实验','Resume experiment'),intro,row,'secondary','resume');button(tr('重玩','Play again'),()=>consent(session.mode),row,'primary','restart-extra');button(tr('返回首页','Return home'),landing,row,'secondary','restart');return;}const stats=makeProfile(session);session.reportShownAt??=[];session.reportShownAt.push({round:session.responses.length,at:performance.now(),version:stats.reportVersion});
+ if(!session||!reportReady(session.responses.length))return;controller?.abort();screen('report','report-screen');if(isExtra()){const valid=session.responses.filter(row=>row.status==='valid'),ties=valid.filter(row=>row.tie).length;heading('BETA EXTRA',tr('本次体验回顾','Your experiment experience'),tr('结果仅描述本次体验，不影响等待类型报告。','These observations describe this experience only and do not affect your waiting profile.'));el('p',tr(`完成 ${valid.length} 轮 · 可区分 ${valid.length-ties} · 无法区分 ${ties}`,`${valid.length} completed · ${valid.length-ties} distinct · ${ties} indistinguishable`));if(session.parameters.extraRatingsEnabled){const shown=valid.filter(item=>item.secondary?.ratings).length,answered=valid.reduce((sum,item)=>sum+Object.keys(item.secondary?.ratings?.answers??{}).length,0);el('p',tr(`可选体验问题：已答 ${answered} 项 · 跳过 ${shown*9-answered} 项`,`Optional experience items: ${answered} answered · ${shown*9-answered} skipped`),app,'muted');}const row=actions();if(session.responses.length<target)button(tr('继续实验','Resume experiment'),intro,row,'secondary','resume');button(tr('重玩','Play again'),()=>consent(session.mode),row,'primary','restart-extra');button(tr('返回首页','Return home'),landing,row,'secondary','restart');return;}const stats=makeProfile(session);session.reportShownAt??=[];session.reportShownAt.push({round:session.responses.length,at:performance.now(),version:stats.reportVersion});
  renderReport(stats);
 }
 export function renderReport(stats){

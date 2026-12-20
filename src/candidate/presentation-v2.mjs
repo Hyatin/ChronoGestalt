@@ -34,6 +34,6 @@ export function sceneV2(parent,condition,language){
  const panel=parent.lastElementChild;
  return frame=>{const result=render(frame);if(!frame.activityDelta||!logs.metadata())return result;
   const rows=panel.querySelectorAll('.log-line'),row=rows[rows.length-1];
-  return {...result,...logs.metadata(),displayAtMono:performance.now(),visibleRowCount:rows.length,truncated:row?row.scrollWidth>row.clientWidth:null};};
+  return {...result,...logs.metadata(),displayAtMono:performance.now(),visibleRowCount:rows.length,truncated:row?row.scrollWidth>row.clientWidth:null,textWidth:row?.scrollWidth??null,availableWidth:row?.clientWidth??null,font:row?getComputedStyle(row).font:null,language};};
 }
 export const runV2=(condition,render,signal,parameters)=>runStimulus(condition,render,signal,parameters,new URL('./feedback-worker.mjs',import.meta.url),new URL(condition.sourceProfile==='gap'?'./gap-task-worker.mjs':'./task-worker.mjs',import.meta.url));

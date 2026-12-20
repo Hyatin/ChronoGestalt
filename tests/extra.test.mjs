@@ -5,6 +5,7 @@ import {CANDIDATE,candidateHash,allocateCandidate} from '../src/candidate/regist
 import {CANDIDATE_V2,candidateV2Hash,allocateV2} from '../src/candidate/registry-v2.mjs';
 import {virtualTrace} from '../src/candidate/virtual.mjs';
 import {feedbackInitValid} from '../src/candidate/feedback.mjs';
+import {candidateStrategy} from '../src/candidate/strategies.mjs';
 test('versioned allocation preserves historic configs and isolates both extra registries',async()=>{
  assert.equal(CANDIDATE.version,'0.7.0-candidate.1');assert.deepEqual(CANDIDATE_V2.questions,CANDIDATE.questions);
  assert.equal(new Set(await Promise.all([candidateHash(),candidateV2Hash(),extraHash('progress'),extraHash('long')])).size,4);
@@ -23,3 +24,7 @@ test('gap prefix, P13 activity/ablation and budget activation (100 seeds)',()=>{
   if(seed===0){for(const profile of ['dense','gap'])for(const durationMs of [3000,8000]){const opts={activity:time=>sourceActive(profile,time)},short=virtualTrace(condition,{...opts,durationMs}),long=virtualTrace(condition,{...opts,durationMs:120000});assert.deepEqual(short.frames.filter(frame=>frame.state==='running'),long.frames.filter(frame=>frame.elapsedMs<durationMs));}}
  }assert.equal(activityDifferent,100);console.log('XP04 budget threshold proxy:',JSON.stringify({activated:budget.filter(v=>v>0).length,meanMs:budget.reduce((sum,v)=>sum+v,0)/100}));
 });
+test('XP04 budget factor at every registered T, 100 seeds each',()=>{
+ for(const duration of [22000,26000,30000]){let activated=0,totalSteps=0,activeSteps=0;for(let seed=0;seed<100;seed++){const c=allocateExtra('progress',seed).find(row=>row.questionId==='XP04').conditions.find(row=>row.id==='A'),strategy=candidateStrategy(c.config.id,c.config.params,c.progressSeed);let progress=0,count=0;for(let time=250;time<duration;time+=250){const factor=.65+.35*Math.min(1,(c.config.params.c-progress)/c.config.params.reserveSoft);if(factor<1){count++;activeSteps++;}totalSteps++;progress=strategy.update(time,logical=>{for(let eventTime=Math.max(25,logical-975);eventTime<=logical;eventTime+=25)if(sourceActive('gap',eventTime))return true;return false;});}if(count)activated++;}assert.ok(activated>50);console.log('XP04 actual factor (virtual)',JSON.stringify({duration,activated,meanActiveMs:activeSteps*250/100,activeFraction:activeSteps/totalSteps}));}
+});
+test('300 second and extreme virtual long waits complete only at terminal',()=>{const trial=allocateExtra('long',1)[0];for(const condition of trial.conditions){const trace=virtualTrace(condition,{durationMs:300000});assert.equal(trace.frames.at(-1).progress,1);assert.ok(trace.frames.slice(0,-1).every(frame=>frame.progress<1));const long=candidateStrategy(condition.config.id,condition.config.params,condition.progressSeed);assert.ok(long.update(3600000,()=>true)<1);}});
