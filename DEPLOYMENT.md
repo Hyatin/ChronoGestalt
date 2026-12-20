@@ -1,4 +1,15 @@
-# ChronoGestalt preview deployment (v0.6.2)
+# ChronoGestalt preview deployment
+
+## 0.7.2-preview.1 — live release, 2026-12-21
+
+- Authorized deployment completed at `https://hyatin.com/chronogestalt/` (308 canonical slashless URL, then 200). Public health verifies version and researchEnabled=false. Four entrances visible; full standard and representative Extra real HTTPS playback passed. See TEST_REPORT.md and SECURITY_AUDIT_v0.7.2.md for exact coverage and limits.
+- Immutable game-only `/preview-072/` asset tree, explicit exact proxy/backend GET allowlists; 39 SHA-256 comparisons PASS. Build refuses to overwrite an existing release manifest. Private candidate/Inspector remain independently served on loopback 8766 through SSH forwarding only.
+- Backup: `/home/hyatin/Mainweb/backup/chronogestalt-v072-20261221/` includes previous route, build IDs, scoped configs and build log (no secrets). Previous Next build retained at `/opt/mainweb/cookwhat-1.3.0-752085c-562cb6aa4082/.next.bak-chronogestalt-v072-20261221`. Old BUILD_ID `DY9yHC9FcjtQzJ6zmZzs7`, new `PwYITqNH5BjCQmZJLHirb`. Separate staged build `.next.cg-v072` verified on 8876 before promotion; listener stopped afterward.
+- Activation: `deploy/activate-preview-072.sh`; user service drop-in `~/.config/systemd/user/chronogestalt.service.d/72-preview.conf` selects `--preview-072` without changing the existing base service or enabling research. Only scoped Mainweb route/build and Chrono service changed; no DNS/tunnel/CookWhat configuration changes. First activation failed on unavailable stop permission and restored previous public release; corrected activation succeeded using authorized restart. Final backend reload briefly returned 502 before recovery and asset/security recheck.
+- Rollback: on the deployment host run `bash deploy/rollback-preview-072.sh`. Script verifies both build IDs and the drop-in, preserves displaced new build, restores the previous R0-secured route/build, removes preview activation, restarts the two necessary services, and checks local health/private denials. Verify HTTPS health and private 404s again afterward. Full rollback of the successful live release NOT RUN to avoid undoing requested deployment; first activation failure restoration was verified. Do not use any pre-R0 historical rollback instructions.
+- No participant uploads, research records, telemetry or recruitment. No main merge. Source and acceptance documentation are private; raw evidence remains local.
+
+## Historical v0.6.2 deployment (superseded by R0; not current instructions)
 
 - Node 24, no third-party packages; `npm ci --offline --ignore-scripts`, `npm test`. `npm start` starts on `127.0.0.1:8765`; no public port. Local game `/` or `/chronogestalt/`, inspector `/inspector/` or `/chronogestalt/inspector/`.
 - Public HTTPS: `https://hyatin.com/chronogestalt/` and `https://hyatin.com/chronogestalt/inspector/` (existing Next.js trailing-slash canonicalization redirects to slashless URLs). Dedicated assets and three JSON endpoints under prefix; `X-Robots-Tag: noindex, nofollow`; no-store and CSP. Non-GET denied, including HEAD. No database or internal routes. No participant storage/uploads, regardless of research environment flags.

@@ -1,5 +1,11 @@
 # Development status
 
+## 0.7.2-preview.1 — 2026-12-21
+- M1 `0cd2c8c`: PASS, 128-bit state repair and historical allocation equivalence, 11 domains ×1M + roots, zero observed collisions; P13 and real dual-Worker prefixes PASS.
+- M2 `200cebd`: PASS, versioned compact fixed ABC layout, four entrances, all 216 templates unchanged; new private `/candidate/v072/` and separate public game-only asset tree. Read `EXPERIMENT_PROTOCOL_v0.7.2.md` and `STRATEGY_SPEC_v0.7.2-preview.1.md`.
+- M3 PASS: 47/47 Node regressions; full actual Chromium 12/20/4/2 (114 scored stimuli), no timing-invalid, peak two/exit zero Worker count. All 72 Q18 templates ×7 sizes and 144 rich templates ×4 sizes; Q18 actual 300 logs/12 real stimuli at 320/375/390/1280, no clipping. Restored test fixture from first 11 actually completed responses and new real rounds 12–20 to validate stage reporting and ideal replay. Keyboard, touch, theme/language, tie/reselect, background interruption PASS. Evidence local only, see TEST_REPORT.md.
+- M4 PASS: authorized live release at `https://hyatin.com/chronogestalt/`; HTTPS reports 0.7.2-preview.1 and research false. All 39 release asset hashes match; 48 proxy/backend denials, POST403, noindex/no-store. Actual public standard 12/36, representative Progress/Long rounds and 320×640 touch/keyboard flow PASS. Full 20 and complete labs tested privately; public repetitions NOT RUN. R0-safe rollback retained, evidence indexed locally. Formal research activation/recruitment remains PENDING; no automatic main merge.
+
 ## v0.7.1-candidate.3 — same-screen ABC and randomization audit (2026-12-20)
 - PASS: new private board `.3` with 128-bit root, independent unbiased allocation streams and same-screen sequential real playback for standard/full/Progress/Long. Historic `.1` and presentation-only `.2` routes and protocol hashes retained. No stimulus, timing, Worker, content or report-rule changes.
 - PASS: 4,000,000 streamed virtual allocations, 572 χ² tests, no Bonferroni rejection, no observed root/paired-control failures. Legacy downstream 32-bit derived seed collision excess and small Pearson signal documented rather than suppressed. See `RANDOMIZATION_AUDIT.md` and private aggregate JSON.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2-preview.1 (2026-12-21)
+- M1: versioned SHA-256-derived 128-bit task/progress/activity/log states, preserve audited allocation and historical numeric-seed replay. Strict new Worker DTOs, intentional matched states, no duration leakage; 11 × 1M domain checks plus roots, zero observed state collisions.
+- M2: fixed ABC sequential card layout in all four challenges; readable uniform logs, pending placeholders, static completion, prominent bilingual instructions and in-place ranking. Independent preview protocol hashes; no question/duration/strategy/report redefinition.
+- M3: real 12/20/4/2 sessions, actual Q18 at four viewports, seven layout sizes, all 216 templates, keyboard/touch, all six rankings/tie/reselect, intermediate reporting, background/exit cleanup; 47 tests pass. See TEST_REPORT.md.
+- M4: authorized experience-only public preview, independent exact game-only asset namespace, restrictive proxy + backend, no research collection. Staged deployment and R0-safe rollback scripts, no DNS/tunnel changes.
+
 ## 0.7.1-candidate.2/.3 and extra draft.2/.3 (private only)
 - Same-screen sequential ABC card presentation, frozen completed cards, direct in-place ranking/reselect/tie and single-action next/report; mobile stacking and width-adaptive matched log text, no content change. Presentation-only `.2` remains separately reproducible.
 - `.3`: 128-bit browser CSPRNG root, labeled SHA-256 domains, xoshiro128** / rejection-sampled Fisher–Yates, canonical per-question draws; preserve uint32 Worker interfaces and paired/shared controls. Four million virtual allocation audit, targeted real browser and boundary evidence; independent hashes, no public deployment or research collection.
