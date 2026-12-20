@@ -5,7 +5,7 @@ self.onmessage=({data,ports})=>{
   if(data?.type==='CANCEL'){stop('TASK_CANCELLED');return;}
   if(!exact(data,['type','runId','durationMs','taskSeed'])||data.type!=='INIT'||!runValid(data.runId)||!seedValid(data.taskSeed)||!Number.isFinite(data.durationMs)||data.durationMs<100||data.durationMs>3600000||ports.length!==1){self.postMessage({type:'REJECT',reason:'invalid-init'});return;}
   const {runId,durationMs,taskSeed}=data,port=ports[0],source=activitySource(runId,taskSeed),start=performance.now();
-  const send=event=>{port.postMessage(event);self.postMessage({type:'TASK_TRACE',runId,elapsedMs:performance.now()-start,event});};
+  const send=event=>{port.postMessage(event);self.postMessage({type:'TASK_TRACE',runId,elapsedMs:performance.now()-start,absoluteMs:performance.timeOrigin+performance.now(),event});};
   let done=false;
   send({type:'TASK_START',runId});
   const timer=setInterval(()=>send(source()),25);

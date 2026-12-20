@@ -1,0 +1,4 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from '../src/server.mjs';
+test('demo-only HTTP health, assets and blocked writes',async()=>{const server=createServer();await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});try{const base=`http://127.0.0.1:${server.address().port}`;assert.deepEqual(await fetch(base+'/api/health').then(response=>response.json()),{status:'ok',demoOnly:true,researchEnabled:false});assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/engine/task-worker.mjs')).status,200);assert.equal((await fetch(base+'/api/sessions',{method:'POST',body:'{}'})).status,403);assert.equal((await fetch(base+'/data/store.mjs')).status,404);assert.equal((await fetch(base+'/.env')).status,404);}finally{await new Promise(resolve=>server.close(resolve));}});

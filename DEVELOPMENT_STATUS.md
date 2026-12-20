@@ -27,3 +27,8 @@
 - SQLite WAL schema, local synthetic-only store, hashed independent credentials, transactional ordered idempotent submissions, withdrawal and local JSONL/CSV export CLI. HTTP write endpoints remain denied.
 - `npm test`: 4 test files passed. Formal API, schema completeness, offline retry/rate limiting not approved or implemented; no collection.
 - Next: M5 browser and isolation acceptance.
+
+## M5 — acceptance checkpoint (partial)
+- 11 unit/integration tests PASS; all 60 shortened browser stimuli PASS, 12+8 accelerated UI and report PASS. Browser startup CDP targeted extension accidentally; corrected target selection. Fixed negative frame latency caused by RAF timestamps.
+- Full-length runs, actual mobile/desktop devices, formal data ingress, keyboard and memory slope remain unverified. See TEST_REPORT.md.
+- Next: M6 private deployment candidate, without installing service.
