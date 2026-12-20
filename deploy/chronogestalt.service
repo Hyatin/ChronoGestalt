@@ -1,5 +1,5 @@
 [Unit]
-Description=ChronoGestalt private demonstration
+Description=ChronoGestalt loopback-only research preview
 After=network.target
 
 [Service]

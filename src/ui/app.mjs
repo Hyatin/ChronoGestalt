@@ -27,7 +27,7 @@ function settings(locked=false) {
   themeButton.textContent=theme==='dark'?'☾':'☀';themeButton.setAttribute('aria-label',tr('切换明暗主题','Switch light/dark theme'));
   motionButton.textContent=reducedMotion?'—':'≈';motionButton.setAttribute('aria-pressed',String(reducedMotion));motionButton.setAttribute('aria-label',tr('减少动态效果','Reduce motion'));
   for(const node of [languageButton,themeButton,motionButton])node.disabled=locked;
-  document.querySelector('#footer-note').textContent=tr('独立探索 · 仅本地演示','Independent exploration · Local demo only');
+  document.querySelector('#footer-note').textContent=tr('独立探索 · 非正式实验预览','Independent exploration · Research preview only');
 }
 function screen(name, className='') {app.replaceChildren();app.dataset.screen=name;app.className=className;return app;}
 function heading(eyebrow,title,description,parent=app) {

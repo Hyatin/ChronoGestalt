@@ -1,7 +1,7 @@
 import {PARAMETERS} from '../experiments/registry.mjs';
 export function runStimulus(condition,render,signal,parameters=PARAMETERS){
  return new Promise((resolve,reject)=>{
-  const runId=crypto.randomUUID(),task=new Worker('/engine/task-worker.mjs',{type:'module'}),feedback=new Worker('/engine/feedback-worker.mjs',{type:'module'}),{port1,port2}=new MessageChannel();
+  const runId=crypto.randomUUID(),task=new Worker(new URL('../engine/task-worker.mjs',import.meta.url),{type:'module'}),feedback=new Worker(new URL('../engine/feedback-worker.mjs',import.meta.url),{type:'module'}),{port1,port2}=new MessageChannel();
   const trace=[],taskTrace=[],visible=[],longTasks=[];let pending=[],raf=0,ended=false,terminal=null,taskTerminal=null,visibleStart=null,visibleEnd=null,receivedAt=null,lastSeq=0,observer;
   const cleanup=()=>{task.terminate();feedback.terminate();cancelAnimationFrame(raf);clearTimeout(watchdog);observer?.disconnect();signal.removeEventListener('abort',abort);document.removeEventListener('visibilitychange',visibility);};
   const abort=()=>{if(ended)return;ended=true;cleanup();reject(Error('interrupted'));};
