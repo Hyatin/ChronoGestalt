@@ -4,15 +4,15 @@ import {LABELS, ranking, indistinguishable, profile} from './game-model.mjs';
 import {sceneView} from './scene.mjs';
 import {runStimulus} from './run.mjs';
 
-let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView, idealConfig=null,extraOptions=[];
-export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);idealConfig=options.ideal??null;extraOptions=options.extras??[];landing();}
+let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView, idealConfig=null,extraOptions=[],roundBoard=null;
+export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);idealConfig=options.ideal??null;extraOptions=options.extras??[];roundBoard=options.roundBoard??null;landing();}
 const isExtra=()=>!!session?.extra;
 const reportReady=count=>isExtra()?count>0:canFinish(count);
 const app = document.querySelector('#app');
 const languageButton = document.querySelector('#language');
 const themeButton = document.querySelector('#theme');
 const motionButton = document.querySelector('#motion');
-let language = 'zh', session = null, controller = null, attempt = 0, target = 12, busy = false;
+let language = 'zh', session = null, controller = null, attempt = 0, target = 12, busy = false,startGeneration=0;
 let theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 let reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tr = (zh,en) => language === 'zh' ? zh : en;
@@ -51,7 +51,7 @@ function progress(parent=app,practice=false,phase='') {
   for(let index=0;index<target;index++){const part=el('i',undefined,track,index<count?'done':'');if(index===count&&!practice)part.classList.add('current');}
 }
 function landing() {
-  controller?.abort();session=null;busy=false;settings();screen('landing','landing');
+  controller?.abort();session=null;busy=false;startGeneration++;settings();screen('landing','landing');
   const hero=el('div',undefined,app,'hero');const copy=el('div',undefined,hero,'hero-copy');
   heading('THE WAITING LAB  /  01',tr('你的时间感，可靠吗？','How reliable is your sense of time?'),tr('同样是等待，为什么有时飞快，有时漫长？用直觉探索你的等待感知。','Why does one wait fly by while another drags on? Explore how waiting feels to you.'),copy);
   el('p','Time is measured. Waiting is felt.',copy,'tagline');
@@ -73,13 +73,13 @@ function consent(mode) {
   const row=actions();button(tr('同意并继续','Agree and continue'),()=>start(mode),row,'primary','agree');button(tr('返回','Back'),landing,row,'secondary');
 }
 async function start(mode) {
-  const created=makeSession(mode,language,gameProtocol);session=created;target=created.extra?created.trials.length:mode==='simple'?12:20;settings(true);
-  created.presentation={theme,reducedMotion,sceneVersion:gameProtocol.parameters.sceneVersion,uiVersion:'0.6.3-r1',tutorialShownAt:performance.now()};
+  if(busy)return;busy=true;const generation=++startGeneration;let created;try{const pending=makeSession(mode,language,gameProtocol);created=pending instanceof Promise?await pending:pending;}catch{if(generation===startGeneration)landing();return;}if(generation!==startGeneration)return;busy=false;session=created;target=created.extra?created.trials.length:mode==='simple'?12:20;settings(true);
+  created.presentation={theme,reducedMotion,sceneVersion:gameProtocol.parameters.sceneVersion,uiVersion:created.parameters.presentationVersion??'0.6.3-r1',tutorialShownAt:performance.now()};
   created.configHash=await (created.extra?hashProtocol(created):hashProtocol());if(session!==created)return;
   screen('tutorial','center-screen');heading(tr('挑战指南','HOW TO PLAY'),tr('只需要相信直觉','Trust your intuition'),created.extra?tr('不要计时，也不必寻找规律。','No need to count time or look for patterns.'):tr('先做一次短练习。不要计时，也不必寻找规律。','Try one short practice round. No need to count time or look for patterns.'));
   const steps=el('div',undefined,app,'tutorial-steps');
   if(created.extra&&created.parameters.extraRatingsEnabled)el('p',tr('排序后可选择补充体验评分，所有问题均可跳过。','After ranking, optional experience ratings can all be skipped.'),app,'muted');
-  for(const [index,pair] of [[tr('观看 A、B、C','Watch A, B, C'),tr('三个任务依次出现。','Three tasks play in sequence.')],[tr('选出感觉最快','Choose the quickest'),tr('凭感觉点选一张卡片。','Tap the card that felt quickest.')],[tr('再选感觉最慢','Choose the slowest'),tr('如果无法区分，也可以跳过判断。','If indistinguishable, you can say so.')]].entries()){
+  for(const [index,pair] of [[tr('观看 A、B、C','Watch A, B, C'),roundBoard?tr('三张卡片同屏，任务依次运行。','Three cards stay on screen; tasks run one at a time.'):tr('三个任务依次出现。','Three tasks play in sequence.')],[tr('选出感觉最快','Choose the quickest'),tr('凭感觉点选一张卡片。','Tap the card that felt quickest.')],[tr('再选感觉最慢','Choose the slowest'),tr('如果无法区分，也可以跳过判断。','If indistinguishable, you can say so.')]].entries()){
     const step=el('div',undefined,steps,'tutorial-step');el('span',`0${index+1}`,step,'card-index');el('strong',pair[0],step);el('p',pair[1],step);
   }
   const row=actions();if(created.extra)button(tr('开始实验','Start experiment'),intro,row,'primary','start-extra');else button(tr('开始练习','Start practice'),()=>play(true),row,'primary','practice');exitButton(row);
@@ -119,12 +119,14 @@ async function play(practice) {
   const runs=[];let hidden=false;const visibility=()=>{if(document.hidden)hidden=true;};document.addEventListener('visibilitychange',visibility);
   const check=()=>{if(signal.aborted||document.hidden||hidden||session!==owned)throw Error('interrupted');};
   try {
+    let board=null;
+    if(roundBoard){screen('stimulus','game-screen board-screen');progress(app,practice,tr('观察中','OBSERVE'));board=roundBoard(app,trial,language,renderScene);exitButton(actions());}
     for(const [index,condition] of trial.conditions.entries()) {
-      check();const result=await playRun(condition,taskScreen(condition,practice),signal,owned.parameters);runs.push(result);
-      await (owned.extra?extraDelay(owned.parameters.completionMs,signal):delay(owned.parameters.completionMs));check();
-      if(index<2){gapScreen(practice,trial.conditions[index+1].label);await (owned.extra?extraDelay(owned.parameters.gapMs,signal):delay(owned.parameters.gapMs));check();}
+      check();const result=await playRun(condition,board?board.start(condition.label):taskScreen(condition,practice),signal,owned.parameters);runs.push(result);board?.finish(condition.label);
+      await (board||owned.extra?extraDelay(owned.parameters.completionMs,signal):delay(owned.parameters.completionMs));check();
+      if(index<2){if(board)board.gap();else gapScreen(practice,trial.conditions[index+1].label);await (board||owned.extra?extraDelay(owned.parameters.gapMs,signal):delay(owned.parameters.gapMs));check();}
     }
-    busy=false;if(!practice&&runs.some(run=>!run.quality.timingValid))throw Error('timing');answer(trial,runs,practice);
+    busy=false;if(!practice&&runs.some(run=>!run.quality.timingValid))throw Error('timing');answer(trial,runs,practice,board);
   } catch(error) {
     if(session!==owned||signal.aborted){if(owned.extra&&!practice){owned.interruptions??=[];owned.interruptions.push({orderIndex:trial.orderIndex,reason:'abort',runs});}return;}busy=false;screen('interrupted','center-screen');heading(tr('技术中断','TECHNICAL INTERRUPTION'),tr('这一轮需要重新体验','This round was interrupted'),tr('本轮不会生成有效排序。','No valid ranking will be saved for this attempt.'));
     if(!practice){owned.interruptions??=[];owned.interruptions.push({orderIndex:trial.orderIndex,reason:error.message,runs});}
@@ -136,8 +138,25 @@ function record(trial,response) {
   const row={orderIndex:trial.orderIndex,questionId:trial.questionId,block:trial.block,scene:trial.scene,protocol:session.protocol,protocolHash:session.configHash,recordedAtMono:performance.now(),...response};session.responses.push(row);
   document.dispatchEvent(new CustomEvent('cg:trial-recorded',{detail:{orderIndex:row.orderIndex,questionId:row.questionId,scene:row.scene,protocol:row.protocol,status:row.status,groups:row.groups,runs:row.runs.map(run=>({label:run.label,scene:run.scene,durationMs:run.durationMs,visibleElapsedMs:run.visibleElapsedMs,taskElapsedMs:run.taskElapsedMs,completionLatencyMs:run.completionLatencyMs,timingValid:run.quality.timingValid,precomplete:run.precompleteProgress,complete:run.trace.at(-1)?.progress===1,actualActivityHz:run.actualActivityHz}))}}));
 }
-function answer(trial,runs,practice) {
+function answer(trial,runs,practice,board=null) {
   const started=performance.now();let fastest=null,slowest=null,groups=null,secondary={},submitted=false,reselectCount=0;
+  const submit=(next=intro)=>{if(submitted)return;submitted=true;if(!practice)record(trial,{status:'valid',groups,responseMs:performance.now()-started,fastest,slowest,tie:groups.length===1,reselectCount,secondary,runs});next();};
+  if(board){
+    app.dataset.screen='answer';app.querySelector('.game-progress .muted').textContent=tr('直觉选择','YOUR IMPRESSION');
+    const redrawBoard=()=>{
+      board.choose({fastest,slowest,groups,select:label=>{if(groups||label===fastest)return;if(fastest===null)fastest=label;else{slowest=label;groups=ranking(fastest,slowest);}redrawBoard();}});
+      board.controls.replaceChildren();const row=actions(board.controls);
+      if(!groups)button(tr('这三次感觉差不多',"Can't tell them apart"),()=>{fastest=null;slowest=null;groups=indistinguishable();redrawBoard();},row,'quiet','indistinguishable');
+      if(fastest!==null||groups)button(tr('重选','Change choice'),()=>{reselectCount++;fastest=null;slowest=null;groups=null;secondary={};redrawBoard();},row,'quiet','change-choice');
+      if(groups){
+        if(!practice)metricPanel(trial,secondary,board.controls);
+        const navigation=actions(board.controls),count=session.responses.length+1;
+        if(practice)button(tr('继续挑战','Continue challenge'),()=>submit(),navigation,'primary','continue');
+        else if(count<target){button(tr('开始下一轮','Start next round'),()=>submit(()=>{attempt=0;play(false);}),navigation,'primary','continue');if(reportReady(count))button(tr('查看报告','View report'),()=>submit(showReport),navigation,'secondary','view-report');}
+        else button(tr('查看报告','View report'),()=>submit(showReport),navigation,'primary','continue');
+      }
+    };redrawBoard();board.prompt.scrollIntoView({block:'nearest',behavior:'instant'});return;
+  }
   const redraw=()=>{
     screen('answer','game-screen');progress(app,practice,tr('直觉选择','YOUR IMPRESSION'));
     const step=fastest===null?1:2;const complete=groups!==null;
@@ -148,16 +167,16 @@ function answer(trial,runs,practice) {
     const row=actions();
     if(!complete)button(tr('这三次感觉差不多',"Can't tell them apart"),()=>{fastest=null;slowest=null;groups=indistinguishable();redraw();},row,'quiet','indistinguishable');
     if(fastest!==null||complete)button(tr('重选','Change choice'),()=>{reselectCount++;fastest=null;slowest=null;groups=null;secondary={};redraw();},row,'quiet','change-choice');
-    if(complete){if(!practice)metricPanel(trial,secondary);button(tr('继续挑战','Continue challenge'),()=>{if(submitted)return;submitted=true;if(!practice)record(trial,{status:'valid',groups,responseMs:performance.now()-started,fastest,slowest,tie:groups.length===1,reselectCount,secondary,runs});intro();},actions(),'primary','continue');}
+    if(complete){if(!practice)metricPanel(trial,secondary);button(tr('继续挑战','Continue challenge'),()=>submit(),actions(),'primary','continue');}
     exitButton(actions());
     queueMicrotask(()=>{const node=document.querySelector('.answer-card:not(:disabled)')||document.querySelector('#continue');node?.focus({preventScroll:true});});
   };redraw();
 }
 const METRICS={activity:['活动感','Activity'],anxiety:['焦虑感','Anxiety'],trust:['信任感','Trust'],preference:['偏好','Preference'],understanding:['理解度','Understanding'],load:['负荷感','Mental load'],cancel:['取消倾向','Urge to cancel']};
-function metricPanel(trial,secondary) {
-  if(isExtra()){if(!session.parameters.extraRatingsEnabled)return;const panel=el('details',undefined,app,'metric-panel');el('summary',tr('可选：补充你的体验','Optional: tell us how it felt'),panel);secondary.ratings??={shownAt:performance.now(),answers:{}};for(const label of LABELS)for(const [key,zh,en] of [['impatience','等待时我有多不耐烦？','How impatient did you feel while waiting?'],['confidence','我有多相信系统仍在正常工作？','How confident were you that the system was still working?'],['trust','这个反馈界面有多可信？','How trustworthy did this feedback seem?']]){const group=el('div',undefined,panel,'metric-group');el('p',`${label} · ${tr(zh,en)} (0–6)`,group);const scale=el('div',undefined,group,'scale'),id=`${label}.${key}`;for(let value=0;value<=6;value++){const chip=button(String(value),()=>{const answers=secondary.ratings.answers;if(answers[id]?.value===value)delete answers[id];else answers[id]={value,at:performance.now()};for(const node of scale.children)node.setAttribute('aria-pressed',String(Number(node.textContent)===answers[id]?.value));},scale,'chip');chip.setAttribute('aria-pressed',String(secondary.ratings.answers[id]?.value===value));}}return;}
+function metricPanel(trial,secondary,parent=app) {
+  if(isExtra()){if(!session.parameters.extraRatingsEnabled)return;const panel=el('details',undefined,parent,'metric-panel');el('summary',tr('可选：补充你的体验','Optional: tell us how it felt'),panel);secondary.ratings??={shownAt:performance.now(),answers:{}};for(const label of LABELS)for(const [key,zh,en] of [['impatience','等待时我有多不耐烦？','How impatient did you feel while waiting?'],['confidence','我有多相信系统仍在正常工作？','How confident were you that the system was still working?'],['trust','这个反馈界面有多可信？','How trustworthy did this feedback seem?']]){const group=el('div',undefined,panel,'metric-group');el('p',`${label} · ${tr(zh,en)} (0–6)`,group);const scale=el('div',undefined,group,'scale'),id=`${label}.${key}`;for(let value=0;value<=6;value++){const chip=button(String(value),()=>{const answers=secondary.ratings.answers;if(answers[id]?.value===value)delete answers[id];else answers[id]={value,at:performance.now()};for(const node of scale.children)node.setAttribute('aria-pressed',String(Number(node.textContent)===answers[id]?.value));},scale,'chip');chip.setAttribute('aria-pressed',String(secondary.ratings.answers[id]?.value===value));}}return;}
   if(!trial.metric&&!['Q09','Q10'].includes(trial.questionId))return;
-  const panel=el('details',undefined,app,'metric-panel');el('summary',tr('可选 · 补充感受','Optional · Additional impressions'),panel);
+  const panel=el('details',undefined,parent,'metric-panel');el('summary',tr('可选 · 补充感受','Optional · Additional impressions'),panel);
   function chips(label,get,set){const group=el('div',undefined,panel,'metric-group');el('p',label,group);const scale=el('div',undefined,group,'scale');for(const value of [1,2,3,4,5,6,7]){const chip=button(String(value),()=>{set(get()===value?null:value);for(const node of scale.children)node.setAttribute('aria-pressed',String(Number(node.textContent)===get()));},scale,'chip');chip.setAttribute('aria-pressed',String(get()===value));}}
   if(trial.metric){const name=METRICS[trial.metric];chips(tr(`${name[0]}（低 → 高）`,`${name[1]} (low → high)`),()=>secondary[trial.metric],value=>secondary[trial.metric]=value);}
   if(['Q09','Q10'].includes(trial.questionId))for(const label of LABELS)chips(tr(`动画 ${label} 等待感（短 → 长）`,`Animation ${label} perceived wait (short → long)`),()=>secondary.wait?.[label],value=>{secondary.wait??={};secondary.wait[label]=value;});
