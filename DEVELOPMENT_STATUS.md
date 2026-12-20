@@ -51,3 +51,9 @@
 - User systemd service `chronogestalt.service` enabled, loopback 8765. Mainweb route-only staged build activated after checks, prior `.next` backup retained; no Cloudflare Tunnel or DNS changes. Homepage and CookWhat returned 200; eight existing services active. See DEPLOYMENT.md for rollback.
 - Next: human scientific review of the unchanged draft, including P04 12s stall threshold vs shorter Q02/Q09 and Q10 duration confound, Q17 safety fallback, adaptive frequency calibration, partial ties and scene/tutorial effects. Research collection remains disabled.
 - Browser final integration PASS: actual 60/60 conditions across all 20 questions, sequential, single original, sandbox cancellation, mobile/desktop; public practice + real round and Q01 parallel smoke PASS. Old Mainweb build independently boot-tested for rollback. Demo RSS peak 80,256 kB; no added packages. Full human scientific approval remains pending.
+
+## v0.6.3 / v0.7.0 engineering upgrade — R0
+- R0 backend and Mainweb proxy deny list deployed; anonymous public GET variants 404, HEAD 403; private loopback 8766 manifest 200. No research upload. See SECURITY_AUDIT_v0.6.3.md.
+- `npm test` PASS 20/20; old engine/experiment/data sources unchanged from 3cacdde. R1–R3 and E0–E4 not implemented at this checkpoint.
+- Next: §4 R1, §5 R2, R3 full release; then independent E candidate. Preserve all legacy hashes and public sealing. Do not enable collection or publicly serve review artifacts.
+- Private Chromium Inspector: 60/60 actual conditions PASS. Public 12-round full run and rollback rehearsal still pending; R0 HTTP sealing verified.

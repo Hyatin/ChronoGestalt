@@ -12,3 +12,9 @@
 2. Move the added `src/app/chronogestalt` directory out of the source tree to a unique backup directory, preserving it for recovery. No other source changes required. Check config backups if needed. No Tunnel or DNS rollback required.
 3. `systemctl --user disable --now chronogestalt.service` stops only preview. If reverting to v0.6.1 locally, use a separate checkout at `c9438a8` and start it on 8765; do not reset develop or merge main. Never expose the previous private build publicly.
 4. Demo has no persistent participant records. Synthetic offline store remains ignored under `data/`, never accessible via HTTP. Formal collection and ethics approval remain out of scope.
+
+## v0.6.3 R0 security override (supersedes public Inspector instructions above)
+
+- Public game remains `https://hyatin.com/chronogestalt/`; Inspector and its assets/exports are no longer public. Default Node listener denies them regardless of loopback source address.
+- Private observer: `node src/server.mjs --inspector` (127.0.0.1:8766); from a trusted administrator machine use `ssh -L 8766:127.0.0.1:8766 <pi-host>` and open `http://127.0.0.1:8766/inspector/`. Current Pi runs a transient user systemd unit `chronogestalt-inspector.service`; it can be stopped independently. No reverse proxy to this listener.
+- Mainweb previous build and route backup locations in SECURITY_AUDIT_v0.6.3.md. Emergency proxy rollback: stop Mainweb, rename active `.next` to a new retained failure directory, rename `.next.bak-chronogestalt-v063-20261220` to `.next`, restart Mainweb; retain R0 backend at all times. Do not use any rollback that enables public Inspector. Verify public denial again after rollback.

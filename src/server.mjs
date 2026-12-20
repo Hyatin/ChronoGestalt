@@ -9,13 +9,14 @@ const root=fileURLToPath(new URL('.',import.meta.url));
 const prefix='/chronogestalt';
 const assets=new Set(['ui/style.css','ui/app.mjs','ui/run.mjs','ui/game-model.mjs','ui/scene.mjs','engine/task-worker.mjs','engine/feedback-worker.mjs','engine/task.mjs','engine/feedback.mjs','engine/protocol.mjs','engine/strategies.mjs','engine/random.mjs','experiments/registry.mjs','experiments/experience.mjs','experiments/session.mjs','inspector/app.mjs','inspector/style.css','inspector/design.mjs','inspector/diagnostics.mjs']);
 let tracesJson;
-export function createServer(){return http.createServer(async(req,res)=>{
+export function createServer({inspector=false}={}){return http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
  const original=req.url?.split('?')[0];const base=original===prefix||original?.startsWith(prefix+'/')?prefix:'';const path=(original?.slice(base.length)||'/');
  const json=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(value));};
  if(req.method!=='GET'){json(403,{error:'demo_only'});return;}
  if(path==='/api/health'){json(200,{status:'ok',demoOnly:true,researchEnabled:false});return;}
  if(path==='/api/protocol'){json(200,{version:EXPERIENCE.version,parameters:EXPERIENCE.parameters,hash:await experienceHash(),legacy:{version:PROTOCOL_VERSION,parameters:PARAMETERS,hash:await configHash()}});return;}
+ if((base||!inspector)&&(path==='/inspector'||path.startsWith('/inspector/'))){json(404,{error:'not_found'});return;}
  if(path==='/inspector/manifest.json'){json(200,await manifest());return;}
  if(path==='/inspector/strategies.json'){json(200,strategies);return;}
  if(path==='/inspector/traces.json'){tracesJson??=JSON.stringify(representativeTraces());res.writeHead(200,{'Content-Type':'application/json'});res.end(tracesJson);return;}
@@ -24,4 +25,4 @@ export function createServer(){return http.createServer(async(req,res)=>{
  if(!page&&!assets.has(asset)){json(404,{error:'not_found'});return;}
  try{const bytes=await readFile(root+asset);const mime=page?'text/html':asset.endsWith('.css')?'text/css':'text/javascript';res.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`});res.end(page?bytes.toString().replaceAll('__BASE__',base):bytes);}catch{json(404,{error:'not_found'});}
 });}
-if(process.argv[1]===fileURLToPath(import.meta.url)){createServer().listen(Number(process.env.PORT??8765),'127.0.0.1',()=>console.log('ChronoGestalt preview: loopback only'));}
+if(process.argv[1]===fileURLToPath(import.meta.url)){createServer({inspector:process.argv.includes('--inspector')}).listen(Number(process.env.PORT??(process.argv.includes('--inspector')?8766:8765)),'127.0.0.1',()=>console.log('ChronoGestalt preview: loopback only'));}

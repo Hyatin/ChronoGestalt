@@ -23,3 +23,6 @@
 - Relative Worker URLs and prefix-aware page assets; explicit public resource allowlists, noindex headers/meta, no research collection, no upstream site cookies.
 - Added dedicated persistent loopback user service and Mainweb route adapter; staged build, backup and rollback. Existing Cloudflare Tunnel/DNS unchanged.
 - Verified 20/20 automated tests, 60 actual browser conditions, public browser smoke and old-build rollback drill; public preview enabled, not formal data collection.
+
+## v0.6.3 — R0 security hotfix (2026-12-20)
+- Removed Inspector and review exports from public allowlist; default Node denies them independently. Separate private loopback listener retains historical review capabilities.

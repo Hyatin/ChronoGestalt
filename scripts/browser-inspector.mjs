@@ -5,10 +5,10 @@ import {join, resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
-const output=resolve('test-results/v062');await mkdir(output,{recursive:true});
+const output=resolve('test-results/v063-r0');await mkdir(output,{recursive:true});
 const publicPreview=process.argv.includes('--public');
-const server=publicPreview?null:createServer();if(server)await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
-const base=publicPreview?'https://hyatin.com/chronogestalt/':`http://127.0.0.1:${server.address().port}/chronogestalt/`;
+const server=publicPreview?null:createServer({inspector:true});if(server)await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+const base=publicPreview?'https://hyatin.com/chronogestalt/':`http://127.0.0.1:${server.address().port}/`;
 const profile=await mkdtemp(join(tmpdir(),'cg-v062-'));
 const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--window-size=1280,900',`--user-data-dir=${profile}`,base],{stdio:['ignore','ignore','pipe']});
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -28,6 +28,7 @@ try {
   const shot=async name=>{await fit();await delay(80);const {result}=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(output,`${name}.png`),Buffer.from(result.data,'base64'));};
   await command('Runtime.enable');await command('Network.enable');await screen('landing');
   await click('#simple');await click('#agree');await screen('tutorial');await click('#practice');await screen('stimulus');if(publicPreview){await screen('answer');await click('#choice-A');await click('#choice-C');await click('#continue');await screen('intro');await click('#next-round');await screen('stimulus');await screen('answer');await click('#indistinguishable');await click('#continue');await screen('intro');await shot('public-game');}await click('#exit');await screen('exit');await click('#confirm-exit');await screen('landing');
+  if(publicPreview){assert.equal((await fetch(base+'inspector/')).status,404);assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'));console.log('PASS public game round; Inspector blocked');}else{
   await command('Page.navigate',{url:base+'inspector/'});await until("document.querySelectorAll('[data-question]').length===20");
   for(let index=1;index<=(publicPreview?1:20);index++){
     const id=`Q${String(index).padStart(2,'0')}`;await click(`[data-question="${id}"]`);await click('[data-play="parallel"]');await until("document.querySelector('#status').textContent.includes('Complete')",20000);
@@ -37,5 +38,5 @@ try {
   await evaluate("document.querySelector('#protocol').value='legacy';document.querySelector('#duration').value='' ");await click('[data-play="A"]');await until("document.querySelector('#status').textContent.includes('Complete')",15000);assert(await evaluate("document.querySelectorAll('#runs > article').length===1 && document.querySelector('#status').textContent.includes('0.6.0-draft.1')"));
   }await shot(publicPreview?'public-inspector':'inspector');await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await fit();await shot(publicPreview?'public-inspector-mobile':'inspector-mobile');
   await evaluate("document.querySelector('#duration').value='120'");await click('[data-play="parallel"]');await until("document.querySelectorAll('#runs > article').length===3");await click('#stop');await until("document.querySelector('#status').textContent.includes('Interrupted')");
-  assert.equal(issues.length,0,JSON.stringify(issues));assert(network.every(item=>item.method==='GET'&&(item.url.startsWith(base)||item.url===base.slice(0,-1)||item.url===base+'inspector'||item.url===new URL('/favicon.ico',base).href)),JSON.stringify(network.filter(item=>item.method!=='GET'||!(item.url.startsWith(base)||item.url===base.slice(0,-1)||item.url===base+'inspector'||item.url===new URL('/favicon.ico',base).href))));console.log(publicPreview?'PASS public HTTPS game round + inspector actual three conditions, stop':'PASS 20 independent questions, 60 actual conditions, sequential, original, sandbox, stop, prefixed game and inspector');
+  assert.equal(issues.length,0,JSON.stringify(issues));assert(network.every(item=>item.method==='GET'&&(item.url.startsWith(base)||item.url===base.slice(0,-1)||item.url===base+'inspector'||item.url===new URL('/favicon.ico',base).href)),JSON.stringify(network.filter(item=>item.method!=='GET'||!(item.url.startsWith(base)||item.url===base.slice(0,-1)||item.url===base+'inspector'||item.url===new URL('/favicon.ico',base).href))));console.log(publicPreview?'PASS public HTTPS game round + inspector actual three conditions, stop':'PASS 20 independent questions, 60 actual conditions, sequential, original, sandbox, stop, private game and inspector');}
 } finally {socket?.close();chrome.kill();await new Promise(resolve=>{if(chrome.exitCode!==null)resolve();else chrome.once('exit',resolve);});if(server)await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}
