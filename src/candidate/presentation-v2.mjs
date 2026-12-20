@@ -2,6 +2,7 @@ import {templates} from './log-templates-v2.mjs';
 import {seedFor} from './random.mjs';
 import {sceneView,activityText} from '../ui/scene.mjs';
 import {runStimulus} from '../ui/run.mjs';
+import {taskEvent} from '../engine/protocol.mjs';
 const kinds=['process','verify','load'];
 for(const [family,names,count] of [['richRelated',['install','generate','render','data'],12],['q18Matched',['related','generic','unrelated'],8]]) {
  for(const name of names)for(const kind of kinds){
@@ -18,7 +19,7 @@ export function logRenderer(condition,language){
   meta=null;if(config.activity!=='I03')return activityText(event,config,scene,language);
   const matched=condition.presentationMode==='q18',group=matched?config.relevance:scene;
   const pool=templates[matched?'q18Matched':'richRelated'][group]?.[event.kind];
-  if(!pool||!Number.isInteger(event.eventId)||event.eventId<1)throw Error('Invalid log event');
+  if(!pool||event.type!=='TASK_ACTIVITY'||!taskEvent(event))throw Error('Invalid log event');
   const seed=condition.logSeed??0;
   let index=seedFor(seed,`log-template-v2:${event.kind}:${event.eventId}`)%pool.length;
   if(previous?.kind===event.kind&&previous.index===index)index=(index+1)%pool.length;

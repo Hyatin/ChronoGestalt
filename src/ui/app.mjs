@@ -77,6 +77,7 @@ async function start(mode) {
   created.configHash=await (created.extra?hashProtocol(created):hashProtocol());if(session!==created)return;
   screen('tutorial','center-screen');heading(tr('挑战指南','HOW TO PLAY'),tr('只需要相信直觉','Trust your intuition'),created.extra?tr('不要计时，也不必寻找规律。','No need to count time or look for patterns.'):tr('先做一次短练习。不要计时，也不必寻找规律。','Try one short practice round. No need to count time or look for patterns.'));
   const steps=el('div',undefined,app,'tutorial-steps');
+  if(created.extra&&created.parameters.extraRatingsEnabled)el('p',tr('排序后可选择补充体验评分，所有问题均可跳过。','After ranking, optional experience ratings can all be skipped.'),app,'muted');
   for(const [index,pair] of [[tr('观看 A、B、C','Watch A, B, C'),tr('三个任务依次出现。','Three tasks play in sequence.')],[tr('选出感觉最快','Choose the quickest'),tr('凭感觉点选一张卡片。','Tap the card that felt quickest.')],[tr('再选感觉最慢','Choose the slowest'),tr('如果无法区分，也可以跳过判断。','If indistinguishable, you can say so.')]].entries()){
     const step=el('div',undefined,steps,'tutorial-step');el('span',`0${index+1}`,step,'card-index');el('strong',pair[0],step);el('p',pair[1],step);
   }
@@ -124,7 +125,7 @@ async function play(practice) {
     }
     busy=false;if(!practice&&runs.some(run=>!run.quality.timingValid))throw Error('timing');answer(trial,runs,practice);
   } catch(error) {
-    if(session!==owned||signal.aborted)return;busy=false;screen('interrupted','center-screen');heading(tr('技术中断','TECHNICAL INTERRUPTION'),tr('这一轮需要重新体验','This round was interrupted'),tr('本轮不会生成有效排序。','No valid ranking will be saved for this attempt.'));
+    if(session!==owned||signal.aborted){if(owned.extra&&!practice){owned.interruptions??=[];owned.interruptions.push({orderIndex:trial.orderIndex,reason:'abort',runs});}return;}busy=false;screen('interrupted','center-screen');heading(tr('技术中断','TECHNICAL INTERRUPTION'),tr('这一轮需要重新体验','This round was interrupted'),tr('本轮不会生成有效排序。','No valid ranking will be saved for this attempt.'));
     if(!practice){owned.interruptions??=[];owned.interruptions.push({orderIndex:trial.orderIndex,reason:error.message,runs});}
     const row=actions();if(attempt===0)button(tr('重试整轮','Retry round'),()=>{attempt++;play(practice);},row,'primary','retry-round');
     button(tr('跳过此轮','Skip round'),()=>{if(!practice)record(trial,{status:'invalid',runs});intro();},row,'secondary','skip-round');exitButton(row);
@@ -153,6 +154,7 @@ function answer(trial,runs,practice) {
 }
 const METRICS={activity:['活动感','Activity'],anxiety:['焦虑感','Anxiety'],trust:['信任感','Trust'],preference:['偏好','Preference'],understanding:['理解度','Understanding'],load:['负荷感','Mental load'],cancel:['取消倾向','Urge to cancel']};
 function metricPanel(trial,secondary) {
+  if(isExtra()){if(!session.parameters.extraRatingsEnabled)return;const panel=el('details',undefined,app,'metric-panel');el('summary',tr('可选：补充你的体验','Optional: tell us how it felt'),panel);secondary.ratings??={shownAt:performance.now(),answers:{}};for(const label of LABELS)for(const [key,zh,en] of [['impatience','等待时我有多不耐烦？','How impatient did you feel while waiting?'],['confidence','我有多相信系统仍在正常工作？','How confident were you that the system was still working?'],['trust','这个反馈界面有多可信？','How trustworthy did this feedback seem?']]){const group=el('div',undefined,panel,'metric-group');el('p',`${label} · ${tr(zh,en)} (0–6)`,group);const scale=el('div',undefined,group,'scale'),id=`${label}.${key}`;for(let value=0;value<=6;value++){const chip=button(String(value),()=>{const answers=secondary.ratings.answers;if(answers[id]?.value===value)delete answers[id];else answers[id]={value,at:performance.now()};for(const node of scale.children)node.setAttribute('aria-pressed',String(Number(node.textContent)===answers[id]?.value));},scale,'chip');chip.setAttribute('aria-pressed',String(secondary.ratings.answers[id]?.value===value));}}return;}
   if(!trial.metric&&!['Q09','Q10'].includes(trial.questionId))return;
   const panel=el('details',undefined,app,'metric-panel');el('summary',tr('可选 · 补充感受','Optional · Additional impressions'),panel);
   function chips(label,get,set){const group=el('div',undefined,panel,'metric-group');el('p',label,group);const scale=el('div',undefined,group,'scale');for(const value of [1,2,3,4,5,6,7]){const chip=button(String(value),()=>{set(get()===value?null:value);for(const node of scale.children)node.setAttribute('aria-pressed',String(Number(node.textContent)===get()));},scale,'chip');chip.setAttribute('aria-pressed',String(get()===value));}}
