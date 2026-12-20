@@ -14,14 +14,14 @@ for(const name of ['log-templates-v2','presentation-v2','registry-v2','game-v2',
 for(const name of ['board.mjs','board-registry.mjs','board.css','random-v3.mjs'])candidateAssets.add(`candidate/${name}`);
 for(const name of ['random-state.mjs','random-v4.mjs','feedback-worker-v4.mjs','task-worker-v4-core.mjs','task-worker-v4.mjs','gap-task-worker-v4.mjs','preview-registry.mjs','game-v4.mjs','run-v4.mjs','preview.css','report-contrasts.mjs'])candidateAssets.add(`candidate/${name}`);
 let tracesJson;
-export function createServer({inspector=false,publicPreview=false}={}){return http.createServer(async(req,res)=>{
+export function createServer({inspector=false,publicPreview=false,previewDirectory=root+'../data/preview-072/'}={}){return http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
  const original=req.url?.split('?')[0];const base=original===prefix||original?.startsWith(prefix+'/')?prefix:'';const path=(original?.slice(base.length)||'/');
  const json=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(value));};
  if(req.method!=='GET'){json(403,{error:'demo_only'});return;}
  if(path==='/api/health'){json(200,{status:'ok',demoOnly:true,researchEnabled:false});return;}
  if(publicPreview&&!inspector&&(path==='/'||path==='/api/protocol'||path.startsWith('/preview-072/'))){
-  const asset=path.slice('/preview-072/'.length),directory=root+'../data/preview-072/';
+  const asset=path.slice('/preview-072/'.length),directory=previewDirectory;
   if(path!=='/'&&path!=='/api/protocol'&&!previewAssets.includes(asset)){json(404,{error:'not_found'});return;}
   try{if(path==='/api/protocol'){const release=JSON.parse(await readFile(directory+'release.json','utf8'));json(200,{version:release.version,hash:release.hashes.main,extraHashes:{progress:release.hashes.progress,long:release.hashes.long},researchEnabled:false});return;}
    const bytes=await readFile(directory+(path==='/'?'ui/index.html':asset));res.writeHead(200,{'Content-Type':`${path==='/'?'text/html':asset.endsWith('.css')?'text/css':'text/javascript'}; charset=utf-8`});res.end(path==='/'?bytes.toString().replaceAll('__BASE__',base).replace('/ui/style.css','/preview-072/ui/style.css').replace('/ui/app.mjs','/preview-072/candidate/game-v4.mjs').replace('0.6.3 · PREVIEW','0.7.2-preview.1 · PREVIEW').replace('</head>',`<link rel="stylesheet" href="${base}/preview-072/candidate/board.css"><link rel="stylesheet" href="${base}/preview-072/candidate/preview.css"></head>`):bytes);

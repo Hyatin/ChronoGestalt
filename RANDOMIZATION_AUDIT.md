@@ -1,5 +1,32 @@
 # 随机化专项审计 · v0.7.1-candidate.3（私有）
 
+## 0.7.2-preview.1 补充：128位 Worker 状态修复（2026-12-21）
+
+M1 PASS。保留 `.3` 的已审计分配流输入、无偏抽样与 `allocationPlan`；复用下方四百万次分配、572项检验证据，不重跑。新版 `sha256-xoshiro128ss-state-v2` 直接使用用途、命名空间、题目作用域与根的 SHA-256 前128位；task / progress / activity / log-template / log-decimal / log-hex 独立，题内共同随机数和 Q09/Q10 有意共享。Worker 不接收根，反馈仅接收 `type,runId,config,progressState,activityState`， task 接收 `type,runId,durationMs,taskState`。留存 `.3` 旧32位接口和所有历史哈希。详细定义见 `STRATEGY_SPEC_v0.7.2-preview.1.md`。
+
+`scripts/preview-random-audit.mjs` 在同批100万 CSPRNG 根上逐域计算状态，流式复用一个 8 MB BigUint64Array 排序检查64位前缀（前缀无重复意味着该批完整128位状态无重复），根缓冲16 MB；不存会话、不重新抽签。每一行 N=1,000,000：
+
+| 域 | 前缀碰撞/完整状态碰撞上界 |
+|---|---:|
+| root | 0 / 0 |
+| core-order | 0 / 0 |
+| extension-order | 0 / 0 |
+| extra-order (Progress) | 0 / 0 |
+| condition-order | 0 / 0 |
+| duration | 0 / 0 |
+| task | 0 / 0 |
+| progress | 0 / 0 |
+| activity | 0 / 0 |
+| log-template | 0 / 0 |
+| log-decimal | 0 / 0 |
+| log-hex | 0 / 0 |
+
+旧进度374–442、活动361–392次/100万（下表各入口，旧32位理论约116.4对）；新代表域均0，不计有意共享种子。均匀128位理论期望约1.47×10^-27对，有限采样不证明数学零碰撞。主域代表题 Q01；Extra 排序代表 Progress。未对所有题/所有域合并、所有 Extra 命名空间分别百万次或高阶密码学随机性做新一轮全面证明。xoshiro128** 非密码学 PRNG。
+
+实际代码策略回归：每策略各10,000样本，3/12/120s，使用相同确定性活动观察函数；全策略最大均值绝对差0.001741、方差绝对差0.000109、5/50/95分位差0.004449（进度0–1；最大均值及分位差来自 P10-v2 3s）。未调整策略参数。P13 随机性、活动补偿、同种子前缀、异种子变化、精确 INIT 拒绝注入字段、4入口×16根分配实际比较（共64次）、Q09/Q10 同状态及配对T均 PASS。真实 Node 双 Worker dense/gap 3s 对120s前缀（截于3.1s，仅真实成功到1）PASS；真实 Chromium 114个刺激、INIT键集与并发数审计 PASS。策略有限采样结果并非形式化分布等价证明。
+
+私有证据：`test-results/v072-random/audit.json`，`tests/preview.test.mjs`，`tests/preview-worker.test.mjs`，`test-results/v072-{simple,full,progress,long}/audit.json`。以下 `.3` 内容是历史原文，依旧保留。
+
 2026-12-20 · 工程审计 PASS；人类体验、科研协议批准和公网发布均未批准。四百万次均为虚拟分配，无真实参与者、无等待动画、无上传。
 
 ## 1. 历史算法与新版本

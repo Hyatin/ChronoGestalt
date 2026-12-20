@@ -1,11 +1,12 @@
-import {mkdir,copyFile,writeFile} from 'node:fs/promises';
+import {mkdir,copyFile,writeFile,access} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {previewAssets} from '../src/preview-assets.mjs';
 import {CANDIDATE,candidateHash} from '../src/candidate/registry.mjs';
 import {CANDIDATE_V2} from '../src/candidate/registry-v2.mjs';
 import {EXTRA_PROTOCOLS} from '../src/candidate/extra-registry.mjs';
 import {PREVIEW_PROTOCOL,PREVIEW_EXTRAS,previewHash} from '../src/candidate/preview-registry.mjs';
-const target=resolve('data/preview-072');
+const target=resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??'data/preview-072');
+if(await access(resolve(target,'release.json')).then(()=>true,()=>false))throw Error(`Release already exists; choose a fresh --output directory: ${target}`);
 const runtime=protocol=>({version:protocol.version,parameters:protocol.parameters,questions:protocol.questions.map(({purpose,limitation,controls,...question})=>question)});
 const runtimes=protocols=>Object.fromEntries(Object.entries(protocols).map(([mode,protocol])=>[mode,runtime(protocol)]));
 const exportsFor=Object.fromEntries(await Promise.all([undefined,'progress','long'].map(async mode=>[mode??'main',await previewHash(mode)])));

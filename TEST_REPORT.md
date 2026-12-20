@@ -1,5 +1,44 @@
 # Acceptance evidence — 2026-12-20
 
+## 0.7.2-preview.1 — 2026-12-21 (private pre-release engineering)
+
+| Check | Verdict | Evidence |
+|---|---|---|
+| Node regression | PASS 47/47 | `npm test`, `/tmp/cg072-final-npm.log` (archived in private evidence directory) |
+| M1 random states | PASS | `test-results/v072-random/audit.json`, `RANDOMIZATION_AUDIT.md` |
+| Real dual Worker prefix | PASS | dense/gap P13 3s vs120s prefix, real INIT test, `tests/preview-worker.test.mjs`; virtual exact prefix and success-only completion |
+| Standard 12, 1280×900 zh/light | PASS 36/36 | 192s planned; max task error 5.3ms, visual 23.0ms; `test-results/v072-simple/` |
+| Full 20, 390×844 en/light | PASS 60/60 | 346.5s planned, max task error 5.5ms, visual 79.4ms; `test-results/v072-full/` |
+| Progress 4, 390×844 en/light | PASS 12/12 | 204s planned; max task error 5.3ms, visual 53.6ms; `test-results/v072-progress/` |
+| Long 2, 1280×900 zh/light | PASS 6/6 | 330s planned (20s/90s triads); max task error 1.3ms, visual 25.7ms; `test-results/v072-long/` |
+| Serial resources and exact INIT | PASS | 114 scored stimuli plus practice; only 2 live Workers, 0 at answer, no task state/root/T in feedback messages |
+| 72 Q18 matched slots at seven widths | PASS | 320×640, 375×812, 390×844, 430×932, 768×1024, 1280×900, 1920×1080; `v072-layout/layout.json` |
+| Real Q18 | PASS | 12 actual stimuli/300 visible technical logs, widths 320/375/390/1280; all exact 32-character texts, no truncation; `v072-layout/actual-q18.json` |
+| 144 rich slots at four widths | PASS | All at 320×640, 375×812, 390×844, 1280×900; `v072-rich/rich.json` |
+| Fixed card nodes, frozen content, no scroll/geometry jump, six ranks, all-tie, reselect, keyboard, touch, exit | PASS | final isolated public-bundle real practice and round at 320×640 en/dark, `v072-bundle-smoke/interaction.json` |
+| Report stages 12–19 + final 20 + ideal playback | PASS | Prior 11 actually completed responses restored as **test fixture**, then 9 newly played actual rounds, not claimed as second fresh 20-round session; `v072-resume/new-real-rounds.json`, screenshots and `ideal-completed.png` |
+| Real background tab | PASS | `v072-interrupt/visibility.json`: hidden interruption, 0 live Workers, no valid response |
+| Physical phones, WebKit/Firefox new version, human study | NOT RUN | Chromium emulation only; very low landscape/special heights can require scrolling, no blanket all-device claim. Long 120s exact real complete triad NOT RUN for .7.2 (90s actual triad, real 120s prefix; historical 120s full execution not reused as new evidence). |
+
+All timings above are newly measured real waits, not virtual animation. Full session runs preceded final compact spacing refinement; final targeted 320px browser, seven layout sizes and four real Q18 viewports validate the final renderer; actual engine/allocator unchanged across that refinement. No pre-generation, no participant records, no uploads. Screenshots are actual Chromium captures with viewport/language/theme metadata in private evidence. The 320×640 narrow view intentionally uses smaller but readable monospace (approx. 11px for 42-char templates); all three badges/progress bars simultaneously visible. On genuinely low-height screens scroll is permitted, never automatic card scrolling. No claim of physical ergonomics/psychometric validity.
+
+## 0.7.2-preview.1 — live HTTPS acceptance
+
+| Check | Verdict | Evidence |
+|---|---|---|
+| Standard full 12 | PASS 36/36 | 192s planned; max task error 10.2ms, visual 56.9ms; `test-results/v072-public-simple/` including report and ideal replay |
+| Progress representative round | PASS 3/3 | 30s planned; max task error 0.9ms, visual 4.4ms; `v072-public-progress/` |
+| Long representative round | PASS 3/3 | 60s planned; max task error 1.2ms, visual 27.8ms; `v072-public-long/` |
+| Mobile, bilingual/theme, ranking and exit | PASS | Real practice and standard round at 320×640 en/dark; fixed nodes, six rankings, tie, reselect, keyboard/touch, no jumps, zero Workers at exit; `v072-public-smoke/` |
+| HTTPS, four entrances, immutable release | PASS | 39 exact asset SHA-256 checks; version/hash, noindex, no-store, CSP, no mixed release assets; `v072-public-security/assets.json` |
+| R0 and no collection | PASS | 48 denials across HTTPS and both backend path forms; POST403, researchEnabled=false, no non-GET traffic in actual sessions; `v072-public-security/https.txt` |
+| Production health | PASS | Home and CookWhat HTTP200; both services active; CookWhat PID unchanged. Brief 502 during intended backend restart, then 200 and repeated asset/security checks PASS |
+| Complete public 20 and full public labs | NOT RUN | Fresh complete 20/4/2 already performed privately; only the indicated representative lab rounds repeated on HTTPS |
+
+Pi 5 sampled resource use: public Node cgroup 23.3 MiB during playback, 27.3 MiB peak after final reload; private peak 23.3 MiB; public lifetime CPU 1.049s at final sampling. Host available memory ~2.1 GiB during simultaneous four browser sessions, 3448 MiB during public session and 3841 MiB after; temperature 55.1–58.95°C. Ten browser processes summed RSS 1,067,136 KiB (shared pages may be counted twice); none remained after cleanup. Swap was already heavily occupied at baseline and was full at final sampling. These are snapshots, not continuous profiling or a load test. Raw samples are in `test-results/v072-public-security/resources-{during,after}.txt`.
+
+Private evidence index: `test-results/v072-acceptance/screenshots.json` (123 actual screenshots with metadata), `sha256sums.txt` (252 files), and archived command logs. Evidence is intentionally ignored by Git and not served publicly. Representative images: `v072-public-simple/playing-B.png`, `v072-public-smoke/playing-A.png`, `v072-layout/actual-320-C.png`, `v072-public-simple/report.png`, `v072-public-simple/ideal-completed.png`. Final immutable-package guard targeted tests 4/4 PASS; the full session scripts never write participant records.
+
 ## v0.7.1 same-screen + randomized candidate.3 (private)
 
 | Check | Status | Evidence |
