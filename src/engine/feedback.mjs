@@ -25,11 +25,15 @@ export function feedback({runId,config,strategySeed},clock,emit,reject=()=>{}) {
     }
     if(config.frequency==='decrease') hz=1+8*Math.exp(-t/4);
     if(config.frequency==='increase') hz=1+8*(1-Math.exp(-t/4));
-    let delta=null;
-    if(hz>0 && elapsed>=nextActivity && buffer.length) {
-      latest=buffer.shift(); delta=latest; nextActivity=elapsed+1000/hz;
-    }
-    frame(now,delta);
+    frame(now);
+  }
+  function activityTick(now=clock()) {
+    if(state!=='running'||hz<=0||!buffer.length)return;
+    const elapsed=now-start;
+    if(elapsed<nextActivity)return;
+    latest=buffer.shift();
+    nextActivity=elapsed+1000/hz;
+    frame(now,latest);
   }
   function onEvent(event) {
     if(!taskEvent(event)||event.runId!==runId) {reject('invalid-event');return false;}
@@ -44,5 +48,5 @@ export function feedback({runId,config,strategySeed},clock,emit,reject=()=>{}) {
     if(state==='completed')progress=1;
     frame(clock());return true;
   }
-  return {tick,onEvent,snapshot:()=>({state,progress,latest}),dispose:()=>{state='disposed';buffer.length=0;history=[];}};
+  return {tick,activityTick,onEvent,snapshot:()=>({state,progress,latest}),dispose:()=>{state='disposed';buffer.length=0;history=[];}};
 }

@@ -17,3 +17,8 @@
 - 20 mode B configurations, fixed strategy parameters, duration counterbalancing, independent random streams, 12/8 blocks, ties and descriptive core report. Q17 uses explicit 5/10/15 Hz draft safety fallback.
 - `npm test`: 3 test files passed, including online execution of all 60 configured conditions and 36 permutation/duration combinations. Browser vertical slice still requires M3 UI.
 - Next: M3 UI and timing recorder.
+
+## M3 — demo interface
+- Bilingual landing/practice/three-worker-backed stimuli/ordered tie response/optional metrics/report, extension and exit. Native HTTP serves only allowlisted static assets; all writes denied. Timing/visibility and logical/visible traces recorded in memory.
+- Syntax checks and 3 regression test files passed; real browser acceptance remains M5.
+- Next: M4 isolated synthetic data store.

@@ -6,6 +6,7 @@ self.onmessage=({data,ports})=>{
   const reject=reason=>self.postMessage({type:'REJECT',reason});
   const engine=feedback(data,()=>performance.now(),frame=>self.postMessage(frame),reject);
   const timer=setInterval(()=>engine.tick(),SETTINGS.tickMs);
-  port.onmessage=({data:event})=>{engine.onEvent(event);if(['completed','failed','cancelled'].includes(engine.snapshot().state)){clearInterval(timer);port.close();}};
+  const activityTimer=setInterval(()=>engine.activityTick(),10);
+  port.onmessage=({data:event})=>{engine.onEvent(event);if(['completed','failed','cancelled'].includes(engine.snapshot().state)){clearInterval(timer);clearInterval(activityTimer);port.close();}};
   port.start();
 };
