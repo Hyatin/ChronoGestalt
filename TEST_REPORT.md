@@ -65,3 +65,6 @@ Raspberry Pi 5 / headless Chromium; production services not modified. Separate f
 ### R2 continuation
 - Actual desktop 12 and mobile 20 completed, 96 real stimuli. Full mobile wall 334.283s, 287.400s planned, 286.754s visible, 23.9ms max visible error, 14.9ms max completion paint delay. See private timings.json in test-results/v063-r2.
 - `node scripts/browser-experience.mjs --roles`: all ten profiles rendered in Chinese desktop and English mobile, 20 real 1080×720 PNG encodes checked, replay replacement/restart releases both workers. Browser screenshots test-results/v063-roles. Synthetic classification fixtures are not user data; human evaluation pending. PNG download anchor intercepted, not OS save dialog.
+
+### R3 public release
+- HTTPS 12 actual rounds (36 stimuli) completed in 199.022s; max visible timing deviation 35ms, frame-to-paint 16.2ms. Script post-run assertion failed due to browser automatic same-origin favicon GET (not a collection request); all gameplay checks completed, anonymous POST separately returned 403. Public game/home/CookWhat 200; Inspector and three JSONs, inspector/app.mjs, candidate manifest/game 404; HEAD protected resource 403, no-store, DYNAMIC. Human review still required.

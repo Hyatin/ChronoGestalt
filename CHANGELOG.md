@@ -30,3 +30,4 @@
 - R2 in progress: explicit original-condition contrasts, 8 descriptive role rules + 2 fallback states, independent simulated report preview. Browser acceptance pending.
 
 - R2: completed real-duration full browser run, role renderer/PNG checks, replay cleanup; moved replay control before example.
+- R3: v0.6.3 public product preview; real HTTPS session and security retest; historic protocol unchanged.
