@@ -22,3 +22,8 @@
 - Bilingual landing/practice/three-worker-backed stimuli/ordered tie response/optional metrics/report, extension and exit. Native HTTP serves only allowlisted static assets; all writes denied. Timing/visibility and logical/visible traces recorded in memory.
 - Syntax checks and 3 regression test files passed; real browser acceptance remains M5.
 - Next: M4 isolated synthetic data store.
+
+## M4 — synthetic data layer
+- SQLite WAL schema, local synthetic-only store, hashed independent credentials, transactional ordered idempotent submissions, withdrawal and local JSONL/CSV export CLI. HTTP write endpoints remain denied.
+- `npm test`: 4 test files passed. Formal API, schema completeness, offline retry/rate limiting not approved or implemented; no collection.
+- Next: M5 browser and isolation acceptance.
