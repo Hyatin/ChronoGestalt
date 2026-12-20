@@ -73,3 +73,6 @@
 ### R3 release
 - v0.6.3 preview footer/version on public game; actual 12-round HTTPS browser run completed (199.022s, 162.9s planned, 162.356s visible, 35ms max visible error, 16.2ms paint delay). Network assertion flagged only same-origin automatic favicon GET; no upload. Separate anonymous POST denied 403. Public Inspector/manifest/strategies/traces/assets and candidate paths 404, HEAD 403 no-store/DYNAMIC, homepage and CookWhat 200. R0 rollback retained. Human device review pending.
 - Next: E0–E4 independent private candidate protocol and evidence. No approval or collection.
+
+### E0–E2 private engine checkpoint
+- Independent strict task/feedback Workers, receipt-time causal activity, domain-separated seed derivation, logical P12–P15 and residual-v2, periodic/credit schedules. Virtual tests for all configurations and frequencies, 100 seeds through 120s and virtual 1h, dense/sparse/gap/no activity, no premature 100%; real Worker prefix suite in progress. Original engine/registry/data unchanged. E3/E4 private UI and acceptance underway.
