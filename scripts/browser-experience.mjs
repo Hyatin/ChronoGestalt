@@ -5,10 +5,13 @@ import {join, resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
+const rolesOnly=process.argv.includes('--roles');
+const publicRun=process.argv.includes('--public');
 const smoke=process.argv.includes('--r1-smoke');
-const output=resolve(smoke?'test-results/v063-r1':'test-results/v063-r2');await mkdir(output,{recursive:true});
+const output=resolve(smoke?'test-results/v063-r1':publicRun?'test-results/v063-r3':rolesOnly?'test-results/v063-roles':'test-results/v063-r2');await mkdir(output,{recursive:true});
 const server=createServer();await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
-const base=`http://127.0.0.1:${server.address().port}/`;
+const local=`http://127.0.0.1:${server.address().port}/`;
+const base=publicRun?'https://hyatin.com/chronogestalt/':local;
 const profile=await mkdtemp(join(tmpdir(),'cg-v061-'));
 const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--window-size=1280,900',`--user-data-dir=${profile}`,base],{stdio:['ignore','ignore','pipe']});
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -16,7 +19,7 @@ let socket;const results=[];
 try {
   const endpoint=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Chrome startup timeout')),20000);chrome.stderr.on('data',bytes=>{const match=String(bytes).match(/DevTools listening on (ws:\/\/[^\s]+)/);if(match){clearTimeout(timeout);resolve(match[1]);}});chrome.once('exit',code=>{clearTimeout(timeout);reject(Error(`Chrome exited ${code}`));});});
   const pages=await fetch(endpoint.replace('ws:','http:').split('/devtools')[0]+'/json/list').then(response=>response.json());
-  socket=new WebSocket(pages.find(page=>page.type==='page'&&page.url.startsWith(base)).webSocketDebuggerUrl);
+  socket=new WebSocket(pages.find(page=>page.type==='page'&&page.url.startsWith(base.replace(/\/$/,''))).webSocketDebuggerUrl);
   await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});let id=0;const waiting=new Map();const issues=[];const network=[];
   socket.onmessage=event=>{const response=JSON.parse(event.data);if(response.id&&waiting.has(response.id)){waiting.get(response.id)(response);waiting.delete(response.id);}if(response.method==='Runtime.exceptionThrown')issues.push(response.params.exceptionDetails.text);if(response.method==='Network.requestWillBeSent')network.push({url:response.params.request.url,method:response.params.request.method});};
   const command=(method,params={})=>new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{waiting.delete(key);reject(Error('CDP timeout '+method));},20000);waiting.set(key,result=>{clearTimeout(timeout);result.error?reject(Error(JSON.stringify(result.error))):resolve(result);});socket.send(JSON.stringify({id:key,method,params}));});
@@ -49,16 +52,23 @@ try {
     const summary={mode,viewport,count,wallMs:Date.now()-started,plannedMs:runs.reduce((sum,run)=>sum+run.durationMs,0),visibleMs:runs.reduce((sum,run)=>sum+run.visibleElapsedMs,0),maxTimingErrorMs:Math.max(...runs.map(run=>Math.abs(run.visibleElapsedMs-run.durationMs))),maxCompletionLatencyMs:Math.max(...runs.map(run=>run.completionLatencyMs)),records};
     results.push(summary);await writeFile(join(output,'timings.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({...summary,records:undefined}));await click('#restart');await screen('landing');
   }
-  if(smoke){
+  if(rolesOnly){
+    const {profile:profileFor,REPORT_PROTOCOL_HASH}=await import('../src/ui/game-model.mjs');const {allocate}=await import('../src/experiments/session.mjs');const {EXPERIENCE}=await import('../src/experiments/experience.mjs');const {random}=await import('../src/engine/random.mjs');const rng=random(20261220),trials=allocate(42,null,EXPERIENCE.questions),orders=['ABC','ACB','BAC','BCA','CAB','CBA'],fixtures={};
+    for(let i=0;i<2000;i++){const responses=trials.map(trial=>({questionId:trial.questionId,orderIndex:trial.orderIndex,status:'valid',groups:[...orders[Math.floor(rng()*6)]].map(label=>[label])}));const stats=profileFor({trials,responses,configHash:REPORT_PROTOCOL_HASH});fixtures[stats.role]??=stats;}
+    fixtures.INSUFFICIENT=profileFor({trials,responses:trials.map(trial=>({questionId:trial.questionId,orderIndex:trial.orderIndex,status:'valid',groups:[['A','B','C']]})),configHash:REPORT_PROTOCOL_HASH});assert.equal(Object.keys(fixtures).length,10);
+    await evaluate(`window.activeWorkers=0;const Native=Worker;window.Worker=class extends Native{constructor(...args){super(...args);window.activeWorkers++}terminate(){if(!this.closed){this.closed=true;window.activeWorkers--}super.terminate()}};window.pngs=[];const originalBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(callback,type){originalBlob.call(this,async blob=>{const image=await createImageBitmap(blob);window.pngs.push([blob.type,image.width,image.height,blob.size]);image.close();callback(blob)},type)};HTMLAnchorElement.prototype.click=function(){window.lastDownload=this.download};`);
+    for(const lang of ['zh','en']){if(lang==='en')await click('#language');for(const [role,stats] of Object.entries(fixtures)){await command('Emulation.setDeviceMetricsOverride',{width:lang==='zh'?1280:390,height:900,deviceScaleFactor:1,mobile:lang==='en'});await evaluate(`import('/ui/app.mjs').then(m=>m.renderReport(${JSON.stringify(stats)}))`);await shot(`role-${lang}-${role}`);await click('#save-card');await click('#replay-ideal');await until('window.activeWorkers===2');await click('#replay-ideal');await until('window.activeWorkers===2');await click('#restart');await until('window.activeWorkers===0');}}
+    await until('window.pngs.length===20');assert(await evaluate("window.pngs.every(p=>p[0]==='image/png'&&p[1]===1080&&p[2]===720&&p[3]>1000)"));assert.equal(issues.length,0);console.log('PASS 20 role renders and PNG exports, replay cancellation and worker cleanup');
+  }else if(smoke){
     for(const [width,height] of [[320,740],[375,812],[390,844],[768,900],[1440,900]]){
       await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<768});await shot(`home-${width}`);
     }
-    await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await click('#simple');await click('#agree');await screen('tutorial');await shot('tutorial');await click('#practice');await screen('stimulus');await shot('animation');await screen('answer');await shot('fastest');await click('#choice-A');await shot('slowest');assert(await evaluate("document.querySelector('#choice-A').disabled&&document.querySelector('#choice-A').getAttribute('aria-pressed')==='true'"));await click('#choice-C');await shot('confirmed');await click('#change-choice');await click('#indistinguishable');await shot('tie');await click('#continue');await screen('intro');await shot('intro');await click('#exit');await click('#confirm-exit');await screen('landing');assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base)));console.log('PASS R1 viewport and practice interaction smoke');
+    await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await click('#simple');await click('#agree');await screen('tutorial');await shot('tutorial');await click('#practice');await screen('stimulus');await shot('animation');await screen('answer');await shot('fastest');await click('#choice-A');await shot('slowest');assert(await evaluate("document.querySelector('#choice-A').disabled&&document.querySelector('#choice-A').getAttribute('aria-pressed')==='true'"));await click('#choice-C');await shot('confirmed');await click('#change-choice');await click('#indistinguishable');await shot('tie');await click('#continue');await screen('intro');await shot('intro');await click('#exit');await click('#confirm-exit');await screen('landing');assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base.replace(/\/$/,''))));console.log('PASS R1 viewport and practice interaction smoke');
   }else{
   await begin('simple',12,'desktop');
-  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await command('Emulation.setTouchEmulationEnabled',{enabled:true});await click('#language');await shot('mobile-home');await begin('full',20,'mobile');
+  if(!publicRun){await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await command('Emulation.setTouchEmulationEnabled',{enabled:true});await click('#language');await shot('mobile-home');await begin('full',20,'mobile');}
   await click('#simple');await click('#agree');await screen('tutorial');await click('#practice');await screen('stimulus');await click('#exit');await screen('exit');await click('#confirm-exit');await screen('landing');
-  assert.equal(issues.length,0,JSON.stringify(issues));assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base)),JSON.stringify(network.filter(item=>item.method!=='GET'||!item.url.startsWith(base))));
+  assert.equal(issues.length,0,JSON.stringify(issues));assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base.replace(/\/$/,''))),JSON.stringify(network.filter(item=>item.method!=='GET'||!item.url.startsWith(base.replace(/\/$/,'')))));
   assert.equal((await fetch(base+'api/sessions',{method:'POST',body:'{}'})).status,403);
   console.log('PASS real-length 12 + 20 separate sessions, mobile/desktop, two-step ranking, tie, exit, scenes, no uploads');}
 } finally {socket?.close();chrome.kill();await new Promise(resolve=>{if(chrome.exitCode!==null)resolve();else chrome.once('exit',resolve);});await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}

@@ -28,3 +28,5 @@
 - Removed Inspector and review exports from public allowlist; default Node denies them independently. Separate private loopback listener retains historical review capabilities.
 - R1: prominent bilingual instructions, clear selection status and tie entry; existing stimulus configuration unchanged.
 - R2 in progress: explicit original-condition contrasts, 8 descriptive role rules + 2 fallback states, independent simulated report preview. Browser acceptance pending.
+
+- R2: completed real-duration full browser run, role renderer/PNG checks, replay cleanup; moved replay control before example.

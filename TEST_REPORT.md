@@ -61,3 +61,7 @@ Raspberry Pi 5 / headless Chromium; production services not modified. Separate f
 ### R2 implementation checkpoint
 - PASS 22/22 Node tests including eight role thresholds, two fallbacks, ties, randomized label mapping, invalid answers and immutable protocol hash. Actual browser 12/20 report/replay test started, result pending; other R2 report tests NOT RUN at checkpoint.
 - R2 actual desktop 12-round run (first R2 UI snapshot, Chromium): 36/36 conditions, wall 197.636 s including practice and report replay; planned stimulus total 162.900 s; actual visible 162.556 s; max visible timing error 23.3 ms; max task timing error 1.4 ms, median 0.6 ms; max completion-frame rendering delay 13.1 ms. Report and replay screenshot `test-results/v063-r2/desktop-report.png`, `desktop-ideal.png`; 11 distinct, 1 tied. Full 20-round run in progress, not yet accepted. This is automated engineering evidence, not human acceptance.
+
+### R2 continuation
+- Actual desktop 12 and mobile 20 completed, 96 real stimuli. Full mobile wall 334.283s, 287.400s planned, 286.754s visible, 23.9ms max visible error, 14.9ms max completion paint delay. See private timings.json in test-results/v063-r2.
+- `node scripts/browser-experience.mjs --roles`: all ten profiles rendered in Chinese desktop and English mobile, 20 real 1080×720 PNG encodes checked, replay replacement/restart releases both workers. Browser screenshots test-results/v063-roles. Synthetic classification fixtures are not user data; human evaluation pending. PNG download anchor intercepted, not OS save dialog.
