@@ -57,3 +57,8 @@
 - `npm test` PASS 20/20; old engine/experiment/data sources unchanged from 3cacdde. R1–R3 and E0–E4 not implemented at this checkpoint.
 - Next: §4 R1, §5 R2, R3 full release; then independent E candidate. Preserve all legacy hashes and public sealing. Do not enable collection or publicly serve review artifacts.
 - Private Chromium Inspector: 60/60 actual conditions PASS. Public 12-round full run and rollback rehearsal still pending; R0 HTTP sealing verified.
+
+### R1 checkpoint
+- Bilingual prominent instructions and fastest/slowest state, accessible pressed labels and focus, neutral unselected cards, clearer tie entry. Existing timing parameters, scene renderer and engine untouched. Tutorial exposure timestamp and UI version stored in memory. Report remains legacy pending R2.
+- PASS 20/20 Node; Chromium practice interaction and 320/375/390/768/1440 viewport screenshots at `test-results/v063-r1/`. Full real sessions, additional theme/language and accessibility matrix NOT RUN (R3).
+- Next: R2 versioned evidence registry and report.

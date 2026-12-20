@@ -5,7 +5,8 @@ import {join, resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
-const output=resolve('test-results/v061');await mkdir(output,{recursive:true});
+const smoke=process.argv.includes('--r1-smoke');
+const output=resolve(smoke?'test-results/v063-r1':'test-results/v061');await mkdir(output,{recursive:true});
 const server=createServer();await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
 const base=`http://127.0.0.1:${server.address().port}/`;
 const profile=await mkdtemp(join(tmpdir(),'cg-v061-'));
@@ -48,10 +49,16 @@ try {
     const summary={mode,viewport,count,wallMs:Date.now()-started,plannedMs:runs.reduce((sum,run)=>sum+run.durationMs,0),visibleMs:runs.reduce((sum,run)=>sum+run.visibleElapsedMs,0),maxTimingErrorMs:Math.max(...runs.map(run=>Math.abs(run.visibleElapsedMs-run.durationMs))),maxCompletionLatencyMs:Math.max(...runs.map(run=>run.completionLatencyMs)),records};
     results.push(summary);await writeFile(join(output,'timings.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({...summary,records:undefined}));await click('#restart');await screen('landing');
   }
+  if(smoke){
+    for(const [width,height] of [[320,740],[375,812],[390,844],[768,900],[1440,900]]){
+      await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<768});await shot(`home-${width}`);
+    }
+    await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await click('#simple');await click('#agree');await screen('tutorial');await shot('tutorial');await click('#practice');await screen('stimulus');await shot('animation');await screen('answer');await shot('fastest');await click('#choice-A');await shot('slowest');assert(await evaluate("document.querySelector('#choice-A').disabled&&document.querySelector('#choice-A').getAttribute('aria-pressed')==='true'"));await click('#choice-C');await shot('confirmed');await click('#change-choice');await click('#indistinguishable');await shot('tie');await click('#continue');await screen('intro');await shot('intro');await click('#exit');await click('#confirm-exit');await screen('landing');assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base)));console.log('PASS R1 viewport and practice interaction smoke');
+  }else{
   await begin('simple',12,'desktop');
   await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await command('Emulation.setTouchEmulationEnabled',{enabled:true});await click('#language');await shot('mobile-home');await begin('full',20,'mobile');
   await click('#simple');await click('#agree');await screen('tutorial');await click('#practice');await screen('stimulus');await click('#exit');await screen('exit');await click('#confirm-exit');await screen('landing');
   assert.equal(issues.length,0,JSON.stringify(issues));assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base)),JSON.stringify(network.filter(item=>item.method!=='GET'||!item.url.startsWith(base))));
   assert.equal((await fetch(base+'api/sessions',{method:'POST',body:'{}'})).status,403);
-  console.log('PASS real-length 12 + 20 separate sessions, mobile/desktop, two-step ranking, tie, exit, scenes, no uploads');
+  console.log('PASS real-length 12 + 20 separate sessions, mobile/desktop, two-step ranking, tie, exit, scenes, no uploads');}
 } finally {socket?.close();chrome.kill();await new Promise(resolve=>{if(chrome.exitCode!==null)resolve();else chrome.once('exit',resolve);});await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}

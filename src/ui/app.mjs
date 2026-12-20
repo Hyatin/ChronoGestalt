@@ -67,7 +67,7 @@ function consent(mode) {
 }
 async function start(mode) {
   const created=createSession(mode,language,EXPERIENCE);session=created;target=mode==='simple'?12:20;settings(true);
-  created.presentation={theme,reducedMotion,sceneVersion:EXPERIENCE.parameters.sceneVersion};
+  created.presentation={theme,reducedMotion,sceneVersion:EXPERIENCE.parameters.sceneVersion,uiVersion:'0.6.3-r1',tutorialShownAt:performance.now()};
   created.configHash=await experienceHash();if(session!==created)return;
   screen('tutorial','center-screen');heading(tr('挑战指南','HOW TO PLAY'),tr('只需要相信直觉','Trust your intuition'),tr('先做一次短练习。不要计时，也不必寻找规律。','Try one short practice round. No need to count time or look for patterns.'));
   const steps=el('div',undefined,app,'tutorial-steps');
@@ -85,7 +85,7 @@ function exit() {
 function intro() {
   busy=false;attempt=0;screen('intro','center-screen');const count=session.responses.length;
   progress(app,false,tr('准备就绪','READY'));
-  heading(tr('下一次等待','NEXT EXPERIENCE'),count===0?tr('现在，正式开始','Let’s begin'):tr(`已完成 ${count} 轮`,`${count} rounds completed`),count===12?tr('报告已经解锁。也可以继续探索。','Your report is unlocked. Continue exploring if you like.'):tr('保持第一感觉，不必比较真实时间。','Follow your first impression; don’t compare actual time.'));
+  heading(tr('下一次等待','NEXT EXPERIENCE'),tr('相信你的第一感觉。','Trust your first impression.'),count===12?tr('报告已经解锁。也可以继续探索。','Your report is unlocked. Continue exploring if you like.'):tr('不必刻意计时或寻找标准答案。','No need to time it or look for a correct answer.'));
   const row=actions();
   if(count<target)button(tr('开始下一轮','Start next round'),()=>play(false),row,'primary','next-round');
   if(canFinish(count)){button(tr('查看报告','View report'),showReport,row,'secondary','view-report');if(target===12&&count===12)button(tr('继续深度探索','Explore 8 more rounds'),()=>{target=20;intro();},row,'secondary','extend');}
@@ -93,8 +93,8 @@ function intro() {
 }
 function taskScreen(condition,practice) {
   screen('stimulus','game-screen');progress(app,practice,tr('观察中','OBSERVE'));
-  const title=el('div',undefined,app,'stimulus-heading');el('span',condition.label,title,'stimulus-letter');
-  const text=el('div',undefined,title);el('h1',tr(`动画 ${condition.label}`,`Animation ${condition.label}`),text);el('p',tr('留意等待的感觉','Notice how the wait feels'),text,'muted');
+  const title=el('div',undefined,app,'stimulus-heading');
+  const text=el('div',undefined,title);el('h1',tr('感受这一次等待。','Feel this wait.'),text);el('p',tr('不必刻意数秒，凭你的第一感觉。',"Don't count seconds; trust your first impression."),text,'wait-instruction');
   const position=el('div',undefined,title,'sequence');for(const label of LABELS)el('span',label,position,label===condition.label?'selected':'');
   const render=sceneView(app,condition,language);const row=actions();exitButton(row);return render;
 }
@@ -107,6 +107,7 @@ async function play(practice) {
   const original=owned.trials[owned.responses.length];
   const trial=practice?{...original,scene:'install',conditions:original.conditions.map(condition=>({...condition,scene:'install',durationMs:owned.parameters.tutorialMs}))}:original;
   if(!trial){intro();return;}
+  if(practice)owned.presentation.tutorialStartedAt=performance.now();
   const runs=[];let hidden=false;const visibility=()=>{if(document.hidden)hidden=true;};document.addEventListener('visibilitychange',visibility);
   const check=()=>{if(signal.aborted||document.hidden||hidden||session!==owned)throw Error('interrupted');};
   try {
@@ -132,12 +133,12 @@ function answer(trial,runs,practice) {
   const redraw=()=>{
     screen('answer','game-screen');progress(app,practice,tr('直觉选择','YOUR IMPRESSION'));
     const step=fastest===null?1:2;const complete=groups!==null;
-    heading(complete?tr('选择已准备','CHOICE READY'):tr(`选择 ${step} / 2`,`CHOICE ${step} / 2`),complete?tr('你的直觉已记录','Your impression is ready'):step===1?tr('哪一个感觉最快？','Which felt quickest?'):tr('哪一个感觉最慢？','Which felt slowest?'),complete?tr('没有正确答案，继续下一轮。','There is no correct answer. Continue when ready.'):tr('请选择一张卡片。','Choose one card.'));
+    heading(complete?tr('选择已准备','CHOICE READY'):tr(`选择 ${step} / 2`,`CHOICE ${step} / 2`),complete?tr('相信你的第一感觉。','Trust your first impression.'):step===1?tr('哪一次等待感觉最快？','Which wait felt shortest?'):tr('哪一次等待感觉最慢？','Which wait felt longest?'),complete?tr('没有正确答案，继续下一轮。','There is no correct answer. Continue when ready.'):tr('凭感觉选择，不必回想实际秒数。','Go with your impression, not the clock.'));
     const cards=el('div',undefined,app,'answer-grid');
-    for(const label of LABELS){const card=button('',()=>{if(complete)return;if(fastest===null){fastest=label;}else if(label!==fastest){slowest=label;groups=ranking(fastest,slowest);}redraw();},cards,'answer-card',`choice-${label}`);el('span',label,card,'answer-letter');el('span',label===fastest?tr('最快','QUICKEST'):label===slowest?tr('最慢','SLOWEST'):tr(`动画 ${label}`,`Animation ${label}`),card,'answer-caption');card.disabled=complete||label===fastest;card.setAttribute('aria-label',label===fastest?tr(`动画 ${label}，已选最快`,`Animation ${label}, chosen quickest`):label===slowest?tr(`动画 ${label}，已选最慢`,`Animation ${label}, chosen slowest`):tr(`选择动画 ${label}`,`Choose animation ${label}`));if(label===fastest)card.classList.add('fastest');if(label===slowest)card.classList.add('slowest');}
+    for(const label of LABELS){const card=button('',()=>{if(complete)return;if(fastest===null){fastest=label;}else if(label!==fastest){slowest=label;groups=ranking(fastest,slowest);}redraw();},cards,'answer-card',`choice-${label}`);el('span',label,card,'answer-letter');el('span',label===fastest?tr('⚡ 最快','⚡ Shortest'):label===slowest?tr('⌛ 最慢','⌛ Longest'):tr(`动画 ${label}`,`Animation ${label}`),card,'answer-caption');card.disabled=complete||label===fastest;card.setAttribute('aria-pressed',String(label===fastest||label===slowest));card.setAttribute('aria-label',label===fastest?tr(`动画 ${label}，已选最快`,`Animation ${label}, chosen quickest`):label===slowest?tr(`动画 ${label}，已选最慢`,`Animation ${label}, chosen slowest`):tr(`选择动画 ${label}`,`Choose animation ${label}`));if(label===fastest)card.classList.add('fastest');if(label===slowest)card.classList.add('slowest');}
     if(complete&&groups.length===1)el('p',tr('已选择：三个动画无法区分。','Selected: the three animations felt indistinguishable.'),app,'choice-note');
     const row=actions();
-    if(!complete)button(tr('无法区分','Unable to distinguish'),()=>{fastest=null;slowest=null;groups=indistinguishable();redraw();},row,'quiet','indistinguishable');
+    if(!complete)button(tr('这三次感觉差不多',"Can't tell them apart"),()=>{fastest=null;slowest=null;groups=indistinguishable();redraw();},row,'quiet','indistinguishable');
     if(fastest!==null||complete)button(tr('重选','Change choice'),()=>{fastest=null;slowest=null;groups=null;redraw();},row,'quiet','change-choice');
     if(complete){if(!practice)metricPanel(trial,secondary);button(tr('继续挑战','Continue challenge'),()=>{if(!practice)record(trial,{status:'valid',groups,responseMs:performance.now()-started,secondary,runs});intro();},actions(),'primary','continue');}
     exitButton(actions());

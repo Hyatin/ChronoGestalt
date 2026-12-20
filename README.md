@@ -12,4 +12,4 @@ Open http://127.0.0.1:8765/ on the host. For real-duration browser acceptance (1
 
 See DEVELOPMENT_STATUS.md, TEST_REPORT.md, EXPERIENCE_PROTOCOL_v0.6.1.md, DATA_DICTIONARY.md and DEPLOYMENT.md. The normative original draft is ChronoGestalt_MVP_Spec_v0.6.0.md.
 
-Public research preview (not an approved experiment): https://hyatin.com/chronogestalt/ and https://hyatin.com/chronogestalt/inspector/ . Inspector JSON paths `manifest.json`, `strategies.json`, `traces.json` under `/chronogestalt/inspector/`. Deployment/rollback: DEPLOYMENT.md. Local Inspector actual browser check: `node scripts/browser-inspector.mjs`.
+Public demo only: https://hyatin.com/chronogestalt/ . Inspector is private: `node src/server.mjs --inspector` on loopback 8766; use SSH forwarding. See DEPLOYMENT.md. Private actual browser check: `node scripts/browser-inspector.mjs`.

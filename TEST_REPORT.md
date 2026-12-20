@@ -53,3 +53,6 @@ Raspberry Pi 5 / headless Chromium; production services not modified. Separate f
 - PASS 20/20 Node tests, both listener access boundaries, no-store, denied upload, historical hash and prefix regression.
 - PASS staged Mainweb scoped route, anonymous public exclusions and cache checks; see SECURITY_AUDIT_v0.6.3.md.
 - PASS private real Chromium: all 20 questions, 60 actual conditions, sequential/legacy/sandbox/stop; desktop and mobile viewport screenshots `test-results/v063-r0/inspector*.png`. Public 12-round real browser verification and rollback rehearsal remain NOT RUN at this checkpoint.
+
+### R1
+- PASS 20/20 Node; `node scripts/browser-experience.mjs --r1-smoke` passed actual practice, five viewport widths, fastest/slowest/pressed state, reselect, tie, exit and GET-only network. Screenshots in `test-results/v063-r1/`. Full 12/20 play and remaining accessibility matrix NOT RUN for this stage.
