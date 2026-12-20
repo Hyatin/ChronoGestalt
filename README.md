@@ -13,3 +13,5 @@ Open http://127.0.0.1:8765/ on the host. For real-duration browser acceptance (1
 See DEVELOPMENT_STATUS.md, TEST_REPORT.md, EXPERIENCE_PROTOCOL_v0.6.1.md, DATA_DICTIONARY.md and DEPLOYMENT.md. The normative original draft is ChronoGestalt_MVP_Spec_v0.6.0.md.
 
 Public demo only: https://hyatin.com/chronogestalt/ . Inspector is private: `node src/server.mjs --inspector` on loopback 8766; use SSH forwarding. See DEPLOYMENT.md. Private actual browser check: `node scripts/browser-inspector.mjs`.
+
+v0.6.3 public preview retains historic experience. v0.7.0-candidate.1 is private, not approved for research. See `EXPERIMENT_PROTOCOL_v0.7.0-candidate.1.md`, `STRATEGY_SPEC_v0.7.0-candidate.1.md`, and `DEPLOYMENT.md`. `node scripts/candidate-review.mjs` regenerates synthetic review locally; `node scripts/browser-experience.mjs --candidate`, `node scripts/browser-inspector.mjs --candidate`, and `node scripts/candidate-worker-prefix.mjs` exercise independent private candidate. Do not publish evidence or enable collection.

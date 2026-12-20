@@ -8,7 +8,7 @@ import {representativeTraces} from './inspector/traces.mjs';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const prefix='/chronogestalt';
 const assets=new Set(['ui/style.css','ui/app.mjs','ui/run.mjs','ui/game-model.mjs','ui/scene.mjs','engine/task-worker.mjs','engine/feedback-worker.mjs','engine/task.mjs','engine/feedback.mjs','engine/protocol.mjs','engine/strategies.mjs','engine/random.mjs','experiments/registry.mjs','experiments/experience.mjs','experiments/session.mjs','inspector/app.mjs','inspector/style.css','inspector/design.mjs','inspector/diagnostics.mjs']);
-const candidateAssets=new Set(['registry','random','strategies','activity','feedback','feedback-worker','task-worker','virtual','presentation','game','report','review'].map(name=>`candidate/${name}.mjs`));
+const candidateAssets=new Set(['registry','random','strategies','activity','feedback','feedback-worker','task-worker','virtual','presentation','game','report','review','design'].map(name=>`candidate/${name}.mjs`));
 let tracesJson;
 export function createServer({inspector=false}={}){return http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
@@ -19,7 +19,7 @@ export function createServer({inspector=false}={}){return http.createServer(asyn
  if(path==='/api/protocol'){json(200,{version:EXPERIENCE.version,parameters:EXPERIENCE.parameters,hash:await experienceHash(),legacy:{version:PROTOCOL_VERSION,parameters:PARAMETERS,hash:await configHash()}});return;}
  if((base||!inspector)&&(path==='/inspector'||path.startsWith('/inspector/'))){json(404,{error:'not_found'});return;}
  if((base||!inspector)&&(path==='/candidate'||path.startsWith('/candidate/'))){json(404,{error:'not_found'});return;}
- if(path==='/candidate/manifest.json'){const {CANDIDATE,candidateHash}=await import('./candidate/registry.mjs');json(200,{...CANDIDATE,hash:await candidateHash()});return;}
+ if(path==='/candidate/manifest.json'){const {reviewManifest}=await import('./candidate/design.mjs');json(200,await reviewManifest());return;}
  if(path==='/candidate/strategies.json'||path==='/candidate/traces.json'){const review=await import('./candidate/review.mjs');json(200,path.endsWith('strategies.json')?review.strategyManifest:review.representative());return;}
  if(path==='/inspector/manifest.json'){json(200,await manifest());return;}
  if(path==='/inspector/strategies.json'){json(200,strategies);return;}

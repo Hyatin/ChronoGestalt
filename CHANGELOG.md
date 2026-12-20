@@ -33,3 +33,4 @@
 - R3: v0.6.3 public product preview; real HTTPS session and security retest; historic protocol unchanged.
 - E0–E2 candidate: independent Worker implementations and domain-separated PRNG; P12 power, P13 bounded adaptive residual with ablations, P14 cap, P15 paired trajectories, residual-v2 and causal activity scheduling; historical engine untouched.
 - E3: independent candidate registry, private browser game and Inspector, candidate report mapping, trial and long-tail review exports. No historic config changes.
+- E4: final 30-test regression, two full actual Inspector seeds, 120s browser work, real candidate 12/20 sessions, role PNG/replay and interruption checks; private review metadata hash and quantitative review package; candidate remains unapproved and inaccessible publicly.

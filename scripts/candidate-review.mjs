@@ -1,4 +1,5 @@
 import {mkdir,writeFile,chmod} from 'node:fs/promises';
+import {reviewManifest} from '../src/candidate/design.mjs';
 import {CANDIDATE,candidateHash,allocateCandidate} from '../src/candidate/registry.mjs';
 import {EXPERIENCE,experienceHash} from '../src/experiments/experience.mjs';
 import {configHash} from '../src/experiments/registry.mjs';
@@ -6,7 +7,7 @@ import {CONFIGS,candidateStrategy} from '../src/candidate/strategies.mjs';
 import {representative,strategyManifest} from '../src/candidate/review.mjs';
 import {virtualTrace,summarize} from '../src/candidate/virtual.mjs';
 const folder='test-results/v070-private';await mkdir(folder,{recursive:true,mode:0o700});await chmod(folder,0o700);const output=async(name,value)=>writeFile(`${folder}/${name}.json`,JSON.stringify(value),{mode:0o600});
-await output('manifest',{...CANDIDATE,hash:await candidateHash(),legacyHashes:[await configHash(),await experienceHash()]});await output('strategies',strategyManifest);await output('traces-virtual',representative());await output('traces-virtual-second-seed',representative(99));
+await output('manifest',{...await reviewManifest(),legacyHashes:[await configHash(),await experienceHash()]});await output('strategies',strategyManifest);await output('traces-virtual',representative());await output('traces-virtual-second-seed',representative(99));
 const quantiles=values=>{const sorted=[...values].sort((a,b)=>a-b);return [0,.1,.5,.9,1].map(q=>sorted[Math.floor(q*(sorted.length-1))]);};const samples={};for(const id of Object.keys(CONFIGS)){samples[id]={};for(const seconds of [1,3,5,10,15,30,60,120,300,3600])samples[id][seconds]=quantiles(Array.from({length:100},(_,seed)=>candidateStrategy(id,CONFIGS[id],seed).update(seconds*1000)));}
 const summary={quantileOrder:[0,.1,.5,.9,1],progress:samples,questions:{},p13Activity:{},allocation:{}};
 for(const q of CANDIDATE.questions){const groups={A:[],B:[],C:[]};for(let seed=0;seed<100;seed++){const trial=allocateCandidate(seed).find(row=>row.questionId===q.id);for(const condition of trial.conditions)groups[condition.id].push(summarize(virtualTrace(condition)));}summary.questions[q.id]=Object.fromEntries(Object.entries(groups).map(([id,rows])=>[id,{precomplete:quantiles(rows.map(r=>r.precomplete)),jump:quantiles(rows.map(r=>r.jump)),activities:quantiles(rows.map(r=>r.activities)),actualHz:quantiles(rows.map(r=>r.actualHz)),stall:quantiles(rows.map(r=>r.stallSeconds))}]));}
