@@ -1,0 +1,57 @@
+import {spawn} from 'node:child_process';
+import {mkdtemp, rm, mkdir, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import {createServer} from '../src/server.mjs';
+
+const output=resolve('test-results/v061');await mkdir(output,{recursive:true});
+const server=createServer();await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+const base=`http://127.0.0.1:${server.address().port}/`;
+const profile=await mkdtemp(join(tmpdir(),'cg-v061-'));
+const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--window-size=1280,900',`--user-data-dir=${profile}`,base],{stdio:['ignore','ignore','pipe']});
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let socket;const results=[];
+try {
+  const endpoint=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Chrome startup timeout')),20000);chrome.stderr.on('data',bytes=>{const match=String(bytes).match(/DevTools listening on (ws:\/\/[^\s]+)/);if(match){clearTimeout(timeout);resolve(match[1]);}});chrome.once('exit',code=>{clearTimeout(timeout);reject(Error(`Chrome exited ${code}`));});});
+  const pages=await fetch(endpoint.replace('ws:','http:').split('/devtools')[0]+'/json/list').then(response=>response.json());
+  socket=new WebSocket(pages.find(page=>page.type==='page'&&page.url.startsWith(base)).webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});let id=0;const waiting=new Map();const issues=[];const network=[];
+  socket.onmessage=event=>{const response=JSON.parse(event.data);if(response.id&&waiting.has(response.id)){waiting.get(response.id)(response);waiting.delete(response.id);}if(response.method==='Runtime.exceptionThrown')issues.push(response.params.exceptionDetails.text);if(response.method==='Network.requestWillBeSent')network.push({url:response.params.request.url,method:response.params.request.method});};
+  const command=(method,params={})=>new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{waiting.delete(key);reject(Error('CDP timeout '+method));},20000);waiting.set(key,result=>{clearTimeout(timeout);result.error?reject(Error(JSON.stringify(result.error))):resolve(result);});socket.send(JSON.stringify({id:key,method,params}));});
+  const evaluate=async expression=>{const {result}=await command('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw Error(JSON.stringify(result.exceptionDetails));return result.result.value;};
+  const until=async(expression,timeout=40000)=>{const end=Date.now()+timeout;while(Date.now()<end){if(await evaluate(expression))return;await delay(60);}throw Error('Timed out: '+expression);};
+  const screen=name=>until(`document.querySelector('#app')?.dataset.screen===${JSON.stringify(name)}`);
+  const click=async selector=>{assert(await evaluate(`(()=>{const node=document.querySelector(${JSON.stringify(selector)});if(!node||node.disabled)return false;node.click();return true;})()`),selector);};
+  const fit=async()=>assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'), 'viewport overflow');
+  const shot=async name=>{await fit();await delay(80);const {result}=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(output,`${name}.png`),Buffer.from(result.data,'base64'));};
+  await command('Runtime.enable');await command('Network.enable');await screen('landing');
+  await command('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate("window.cgRecords=[];document.addEventListener('cg:trial-recorded',event=>window.cgRecords.push(event.detail));");
+  await shot('desktop-home');await click('#theme');await shot('desktop-dark');await click('#theme');
+  const choice=async(tie=false)=>{await screen('answer');assert(await evaluate("document.querySelectorAll('.answer-card').length===3 && !document.querySelector('select')"));if(tie){await click('#indistinguishable');}else{await click('#choice-A');assert(await evaluate("document.querySelector('#choice-A').disabled&&!document.querySelector('#choice-B').disabled"));await click('#choice-C');}await click('#continue');await screen('intro');};
+  async function begin(mode,count,viewport){
+    const started=Date.now();await evaluate('window.cgRecords=[]');await click(`#${mode}`);await screen('consent');await click('#agree');await screen('tutorial');await click('#practice');await choice(false);assert.equal(await evaluate('window.cgRecords.length'),0);
+    for(let index=0;index<count;index++){
+      await click('#next-round');await screen('stimulus');if(index===0){await shot(`${viewport}-animation`);}
+      await until("['answer','interrupted'].includes(document.querySelector('#app')?.dataset.screen)");
+      if(await evaluate("document.querySelector('#app').dataset.screen==='interrupted'")){console.log(`${mode} round ${index+1}: timing interruption, retry`);await click('#retry-round');await screen('answer');}
+      if(index===0){await click('#choice-A');assert(await evaluate("document.querySelector('#choice-A').disabled"));await shot(`${viewport}-answer`);await click('#choice-C');await click('#change-choice');}
+      await choice(index===1);assert.equal(await evaluate('window.cgRecords.length'),index+1);
+      if(index===11&&count===20){assert(await evaluate("!!document.querySelector('#view-report')"));}
+      if((index+1)%4===0)console.log(`${mode}: ${index+1}/${count} actual rounds`);
+    }
+    await click('#view-report');await screen('report');await shot(`${viewport}-report`);
+    const records=await evaluate('window.cgRecords');const runs=records.flatMap(row=>row.runs);
+    assert.equal(records.length,count);assert.equal(runs.length,count*3);assert(records.every(row=>row.status==='valid'&&row.protocol==='0.6.1-experience-draft.1'&&row.scene&&row.runs.every(run=>run.scene===row.scene)));
+    assert(records.every((row,index)=>row.groups.length===(index===1?1:3)));assert(runs.every(run=>run.timingValid&&run.complete&&run.precomplete<1&&run.completionLatencyMs>=0));assert.equal(new Set(records.map(row=>row.questionId)).size,count);assert(records.slice(0,12).every(row=>Number(row.questionId.slice(1))<=12));assert(records.slice(12).every(row=>Number(row.questionId.slice(1))>12));
+    const summary={mode,viewport,count,wallMs:Date.now()-started,plannedMs:runs.reduce((sum,run)=>sum+run.durationMs,0),visibleMs:runs.reduce((sum,run)=>sum+run.visibleElapsedMs,0),maxTimingErrorMs:Math.max(...runs.map(run=>Math.abs(run.visibleElapsedMs-run.durationMs))),maxCompletionLatencyMs:Math.max(...runs.map(run=>run.completionLatencyMs)),records};
+    results.push(summary);await writeFile(join(output,'timings.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({...summary,records:undefined}));await click('#restart');await screen('landing');
+  }
+  await begin('simple',12,'desktop');
+  await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await command('Emulation.setTouchEmulationEnabled',{enabled:true});await click('#language');await shot('mobile-home');await begin('full',20,'mobile');
+  await click('#simple');await click('#agree');await screen('tutorial');await click('#practice');await screen('stimulus');await click('#exit');await screen('exit');await click('#confirm-exit');await screen('landing');
+  assert.equal(issues.length,0,JSON.stringify(issues));assert(network.every(item=>item.method==='GET'&&item.url.startsWith(base)),JSON.stringify(network.filter(item=>item.method!=='GET'||!item.url.startsWith(base))));
+  assert.equal((await fetch(base+'api/sessions',{method:'POST',body:'{}'})).status,403);
+  console.log('PASS real-length 12 + 20 separate sessions, mobile/desktop, two-step ranking, tie, exit, scenes, no uploads');
+} finally {socket?.close();chrome.kill();await new Promise(resolve=>{if(chrome.exitCode!==null)resolve();else chrome.once('exit',resolve);});await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}

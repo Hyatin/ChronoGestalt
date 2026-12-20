@@ -8,3 +8,4 @@
 - Develop on develop; test and commit each milestone independently. Never merge main automatically, commit secrets/data, or change existing services, proxy, DNS or tunnel.
 - Use isolated loopback port 8765 and local data under ignored data/. Prefer dependency-free native browser modules and Node built-ins; run `npm test`.
 - Maintain DEVELOPMENT_STATUS.md, CHANGELOG.md and honest PASS/FAIL/NOT RUN acceptance evidence.
+- v0.6.1 experience candidate: retain original registry and synthetic-store defaults; select experience config explicitly, with a separate version/hash. Scene is presentation-only and never part of feedback DTO. UI ranking is two-step best/worst or all-tie (partial ties deliberately disabled only in experience candidate). No research upload or public deploy.

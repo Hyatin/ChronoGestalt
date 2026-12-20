@@ -37,3 +37,10 @@
 - README, .env.example, draft experiment protocol, deployment/rollback instructions and candidate systemd user unit.
 - Loopback :8765 temporary start/health/stop passed; RSS 60,032 kB. Synthetic closed SQLite backup/restore and export checksums passed. Eight existing services active, existing listeners unchanged. User manager verification unavailable; no service installed, no public routing, no research collection.
 - Remaining work before full acceptance: see TEST_REPORT.md (notably actual-duration full sessions, browser/resource/accessibility checks and formal data API). Research parameters and ethics require user review.
+
+## v0.6.1 — experience redesign (2026-12-20)
+- Active experience `0.6.1-experience-draft.1` with independent hash and original v0.6.0 config retained; all Worker/strategy/data-layer modules untouched. Core 12/extension 8 retained. Four scene renderers, bilingual responsive light/dark design, motion setting, consent/training and two-step cards with all-tie option. Report descriptive pairwise counts plus PNG saving and illustrative ideal UI.
+- 16/16 automated tests PASS, including original causal/Worker/HTTP/SQLite tests; 100-seed scene and allocation regression, new ranking and report checks. Syntax checks PASS.
+- Actual 12-round desktop headless Chromium session PASS: 188.465s wall, 162.9s planned tasks, 162.542s visible, max timing error 22ms. Actual 20-round English mobile-viewport session PASS: 326.230s wall, 287.4s planned tasks, 286.867s visible, max timing error 23.3ms. All 96 actual stimuli valid; no upload, exit and ranking checks PASS. Do not equate browser automation with human product acceptance.
+- Local demo running on 127.0.0.1:8765; active candidate and demo-only health verified. Nine actual browser screenshots and timing evidence in ignored `test-results/v061/`. Eight existing services active; server RSS/HWM 59,104 kB.
+- Next: human product review, physical-device/accessibility verification and scientific candidate approval. No research or public deployment.
