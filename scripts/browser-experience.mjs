@@ -1,22 +1,24 @@
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp, rm, mkdir, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
+const intermediate=process.argv.includes('--intermediate');
 const interaction=process.argv.includes('--interaction');
 const rolesOnly=process.argv.includes('--roles');
 const candidateRun=process.argv.includes('--candidate');
 const finalRun=process.argv.includes('--final');
 const publicRun=process.argv.includes('--public');
 const smoke=process.argv.includes('--r1-smoke');
-const output=resolve(interaction?'test-results/v063-interaction':smoke?'test-results/v063-r1':candidateRun?(rolesOnly?'test-results/v070-roles':finalRun?'test-results/v070-game-final':'test-results/v070-game'):publicRun?(finalRun?'test-results/v063-r3-final':'test-results/v063-r3'):rolesOnly?'test-results/v063-roles':'test-results/v063-r2');await mkdir(output,{recursive:true,mode:0o700});
+const output=resolve(intermediate?'test-results/v070-intermediate':interaction?'test-results/v063-interaction':smoke?'test-results/v063-r1':candidateRun?(rolesOnly?'test-results/v070-roles':finalRun?'test-results/v070-game-final':'test-results/v070-game'):publicRun?(finalRun?'test-results/v063-r3-final':'test-results/v063-r3'):rolesOnly?'test-results/v063-roles':'test-results/v063-r2');await mkdir(output,{recursive:true,mode:0o700});
 const server=createServer({inspector:candidateRun});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
 const local=`http://127.0.0.1:${server.address().port}/`;
 const base=publicRun?'https://hyatin.com/chronogestalt/':candidateRun?local+'candidate/game/':local;
 const allowed=publicRun?base.replace(/\/$/,''):local;
 const profile=await mkdtemp(join(tmpdir(),'cg-v061-'));
+const launched=Date.now();
 const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--window-size=1280,900',`--user-data-dir=${profile}`,base],{stdio:['ignore','ignore','pipe']});
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let socket;const results=[];
@@ -56,7 +58,22 @@ try {
     const summary={mode,viewport,count,wallMs:Date.now()-started,plannedMs:runs.reduce((sum,run)=>sum+run.durationMs,0),visibleMs:runs.reduce((sum,run)=>sum+run.visibleElapsedMs,0),maxTimingErrorMs:Math.max(...runs.map(run=>Math.abs(run.visibleElapsedMs-run.durationMs))),maxCompletionLatencyMs:Math.max(...runs.map(run=>run.completionLatencyMs)),records};
     results.push(summary);await writeFile(join(output,'timings.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({...summary,records:undefined}));await click('#restart');await screen('landing');
   }
-  if(interaction){
+  if(intermediate){
+    assert(candidateRun,'Intermediate acceptance requires candidate mode');
+    await evaluate(`window.activeWorkers=0;const Native=Worker;window.Worker=class extends Native{constructor(...args){super(...args);window.activeWorkers++}terminate(){if(!this.closed){this.closed=true;window.activeWorkers--}super.terminate()}};`);
+    await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await command('Emulation.setTouchEmulationEnabled',{enabled:true});
+    const samples=[],checks=[];const started=Date.now();
+    const sample=async phase=>{const rows=execFileSync('ps',['-eo','pid=,ppid=,rss='],{encoding:'utf8'}).trim().split('\n').map(line=>line.trim().split(/\s+/).map(Number));const descendants=new Set([chrome.pid]);let changed=true;while(changed){changed=false;for(const [pid,parent] of rows)if(descendants.has(parent)&&!descendants.has(pid)){descendants.add(pid);changed=true;}}const heap=(await command('Runtime.getHeapUsage')).result;const workers=await evaluate('window.activeWorkers??0');samples.push({phase,elapsedMs:Date.now()-started,rssSumKiB:rows.filter(([pid])=>descendants.has(pid)).reduce((sum,row)=>sum+row[2],0),processCount:descendants.size,heapUsedBytes:heap.usedSize,heapTotalBytes:heap.totalSize,workers});};
+    const tap=async selector=>{const point=await evaluate(`(()=>{const node=document.querySelector(${JSON.stringify(selector)});node.scrollIntoView({block:'center'});const box=node.getBoundingClientRect();return {x:box.x+box.width/2,y:box.y+box.height/2}})()`);await command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});await command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
+    await sample('landing');await tap('#full');await screen('consent');await tap('#agree');await screen('tutorial');await shot('tutorial');await tap('#practice');await screen('answer');await tap('#choice-A');await until("document.querySelector('#choice-A').disabled");await shot('slowest');await tap('#choice-C');await shot('confirmed');await tap('#continue');await screen('intro');assert.equal(await evaluate('window.cgRecords.length'),0);
+    for(let round=1;round<=19;round++){
+      await tap('#next-round');await screen('stimulus');await until('window.activeWorkers===2');await sample(`round-${round}-playing`);await screen('answer');await choice(round===2);await until('window.activeWorkers===0');await sample(`round-${round}-idle`);assert.equal(await evaluate('window.cgRecords.length'),round);
+      if(round>=12){await tap('#exit');await screen('exit');await shot(`round-${round}-exit`);await tap('#view-report');await screen('report');await shot(`round-${round}-report`);assert.equal(await evaluate('window.cgRecords.length'),round);await tap('#extend');await screen('intro');assert.equal(await evaluate('window.cgRecords.length'),round);checks.push(round);}
+      if(round%4===0)console.log(`intermediate: ${round}/19`);
+    }
+    const records=await evaluate('window.cgRecords');assert.equal(new Set(records.map(row=>row.questionId)).size,19);assert(records.every(row=>row.status==='valid'&&row.runs.every(run=>run.timingValid&&run.complete&&run.precomplete<1)));await tap('#next-round');await screen('stimulus');await tap('#exit');await screen('exit');await tap('#confirm-exit');await screen('landing');await until('window.activeWorkers===0');await sample('confirmed-exit');
+    await tap('#simple');await screen('consent');await tap('#agree');await screen('tutorial');await tap('#practice');await screen('stimulus');await until('window.activeWorkers===2');await sample('repeat-practice');await tap('#exit');await screen('exit');await tap('#confirm-exit');await screen('landing');await until('window.activeWorkers===0');await sample('repeat-exit');assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'&&item.url.startsWith(allowed)));await writeFile(join(output,'intermediate.json'),JSON.stringify({startupMs:started-launched,wallMs:Date.now()-started,checks,samples,records},null,2),{mode:0o600});console.log('PASS real intermediate rounds 12–19 exit/report/continue, touch, final exit and repeat cleanup');
+  }else if(interaction){
     await click('#motion');assert(await evaluate("document.documentElement.dataset.motion==='reduced'"));await click('#theme');await click('#simple');await click('#agree');await screen('tutorial');await click('#practice');await screen('answer');
     assert(await evaluate("!document.querySelector('#continue')&&document.activeElement.id==='choice-A'"));for(const first of 'ABC')for(const last of 'ABC')if(first!==last){await click(`#choice-${first}`);await fit();assert(await evaluate(`document.querySelector('#choice-${first}').disabled&&!document.querySelector('#continue')`));await click(`#choice-${last}`);assert(await evaluate("!!document.querySelector('#continue')&&document.activeElement.id==='continue'"));await click('#change-choice');}
     await evaluate("document.querySelector('#choice-A').focus()");await command('Input.dispatchKeyEvent',{type:'rawKeyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});await command('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});await until("document.querySelector('#choice-A').disabled");await click('#choice-C');await click('#continue');await screen('intro');await click('#next-round');await screen('answer');await click('#indistinguishable');await evaluate("const saved=document.querySelector('#continue');saved.click();saved.click()");await screen('intro');assert.equal(await evaluate('window.cgRecords.length'),1);await click('#next-round');await screen('stimulus');const interruption=await command('Target.createTarget',{url:'about:blank'});await command('Target.activateTarget',{targetId:interruption.result.targetId});await delay(400);const wasHidden=await evaluate('document.hidden');await command('Target.closeTarget',{targetId:interruption.result.targetId});await command('Page.bringToFront');if(wasHidden){await screen('interrupted');assert.equal(await evaluate('window.cgRecords.length'),1);await shot('visibility-interrupted');}else{console.log('NOT RUN actual visibility change; headless tab activation did not hide page');}await click('#exit');await click('#confirm-exit');await screen('landing');await shot('reduced-motion-home');assert.equal(issues.length,0);console.log('PASS six rankings, keyboard, reduced motion, double submission, exit');
