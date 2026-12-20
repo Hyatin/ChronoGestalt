@@ -34,3 +34,20 @@ Predeclared contrasts: XP01/02 and XL01/02 C–A/C–B; XP03 A–B/A–C; XP04 A
 
 ## Private access
 SSH forward `8766:127.0.0.1:8766` to the existing host, then `/candidate/v2/` on local port 8766. `/inspector/` offers v2/Progress/Long selectors, seed, sandbox, sequence/parallel, formulas and private JSON; `/candidate/v2/manifest.json` exports the registry/hash and review metadata. Old `/candidate/game/` remains v0.7.0. Production route and 8765 deny candidate paths, including prefixed paths, and no new public allowlist. See TEST_REPORT.md for automated observations versus pending human/approval gates.
+
+## Independent same-screen and randomization candidates (2026-12-20)
+
+`.2` adds `same-screen-sequential-v1` / `scene-log-v2-board.1`, preserving historical allocation, `.1` questions, controls and report mapping. `.3` adds `sha256-xoshiro128ss-reject-v1` / `domain-isolated-unbiased-v1`, 128-bit root and unchanged uint32 Worker interfaces; methodology and four-million-session audit in `RANDOMIZATION_AUDIT.md`.
+
+| Private candidate version | SHA-256 |
+|---|---|
+| 0.7.1-candidate.2 | `0a3b09d22d8665dd8054814fd44bdba35a2c8cbd80dc9aeee611ae1b854615d2` |
+| 0.7.1-extra-progress-draft.2 | `46e140b60360d90d1e9469e35617135a358389d72cbe162aa5e572b2440b9924` |
+| 0.7.1-extra-long-draft.2 | `43f818e6077f4e625c676802ba07d4971957b8f3aa0d6024e69c3c8f302b7352` |
+| 0.7.1-candidate.3 | `cc2ae950e9678335e53946d67e5783ec10102f37cf97a67d4d7dc1452217ca56` |
+| 0.7.1-extra-progress-draft.3 | `ae9028a86e18ee46a277027c4146c4e0e870c45604597aac8420143f3699db57` |
+| 0.7.1-extra-long-draft.3 | `e3b85dc53a3f51792bd05f135a074a3d58c9c5b0d3356b5531e795e0878542f9` |
+
+Three identical card structures exist from round start; inactive cards have neutral placeholders, then exactly one active card and frozen completed cards. Existing completion dwell/gap, task/feedback protocol, frequencies, log templates, timing thresholds and ranking/report rules are unchanged. Cards keep fixed A/B/C positions. After all finish, original cards are selectable, with green fastest/amber slowest, tie and reselect. One action advances directly or opens available report; practice is unscored. Desktop three columns, <=760px stacked. Identical proportional single-line mono font and fixed log geometry for all cards; Q18 tested at 320/375/390/1280px. All 72 matched templates fit at tested widths. New renderer affects perceptual context; no pooling with `.1`, `.2` or historic experiments without explicit review. Optional rating mode retains separately hashed configuration.
+
+Private `/candidate/v2/board/` (new `.3`) and `/candidate/v2/board/manifest.json`; `.2` reproduction `/candidate/v2/board/legacy/` and its manifest; historical `.1` `/candidate/v2/` and manifest unchanged. `.3` root is stored in memory as 32 lowercase hex characters; never sent to either Worker or persisted. Public release and research ingress remain disabled.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1-candidate.2/.3 and extra draft.2/.3 (private only)
+- Same-screen sequential ABC card presentation, frozen completed cards, direct in-place ranking/reselect/tie and single-action next/report; mobile stacking and width-adaptive matched log text, no content change. Presentation-only `.2` remains separately reproducible.
+- `.3`: 128-bit browser CSPRNG root, labeled SHA-256 domains, xoshiro128** / rejection-sampled Fisher–Yates, canonical per-question draws; preserve uint32 Worker interfaces and paired/shared controls. Four million virtual allocation audit, targeted real browser and boundary evidence; independent hashes, no public deployment or research collection.
+
 ## 0.7.1-candidate.1 / extra-progress and extra-long draft.1 (private)
 - L1: supplied 216-slot log library with kind-specific selection and Q18 matched pools, independently seeded identifiers and local display traces.
 - L2: versioned private game with frozen historical allocation/report behavior and optional lab navigation.

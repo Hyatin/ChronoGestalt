@@ -1,5 +1,11 @@
 # Development status
 
+## v0.7.1-candidate.3 — same-screen ABC and randomization audit (2026-12-20)
+- PASS: new private board `.3` with 128-bit root, independent unbiased allocation streams and same-screen sequential real playback for standard/full/Progress/Long. Historic `.1` and presentation-only `.2` routes and protocol hashes retained. No stimulus, timing, Worker, content or report-rule changes.
+- PASS: 4,000,000 streamed virtual allocations, 572 χ² tests, no Bonferroni rejection, no observed root/paired-control failures. Legacy downstream 32-bit derived seed collision excess and small Pearson signal documented rather than suppressed. See `RANDOMIZATION_AUDIT.md` and private aggregate JSON.
+- PASS: four representative real browser rounds, Q18 75 actual logs at 320px with zero clipping, 72 templates × four viewports, original card identity/freeze, direct next/report navigation, touch, exit and max two live Workers; final targeted 15 tests PASS plus earlier applicable 7-test focused suite. Prior complete `.1` real sessions retained, `.3` full real 12/20/4/2 reruns NOT RUN.
+- Private 8766 restarted and new entry/manifest verified 200; public service PID unchanged, public candidate/Inspector/strategy/trace routes 404 and health researchEnabled false. Human review, release approval and formal research activation still PENDING. Public deployment plan in DEPLOYMENT.md; not executed.
+
 ## L1–L4 — v0.7.1 private candidate (2026-12-20)
 - Baseline `58ba00a`, develop. L1 `03249f3`, L2 `2237d77`, L3 `99d375c`. Exact supplied 216 template slots and Q18 matching; separate content and protocol hashes, no historical registry/Worker changes.
 - Private game `/candidate/v2/` and Inspector selectors; independent 4/2-round sessions, matched task seeds, gap worker and descriptive results. Ordinary 12/20 report unchanged. No real data collection.
