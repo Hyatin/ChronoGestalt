@@ -12,7 +12,7 @@ export function feedback({runId,config,strategySeed},clock,emit,reject=()=>{}){
   if(state!=='running')return;const elapsed=Math.max(0,now-start);
   const logical=Math.floor(elapsed/100)*100;
   if(logical>lastTick){progress=strategy.update(logical,t=>events.some(received=>received<=t&&received>t-1000));history.push([logical,progress]);while(history.length>1&&history[1][0]<=logical-1000)history.shift();const [time,old]=history[0];speed=logical>time?(progress-old)*1000/(logical-time):0;lastTick=logical;events=events.filter(received=>received>=logical-1250);frame(now);}
-  if(schedule.update(elapsed,speed)&&latest&&latest.eventId>shown&&!['I00','I01'].includes(config.activity)){shown=latest.eventId;frame(now,latest);}
+  if(schedule.update(elapsed,speed,!!latest&&latest.eventId>shown&&!['I00','I01'].includes(config.activity))){shown=latest.eventId;frame(now,latest);}
  }
  function onEvent(event){if(!taskEvent(event)||event.runId!==runId){reject('invalid-event');return false;}if(event.type==='TASK_START'&&state==='ready'){state='running';start=clock();tick(start);return true;}if(state!=='running'||event.type==='TASK_START'){reject('inactive-event');return false;}if(event.type==='TASK_ACTIVITY'){if(event.eventId!==lastEvent+1){reject('out-of-order');return false;}lastEvent=event.eventId;latest=event;events.push(clock()-start);return true;}state=event.type==='TASK_COMPLETE'?'completed':event.type==='TASK_FAILED'?'failed':'cancelled';if(state==='completed')progress=1;frame(clock());return true;}
  return {tick,onEvent,snapshot:()=>({state,progress,cap:strategy.cap}),dispose:()=>{state='disposed';history=[];events=[];latest=null;}};
