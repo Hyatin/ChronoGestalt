@@ -9,13 +9,8 @@ export const namespace=mode=>Object.hasOwn(EXTRA_PROTOCOLS,mode)?mode:'main';
 export const questionsFor=mode=>(EXTRA_PROTOCOLS[mode]??CANDIDATE_V2).questions;
 export const purposes=mode=>namespace(mode)==='main'?['core-order','extension-order','condition-order','duration','task','feedback','log']:['extra-order','condition-order','duration','task','feedback','log'];
 export function seedInput(root,mode,purpose){if(!/^[a-f0-9]{32}$/.test(root))throw Error('Invalid 128-bit root');return `ChronoGestalt|${RANDOMIZATION_VERSION}|${namespace(mode)}|${purpose}|${root}`;}
-const rotate=(value,bits)=>(value<<bits|value>>>(32-bits))>>>0;
-export function streamFromDigest(bytes){
- const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let first=view.getUint32(0,true),second=view.getUint32(4,true),third=view.getUint32(8,true),fourth=view.getUint32(12,true);
- if(!(first|second|third|fourth))fourth=1;
- return ()=>{const result=Math.imul(rotate(Math.imul(second,5),7),9)>>>0,shift=second<<9;third^=first;fourth^=second;second^=third;first^=fourth;third^=shift;fourth=rotate(fourth,11);return result;};
-}
-export function uniformInt(next,bound){if(!Number.isSafeInteger(bound)||bound<1||bound>2**32)throw Error('Invalid bound');const limit=2**32-(2**32%bound);let value;do{value=next();}while(value>=limit);return value%bound;}
+import {streamFromDigest,uniformInt} from './random-state.mjs';
+export {streamFromDigest,uniformInt};
 export function unbiasedShuffle(items,next){const copy=[...items];for(let index=copy.length-1;index>0;index--){const target=uniformInt(next,index+1);[copy[index],copy[target]]=[copy[target],copy[index]];}return copy;}
 export async function deriveStreams(root,mode){return Object.fromEntries(await Promise.all(purposes(mode).map(async purpose=>[purpose,streamFromDigest(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seedInput(root,mode,purpose)))))])));}
 export function allocationPlan(mode,streams){

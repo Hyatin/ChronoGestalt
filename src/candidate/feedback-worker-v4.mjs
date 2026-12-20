@@ -1,0 +1,3 @@
+import {feedback,feedbackStateInitValid} from './feedback.mjs';
+let active=false;
+self.onmessage=({data,ports})=>{if(active||!feedbackStateInitValid(data)||ports.length!==1){self.postMessage({type:'REJECT',reason:'invalid-init'});return;}active=true;const port=ports[0],engine=feedback(data,()=>performance.now(),frame=>self.postMessage(frame),reason=>self.postMessage({type:'REJECT',reason}));const timer=setInterval(()=>engine.tick(),5);port.onmessage=({data:event})=>{engine.onEvent(event);if(['completed','failed','cancelled'].includes(engine.snapshot().state)){clearInterval(timer);port.close();}};port.start();};

@@ -1,5 +1,5 @@
 import {PARAMETERS} from '../experiments/registry.mjs';
-export function runStimulus(condition,render,signal,parameters=PARAMETERS,feedbackURL=new URL('../engine/feedback-worker.mjs',import.meta.url),taskURL=new URL('../engine/task-worker.mjs',import.meta.url)){
+export function runStimulus(condition,render,signal,parameters=PARAMETERS,feedbackURL=new URL('../engine/feedback-worker.mjs',import.meta.url),taskURL=new URL('../engine/task-worker.mjs',import.meta.url),stateMode=false){
  return new Promise((resolve,reject)=>{
   const runId=crypto.randomUUID(),task=new Worker(taskURL,{type:'module'}),feedback=new Worker(feedbackURL,{type:'module'}),{port1,port2}=new MessageChannel();
   const trace=[],taskTrace=[],visible=[],longTasks=[];let pending=[],raf=0,ended=false,terminal=null,taskTerminal=null,visibleStart=null,visibleEnd=null,receivedAt=null,lastSeq=0,observer;
@@ -15,7 +15,7 @@ export function runStimulus(condition,render,signal,parameters=PARAMETERS,feedba
   document.addEventListener('visibilitychange',visibility);signal.addEventListener('abort',abort,{once:true});
   if(signal.aborted||document.hidden){abort();return;}
   if(globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){observer=new PerformanceObserver(list=>{for(const entry of list.getEntries())longTasks.push({startTime:entry.startTime,duration:entry.duration});});observer.observe({type:'longtask'});}
-  feedback.postMessage({type:'INIT',runId,config:condition.config,strategySeed:condition.strategySeed},[port1]);
-  task.postMessage({type:'INIT',runId,durationMs:condition.durationMs,taskSeed:condition.taskSeed},[port2]);
+  feedback.postMessage(stateMode?{type:'INIT',runId,config:condition.config,progressState:condition.progressState,activityState:condition.activityState}:{type:'INIT',runId,config:condition.config,strategySeed:condition.strategySeed},[port1]);
+  task.postMessage(stateMode?{type:'INIT',runId,durationMs:condition.durationMs,taskState:condition.taskState}:{type:'INIT',runId,durationMs:condition.durationMs,taskSeed:condition.taskSeed},[port2]);
  });
 }

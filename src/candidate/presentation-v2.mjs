@@ -3,6 +3,7 @@ import {seedFor} from './random.mjs';
 import {sceneView,activityText} from '../ui/scene.mjs';
 import {runStimulus} from '../ui/run.mjs';
 import {taskEvent} from '../engine/protocol.mjs';
+import {stateStream,uniformInt} from './random-state.mjs';
 const kinds=['process','verify','load'];
 for(const [family,names,count] of [['richRelated',['install','generate','render','data'],12],['q18Matched',['related','generic','unrelated'],8]]) {
  for(const name of names)for(const kind of kinds){
@@ -14,17 +15,19 @@ function freeze(value){if(value&&typeof value==='object'){Object.values(value).f
 freeze(templates);
 export {templates};
 export function logRenderer(condition,language){
- let previous=null,meta=null;
+ let previous=null,meta=null,lastId=0,draw=null;
+ const streams=condition.logState?Object.fromEntries(Object.entries(condition.logState).map(([domain,state])=>[domain,stateStream(state)])):null;
  return {text(event,config,scene){
   meta=null;if(config.activity!=='I03')return activityText(event,config,scene,language);
   const matched=condition.presentationMode==='q18',group=matched?config.relevance:scene;
   const pool=templates[matched?'q18Matched':'richRelated'][group]?.[event.kind];
   if(!pool||event.type!=='TASK_ACTIVITY'||!taskEvent(event))throw Error('Invalid log event');
   const seed=condition.logSeed??0;
-  let index=seedFor(seed,`log-template-v2:${event.kind}:${event.eventId}`)%pool.length;
+  if(streams){while(lastId<event.eventId){draw=[uniformInt(streams.template,pool.length),uniformInt(streams.decimal,10000),uniformInt(streams.hex,65536)];lastId++;}}
+  let index=streams?draw[0]:seedFor(seed,`log-template-v2:${event.kind}:${event.eventId}`)%pool.length;
   if(previous?.kind===event.kind&&previous.index===index)index=(index+1)%pool.length;
   previous={kind:event.kind,index};
-  const decimal=String(seedFor(seed,`log-decimal-v2:${event.eventId}`)%10000).padStart(4,'0'),hex=(seedFor(seed,`log-hex-v2:${event.eventId}`)%65536).toString(16).toUpperCase().padStart(4,'0');
+  const decimal=String(streams?draw[1]:seedFor(seed,`log-decimal-v2:${event.eventId}`)%10000).padStart(4,'0'),hex=(streams?draw[2]:seedFor(seed,`log-hex-v2:${event.eventId}`)%65536).toString(16).toUpperCase().padStart(4,'0');
   meta={templateId:`${group}.${event.kind}.${String(index+1).padStart(2,'0')}`,eventId:event.eventId,kind:event.kind,logContentVersion:templates.version};
   return pool[index].replaceAll('@ID@',decimal).replaceAll('@HEX@',hex);
  },metadata:()=>meta};

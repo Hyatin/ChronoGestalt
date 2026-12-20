@@ -10,7 +10,7 @@ export function validStrategy(id,params){const base=Object.hasOwn(CONFIGS,id)&&C
 export function candidateStrategy(id,params,seed){
  if(!validStrategy(id,params))throw Error('Invalid candidate strategy');
  if(strategyValid(id,params))return {update:strategy(id,params,seed),cap:.99};
- const rng=random(seed);let progress=0,ticks=0,activity=.5;
+ const rng=typeof seed==='function'?seed:random(seed);let progress=0,ticks=0,activity=.5;
  const cap=id==='P14'?params.min+(params.max-params.min)*rng():params.c??.99;
  function update(ms,observed=()=>false){const t=Math.max(0,ms/1000);let next=progress;
   if(id==='P12')next=params.c*(1-Math.pow(1+t/params.tau,-params.beta));

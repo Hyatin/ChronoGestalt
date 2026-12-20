@@ -1,0 +1,11 @@
+import {Worker,MessageChannel} from 'node:worker_threads';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {statesFor} from '../src/candidate/random-v4.mjs';
+import {CONFIGS} from '../src/candidate/strategies.mjs';
+const adapter=new URL('./worker-adapter.mjs',import.meta.url),base=new URL('../src/candidate/',import.meta.url);
+test('real Worker 128-bit prefix, unknown duration, dense and gap sources',async()=>{
+ const states=await statesFor('0123456789abcdef0123456789abcdef','progress','XP03'),config={id:'P13',params:CONFIGS.P13,activity:'I03',frequency:'adaptive',lines:3,showProgress:true,relevance:'related'};
+ async function run(durationMs,gap){const task=new Worker(adapter,{workerData:new URL(gap?'gap-task-worker-v4.mjs':'task-worker-v4.mjs',base).href}),feedback=new Worker(adapter,{workerData:new URL('feedback-worker-v4.mjs',base).href}),{port1,port2}=new MessageChannel(),frames=[],events=[];let timeout;try{await new Promise((resolve,reject)=>{timeout=setTimeout(()=>reject(Error('worker timeout')),9000);task.on('error',reject);feedback.on('error',reject);task.on('message',row=>events.push(row));feedback.on('message',frame=>{if(frame.type==='REJECT')reject(Error(frame.reason));frames.push(frame);if(frame.state==='completed'||frame.elapsedMs>=3100)resolve();});feedback.postMessage({data:{type:'INIT',runId:'prefix',config,progressState:states.progressState,activityState:states.activityState},port:port1},[port1]);task.postMessage({data:{type:'INIT',runId:'prefix',durationMs,taskState:states.taskState},port:port2},[port2]);});return {frames,events};}finally{clearTimeout(timeout);await Promise.all([task.terminate(),feedback.terminate()]);}}
+ for(const gap of [false,true]){const [short,long]=await Promise.all([run(3000,gap),run(120000,gap)]),common=Math.min(short.events.length-1,long.events.length,100);for(let index=0;index<common;index++)assert.deepEqual(short.events[index].event,long.events[index].event);const sample=(run,time)=>run.frames.findLast(frame=>frame.state==='running'&&frame.elapsedMs<=time)?.progress;for(let time=150;time<=2850;time+=100)assert(Math.abs(sample(short,time)-sample(long,time))<=.03);assert.equal(short.frames.at(-1).progress,1);assert(long.frames.every(frame=>frame.progress<1));}
+});

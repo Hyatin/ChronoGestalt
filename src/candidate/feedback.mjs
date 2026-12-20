@@ -2,10 +2,12 @@ import {exact,taskEvent,seedValid,runValid} from '../engine/protocol.mjs';
 import {candidateStrategy,validStrategy} from './strategies.mjs';
 import {scheduler,MODES} from './activity.mjs';
 import {seedFor} from './random.mjs';
+import {random128,stateValid} from './random-state.mjs';
 export function configValid(config){return exact(config,['id','params','activity','frequency','lines','showProgress','relevance'])&&validStrategy(config.id,config.params)&&['I00','I01','I02','I03','I04','I05'].includes(config.activity)&&MODES.includes(config.frequency)&&[1,3,6].includes(config.lines)&&typeof config.showProgress==='boolean'&&['related','generic','unrelated'].includes(config.relevance);}
 export function feedbackInitValid(value){return exact(value,['type','runId','config','strategySeed'])&&value.type==='INIT'&&runValid(value.runId)&&seedValid(value.strategySeed)&&configValid(value.config);}
-export function feedback({runId,config,strategySeed},clock,emit,reject=()=>{}){
- const strategy=candidateStrategy(config.id,config.params,seedFor(strategySeed,'progressRandom')),schedule=scheduler(config.frequency,seedFor(strategySeed,'activitySchedule'));
+export function feedbackStateInitValid(value){return exact(value,['type','runId','config','progressState','activityState'])&&value.type==='INIT'&&runValid(value.runId)&&stateValid(value.progressState)&&stateValid(value.activityState)&&configValid(value.config);}
+export function feedback({runId,config,strategySeed,progressState,activityState},clock,emit,reject=()=>{}){
+ const strategy=candidateStrategy(config.id,config.params,progressState===undefined?seedFor(strategySeed,'progressRandom'):random128(progressState)),schedule=scheduler(config.frequency,activityState===undefined?seedFor(strategySeed,'activitySchedule'):random128(activityState));
  let state='ready',start=0,seq=0,progress=0,lastEvent=0,latest=null,shown=0,history=[],events=[],lastTick=-1,speed=0;
  const frame=(now,activityDelta=null)=>emit({type:'FRAME',runId,seq:++seq,elapsedMs:Math.max(0,now-start),progress,activityDelta,state,requestedHz:schedule.rate()});
  function tick(now=clock()){

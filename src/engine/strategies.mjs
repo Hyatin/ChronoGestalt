@@ -10,7 +10,7 @@ export function strategyValid(id, params) {
 }
 export function strategy(id, params, seed) {
   if (!strategyValid(id,params)) throw new Error('Invalid strategy');
-  const rng = random(seed);
+  const rng = typeof seed==='function'?seed:random(seed);
   let progress = 0, steps = 0;
   return elapsed => {
     const t = Math.max(0,elapsed / 1000);
