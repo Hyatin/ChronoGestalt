@@ -5,19 +5,28 @@ import {PROTOCOL_VERSION, PARAMETERS,configHash} from './experiments/registry.mj
 import {EXPERIENCE, experienceHash} from './experiments/experience.mjs';
 import {manifest, strategies} from './inspector/design.mjs';
 import {representativeTraces} from './inspector/traces.mjs';
+import {previewAssets} from './preview-assets.mjs';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const prefix='/chronogestalt';
 const assets=new Set(['ui/style.css','ui/app.mjs','ui/run.mjs','ui/game-model.mjs','ui/scene.mjs','engine/task-worker.mjs','engine/feedback-worker.mjs','engine/task.mjs','engine/feedback.mjs','engine/protocol.mjs','engine/strategies.mjs','engine/random.mjs','experiments/registry.mjs','experiments/experience.mjs','experiments/session.mjs','inspector/app.mjs','inspector/style.css','inspector/design.mjs','inspector/diagnostics.mjs']);
 const candidateAssets=new Set(['registry','random','strategies','activity','feedback','feedback-worker','task-worker','virtual','presentation','game','report','review','design'].map(name=>`candidate/${name}.mjs`));
 for(const name of ['log-templates-v2','presentation-v2','registry-v2','game-v2','extra-registry','gap-task-worker'])candidateAssets.add(`candidate/${name}.mjs`);
 for(const name of ['board.mjs','board-registry.mjs','board.css','random-v3.mjs'])candidateAssets.add(`candidate/${name}`);
+for(const name of ['random-state.mjs','random-v4.mjs','feedback-worker-v4.mjs','task-worker-v4-core.mjs','task-worker-v4.mjs','gap-task-worker-v4.mjs','preview-registry.mjs','game-v4.mjs','run-v4.mjs','preview.css','report-contrasts.mjs'])candidateAssets.add(`candidate/${name}`);
 let tracesJson;
-export function createServer({inspector=false}={}){return http.createServer(async(req,res)=>{
+export function createServer({inspector=false,publicPreview=false}={}){return http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
  const original=req.url?.split('?')[0];const base=original===prefix||original?.startsWith(prefix+'/')?prefix:'';const path=(original?.slice(base.length)||'/');
  const json=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(value));};
  if(req.method!=='GET'){json(403,{error:'demo_only'});return;}
  if(path==='/api/health'){json(200,{status:'ok',demoOnly:true,researchEnabled:false});return;}
+ if(publicPreview&&!inspector&&(path==='/'||path==='/api/protocol'||path.startsWith('/preview-072/'))){
+  const asset=path.slice('/preview-072/'.length),directory=root+'../data/preview-072/';
+  if(path!=='/'&&path!=='/api/protocol'&&!previewAssets.includes(asset)){json(404,{error:'not_found'});return;}
+  try{if(path==='/api/protocol'){const release=JSON.parse(await readFile(directory+'release.json','utf8'));json(200,{version:release.version,hash:release.hashes.main,extraHashes:{progress:release.hashes.progress,long:release.hashes.long},researchEnabled:false});return;}
+   const bytes=await readFile(directory+(path==='/'?'ui/index.html':asset));res.writeHead(200,{'Content-Type':`${path==='/'?'text/html':asset.endsWith('.css')?'text/css':'text/javascript'}; charset=utf-8`});res.end(path==='/'?bytes.toString().replaceAll('__BASE__',base).replace('/ui/style.css','/preview-072/ui/style.css').replace('/ui/app.mjs','/preview-072/candidate/game-v4.mjs').replace('0.6.3 · PREVIEW','0.7.2-preview.1 · PREVIEW').replace('</head>',`<link rel="stylesheet" href="${base}/preview-072/candidate/board.css"><link rel="stylesheet" href="${base}/preview-072/candidate/preview.css"></head>`):bytes);
+  }catch{json(503,{error:'preview_unavailable'});}return;
+ }
  if(path==='/api/protocol'){json(200,{version:EXPERIENCE.version,parameters:EXPERIENCE.parameters,hash:await experienceHash(),legacy:{version:PROTOCOL_VERSION,parameters:PARAMETERS,hash:await configHash()}});return;}
  if((base||!inspector)&&(path==='/inspector'||path.startsWith('/inspector/'))){json(404,{error:'not_found'});return;}
  if((base||!inspector)&&(path==='/candidate'||path.startsWith('/candidate/'))){json(404,{error:'not_found'});return;}
@@ -28,10 +37,12 @@ export function createServer({inspector=false}={}){return http.createServer(asyn
  if(path==='/inspector/manifest.json'){json(200,await manifest());return;}
  if(path==='/inspector/strategies.json'){json(200,strategies);return;}
  if(path==='/inspector/traces.json'){tracesJson??=JSON.stringify(representativeTraces());res.writeHead(200,{'Content-Type':'application/json'});res.end(tracesJson);return;}
- const board=path==='/candidate/v2/board/'||path==='/candidate/v2/board/legacy/';
+ const preview=path==='/candidate/v072/';
+ if(path==='/candidate/v072/manifest.json'){const {PREVIEW_PROTOCOL,PREVIEW_EXTRAS,previewHash}=await import('./candidate/preview-registry.mjs');json(200,{candidate:{...PREVIEW_PROTOCOL,hash:await previewHash()},extras:Object.fromEntries(await Promise.all(Object.entries(PREVIEW_EXTRAS).map(async([mode,protocol])=>[mode,{...protocol,hash:await previewHash(mode)}])))});return;}
+ const board=path==='/candidate/v2/board/'||path==='/candidate/v2/board/legacy/'||preview;
  const page=(board||['/candidate/game/','/candidate/v2/'].includes(path))?'ui/index.html':path==='/candidate/inspector/'?'inspector/index.html':path==='/'?'ui/index.html':path==='/inspector'||path==='/inspector/'?'inspector/index.html':null;
  const asset=page??path.slice(1);
  if(!page&&!assets.has(asset)&&!(inspector&&!base&&candidateAssets.has(asset))){json(404,{error:'not_found'});return;}
- try{const bytes=await readFile(root+asset);const mime=page?'text/html':asset.endsWith('.css')?'text/css':'text/javascript';res.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`});res.end(page?bytes.toString().replaceAll('__BASE__',base).replace('/ui/app.mjs',board||path==='/candidate/v2/'?'/candidate/game-v2.mjs':path==='/candidate/game/'?'/candidate/game.mjs':'/ui/app.mjs').replace('0.6.3 · PREVIEW',board?(path.includes('/legacy/')?'0.7.1 CANDIDATE.2 · PRIVATE':'0.7.1 CANDIDATE.3 · PRIVATE'):path==='/candidate/v2/'?'0.7.1 CANDIDATE · PRIVATE':path==='/candidate/game/'?'0.7.0 CANDIDATE · PRIVATE':'0.6.3 · PREVIEW').replace('</head>',board?'<link rel="stylesheet" href="/candidate/board.css"></head>':'</head>'):bytes);}catch{json(404,{error:'not_found'});}
+ try{const bytes=await readFile(root+asset);const mime=page?'text/html':asset.endsWith('.css')?'text/css':'text/javascript';res.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`});res.end(page?bytes.toString().replaceAll('__BASE__',base).replace('/ui/app.mjs',preview?'/candidate/game-v4.mjs':board||path==='/candidate/v2/'?'/candidate/game-v2.mjs':path==='/candidate/game/'?'/candidate/game.mjs':'/ui/app.mjs').replace('0.6.3 · PREVIEW',preview?'0.7.2-preview.1 · PRIVATE':board?(path.includes('/legacy/')?'0.7.1 CANDIDATE.2 · PRIVATE':'0.7.1 CANDIDATE.3 · PRIVATE'):path==='/candidate/v2/'?'0.7.1 CANDIDATE · PRIVATE':path==='/candidate/game/'?'0.7.0 CANDIDATE · PRIVATE':'0.6.3 · PREVIEW').replace('</head>',board?`<link rel="stylesheet" href="/candidate/board.css">${preview?'<link rel="stylesheet" href="/candidate/preview.css">':''}</head>`:'</head>'):bytes);}catch{json(404,{error:'not_found'});}
 });}
-if(process.argv[1]===fileURLToPath(import.meta.url)){createServer({inspector:process.argv.includes('--inspector')}).listen(Number(process.env.PORT??(process.argv.includes('--inspector')?8766:8765)),'127.0.0.1',()=>console.log('ChronoGestalt preview: loopback only'));}
+if(process.argv[1]===fileURLToPath(import.meta.url)){createServer({inspector:process.argv.includes('--inspector'),publicPreview:process.argv.includes('--preview-072')}).listen(Number(process.env.PORT??(process.argv.includes('--inspector')?8766:8765)),'127.0.0.1',()=>console.log('ChronoGestalt preview: loopback only'));}
