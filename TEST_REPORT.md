@@ -60,3 +60,4 @@ Raspberry Pi 5 / headless Chromium; production services not modified. Separate f
 
 ### R2 implementation checkpoint
 - PASS 22/22 Node tests including eight role thresholds, two fallbacks, ties, randomized label mapping, invalid answers and immutable protocol hash. Actual browser 12/20 report/replay test started, result pending; other R2 report tests NOT RUN at checkpoint.
+- R2 actual desktop 12-round run (first R2 UI snapshot, Chromium): 36/36 conditions, wall 197.636 s including practice and report replay; planned stimulus total 162.900 s; actual visible 162.556 s; max visible timing error 23.3 ms; max task timing error 1.4 ms, median 0.6 ms; max completion-frame rendering delay 13.1 ms. Report and replay screenshot `test-results/v063-r2/desktop-report.png`, `desktop-ideal.png`; 11 distinct, 1 tied. Full 20-round run in progress, not yet accepted. This is automated engineering evidence, not human acceptance.
