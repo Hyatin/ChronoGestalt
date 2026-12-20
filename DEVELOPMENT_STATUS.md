@@ -12,3 +12,8 @@
 - Native module workers, strict DTO validation, duration-independent activity, seeded strategies and virtual-clock tests implemented.
 - `npm test`: 2 test files passed (causal prefixes, long-duration/100-seed checks, reproducibility, worker-thread protocol integration). Browser verification pending M5.
 - Next: M2 registry and scheduler.
+
+## M2 — registry
+- 20 mode B configurations, fixed strategy parameters, duration counterbalancing, independent random streams, 12/8 blocks, ties and descriptive core report. Q17 uses explicit 5/10/15 Hz draft safety fallback.
+- `npm test`: 3 test files passed, including online execution of all 60 configured conditions and 36 permutation/duration combinations. Browser vertical slice still requires M3 UI.
+- Next: M3 UI and timing recorder.
