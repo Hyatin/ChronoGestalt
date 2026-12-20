@@ -62,3 +62,7 @@
 - Bilingual prominent instructions and fastest/slowest state, accessible pressed labels and focus, neutral unselected cards, clearer tie entry. Existing timing parameters, scene renderer and engine untouched. Tutorial exposure timestamp and UI version stored in memory. Report remains legacy pending R2.
 - PASS 20/20 Node; Chromium practice interaction and 320/375/390/768/1440 viewport screenshots at `test-results/v063-r1/`. Full real sessions, additional theme/language and accessibility matrix NOT RUN (R3).
 - Next: R2 versioned evidence registry and report.
+
+### R2 implementation checkpoint (not accepted)
+- Eight-role/two-fallback explicit contrast registry, counts, bilingual descriptions, PNG and independent replay implemented; Node suite PASS 22/22. Old protocol/engine/data files unchanged. R2 browser report and full 12/20 timing run started (session 49737); completion/PNG/role reachability/contrast detail and full accessibility matrix remain pending. Do not mark R2/R3 accepted until validated. R0 independent proxy rollback rehearsal PASS.
+- E0–E4 NOT STARTED; no candidate protocol or new engine exposed. Next: finish R2 verification including per-role reachability, render and evidence details, commit; R3 release acceptance; then E0–E4.

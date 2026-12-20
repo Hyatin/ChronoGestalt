@@ -27,3 +27,4 @@
 ## v0.6.3 — R0 security hotfix (2026-12-20)
 - Removed Inspector and review exports from public allowlist; default Node denies them independently. Separate private loopback listener retains historical review capabilities.
 - R1: prominent bilingual instructions, clear selection status and tie entry; existing stimulus configuration unchanged.
+- R2 in progress: explicit original-condition contrasts, 8 descriptive role rules + 2 fallback states, independent simulated report preview. Browser acceptance pending.

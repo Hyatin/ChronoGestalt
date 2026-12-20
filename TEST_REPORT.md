@@ -56,3 +56,7 @@ Raspberry Pi 5 / headless Chromium; production services not modified. Separate f
 
 ### R1
 - PASS 20/20 Node; `node scripts/browser-experience.mjs --r1-smoke` passed actual practice, five viewport widths, fastest/slowest/pressed state, reselect, tie, exit and GET-only network. Screenshots in `test-results/v063-r1/`. Full 12/20 play and remaining accessibility matrix NOT RUN for this stage.
+- R0 rollback rehearsal PASS: pre-R0 Mainweb backup started independently on port 8876 with R0 backend; homepage/CookWhat/game 200 and Inspector 404.
+
+### R2 implementation checkpoint
+- PASS 22/22 Node tests including eight role thresholds, two fallbacks, ties, randomized label mapping, invalid answers and immutable protocol hash. Actual browser 12/20 report/replay test started, result pending; other R2 report tests NOT RUN at checkpoint.

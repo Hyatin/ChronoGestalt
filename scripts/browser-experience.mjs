@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
 const smoke=process.argv.includes('--r1-smoke');
-const output=resolve(smoke?'test-results/v063-r1':'test-results/v061');await mkdir(output,{recursive:true});
+const output=resolve(smoke?'test-results/v063-r1':'test-results/v063-r2');await mkdir(output,{recursive:true});
 const server=createServer();await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
 const base=`http://127.0.0.1:${server.address().port}/`;
 const profile=await mkdtemp(join(tmpdir(),'cg-v061-'));
@@ -42,7 +42,7 @@ try {
       if(index===11&&count===20){assert(await evaluate("!!document.querySelector('#view-report')"));}
       if((index+1)%4===0)console.log(`${mode}: ${index+1}/${count} actual rounds`);
     }
-    await click('#view-report');await screen('report');await shot(`${viewport}-report`);
+    await click('#view-report');await screen('report');await shot(`${viewport}-report`);assert(await evaluate("!!document.querySelector('#replay-ideal')"));await click('#replay-ideal');await until("document.querySelector('.report-ideal .task-complete')!==null",15000);await shot(`${viewport}-ideal`);
     const records=await evaluate('window.cgRecords');const runs=records.flatMap(row=>row.runs);
     assert.equal(records.length,count);assert.equal(runs.length,count*3);assert(records.every(row=>row.status==='valid'&&row.protocol==='0.6.1-experience-draft.1'&&row.scene&&row.runs.every(run=>run.scene===row.scene)));
     assert(records.every((row,index)=>row.groups.length===(index===1?1:3)));assert(runs.every(run=>run.timingValid&&run.complete&&run.precomplete<1&&run.completionLatencyMs>=0));assert.equal(new Set(records.map(row=>row.questionId)).size,count);assert(records.slice(0,12).every(row=>Number(row.questionId.slice(1))<=12));assert(records.slice(12).every(row=>Number(row.questionId.slice(1))>12));
