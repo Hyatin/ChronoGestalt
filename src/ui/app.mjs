@@ -4,8 +4,10 @@ import {LABELS, ranking, indistinguishable, profile} from './game-model.mjs';
 import {sceneView} from './scene.mjs';
 import {runStimulus} from './run.mjs';
 
-let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView, idealConfig=null;
-export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);idealConfig=options.ideal??null;landing();}
+let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView, idealConfig=null,extraOptions=[];
+export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);idealConfig=options.ideal??null;extraOptions=options.extras??[];landing();}
+const isExtra=()=>!!session?.extra;
+const reportReady=count=>isExtra()?count>0:canFinish(count);
 const app = document.querySelector('#app');
 const languageButton = document.querySelector('#language');
 const themeButton = document.querySelector('#theme');
@@ -59,30 +61,32 @@ function landing() {
   for(const item of [{mode:'simple',number:'01',name:tr('快速挑战','Quick challenge'),length:tr('12 轮 · 约 3–4 分钟','12 rounds · about 3–4 min'),copy:tr('凭第一感觉，解锁你的等待感知报告。','Follow your intuition and unlock your waiting profile.')},{mode:'full',number:'02',name:tr('深度探索','Deep exploration'),length:tr('20 轮 · 约 6–7 分钟','20 rounds · about 6–7 min'),copy:tr('更多微妙的等待体验，探索更丰富的选择。','Explore subtler waiting experiences and more choices.')}]) {
     const card=button('',()=>consent(item.mode),choices,'challenge-card',item.mode);el('span',item.number,card,'card-index');el('strong',item.name,card);el('span',item.length,card,'card-time');el('span',item.copy,card,'card-copy');el('span','↗',card,'card-arrow');
   }
+  if(extraOptions.length){const section=el('section',undefined,app);el('h2',tr('Beta Extra · 实验室附加测试','Beta Extra · Lab experiments'),section);el('p',tr('独立于标准挑战的可选体验，不影响你的等待类型报告。','Optional experiments, separate from the main challenge. They do not affect your waiting profile.'),section,'muted');const grid=el('div',undefined,section,'challenge-grid');for(const item of extraOptions){const card=button('',()=>consent(item.mode),grid,'challenge-card',item.mode);el('span','BETA',card,'card-index');el('strong',tr(...item.title),card);el('span',tr(...item.length),card,'card-time');el('span',tr(...item.description),card,'card-copy');}}
   el('p',tr('无需登录 · 无正确答案 · 仅模拟任务 · 不上传科研数据','No sign-in · No correct answers · Simulated tasks only · No research uploads'),app,'privacy-line');
 }
 function consent(mode) {
   screen('consent','center-screen');heading(tr('开始之前','BEFORE YOU BEGIN'),tr('一次关于等待的探索','An exploration of waiting'),tr('这是一场演示体验，不是正式研究，也不是心理测验。','This is a demo experience, not a formal study or psychological assessment.'));
   const panel=el('div',undefined,app,'info-panel');
+  const extra=extraOptions.find(item=>item.mode===mode);if(extra)el('p',tr(...extra.length),panel);
   for(const text of [tr('每轮观看三个未知时长的模拟任务，并选择感觉最快与最慢的动画。','Watch three simulated tasks of unknown duration, then choose which felt quickest and slowest.'),tr('本次选择与计时记录仅保存在当前页面内存，不上传。你可以随时退出。','Choices and timings stay in this page’s memory and are not uploaded. You may exit anytime.'),tr('结果反映本次体验，不用于人格诊断或心理测量。','Results describe this experience only, not personality or mental health.')])el('p',text,panel);
   const row=actions();button(tr('同意并继续','Agree and continue'),()=>start(mode),row,'primary','agree');button(tr('返回','Back'),landing,row,'secondary');
 }
 async function start(mode) {
-  const created=makeSession(mode,language,gameProtocol);session=created;target=mode==='simple'?12:20;settings(true);
+  const created=makeSession(mode,language,gameProtocol);session=created;target=created.extra?created.trials.length:mode==='simple'?12:20;settings(true);
   created.presentation={theme,reducedMotion,sceneVersion:gameProtocol.parameters.sceneVersion,uiVersion:'0.6.3-r1',tutorialShownAt:performance.now()};
-  created.configHash=await hashProtocol();if(session!==created)return;
-  screen('tutorial','center-screen');heading(tr('挑战指南','HOW TO PLAY'),tr('只需要相信直觉','Trust your intuition'),tr('先做一次短练习。不要计时，也不必寻找规律。','Try one short practice round. No need to count time or look for patterns.'));
+  created.configHash=await (created.extra?hashProtocol(created):hashProtocol());if(session!==created)return;
+  screen('tutorial','center-screen');heading(tr('挑战指南','HOW TO PLAY'),tr('只需要相信直觉','Trust your intuition'),created.extra?tr('不要计时，也不必寻找规律。','No need to count time or look for patterns.'):tr('先做一次短练习。不要计时，也不必寻找规律。','Try one short practice round. No need to count time or look for patterns.'));
   const steps=el('div',undefined,app,'tutorial-steps');
   for(const [index,pair] of [[tr('观看 A、B、C','Watch A, B, C'),tr('三个任务依次出现。','Three tasks play in sequence.')],[tr('选出感觉最快','Choose the quickest'),tr('凭感觉点选一张卡片。','Tap the card that felt quickest.')],[tr('再选感觉最慢','Choose the slowest'),tr('如果无法区分，也可以跳过判断。','If indistinguishable, you can say so.')]].entries()){
     const step=el('div',undefined,steps,'tutorial-step');el('span',`0${index+1}`,step,'card-index');el('strong',pair[0],step);el('p',pair[1],step);
   }
-  const row=actions();button(tr('开始练习','Start practice'),()=>play(true),row,'primary','practice');exitButton(row);
+  const row=actions();if(created.extra)button(tr('开始实验','Start experiment'),intro,row,'primary','start-extra');else button(tr('开始练习','Start practice'),()=>play(true),row,'primary','practice');exitButton(row);
 }
 function exit() {
   if(!session){landing();return;}
   controller?.abort();busy=false;screen('exit','center-screen');heading(tr('暂停探索','LEAVE CHALLENGE'),tr('要结束本次挑战吗？','End this challenge?'),tr('未完成的轮次不会产生有效排序。退出后，本页中的演示记录将被清除。','An unfinished round will not produce a valid ranking. Leaving clears this page’s demo records.'));
   const row=actions();button(tr('确认退出','Confirm exit'),landing,row,'primary','confirm-exit');
-  if(canFinish(session.responses.length))button(tr('查看已有报告','View existing report'),showReport,row,'secondary','view-report');
+  if(reportReady(session.responses.length))button(tr('查看已有报告','View existing report'),showReport,row,'secondary','view-report');if(isExtra())button(tr('继续实验','Resume experiment'),intro,row,'secondary','resume');
 }
 function intro() {
   busy=false;attempt=0;screen('intro','center-screen');const count=session.responses.length;
@@ -90,7 +94,7 @@ function intro() {
   heading(tr('下一次等待','NEXT EXPERIENCE'),tr('相信你的第一感觉。','Trust your first impression.'),count===12?tr('报告已经解锁。也可以继续探索。','Your report is unlocked. Continue exploring if you like.'):tr('不必刻意计时或寻找标准答案。','No need to time it or look for a correct answer.'));
   const row=actions();
   if(count<target)button(tr('开始下一轮','Start next round'),()=>play(false),row,'primary','next-round');
-  if(canFinish(count)){button(tr('查看报告','View report'),showReport,row,'secondary','view-report');if(target===12&&count===12)button(tr('继续深度探索','Explore 8 more rounds'),()=>{session.extensionContinuedAt??=[];session.extensionContinuedAt.push({at:performance.now(),round:session.responses.length});target=20;intro();},row,'secondary','extend');}
+  if(reportReady(count)){button(tr('查看报告','View report'),showReport,row,'secondary','view-report');if(target===12&&count===12)button(tr('继续深度探索','Explore 8 more rounds'),()=>{session.extensionContinuedAt??=[];session.extensionContinuedAt.push({at:performance.now(),round:session.responses.length});target=20;intro();},row,'secondary','extend');}
   exitButton(row);
 }
 function taskScreen(condition,practice) {
@@ -173,7 +177,7 @@ function saveCard(stats){
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;const ctx=canvas.getContext('2d');ctx.fillStyle='#13222b';ctx.fillRect(0,0,1080,720);ctx.fillStyle='#74d6be';ctx.font='bold 30px sans-serif';ctx.fillText('CHRONOGESTALT / TIME IS FELT',64,75);ctx.fillStyle='#f3f6f1';ctx.font='bold 58px sans-serif';ctx.fillText(roleText(stats.role),64,170,950);ctx.font='30px sans-serif';ctx.fillText(tr(`完成 ${stats.completed} · 可区分 ${stats.distinctRounds} · 并列 ${stats.tieRounds}`,`${stats.completed} completed · ${stats.distinctRounds} distinct · ${stats.tieRounds} tied`),64,235,950);ctx.font='28px sans-serif';ctx.fillText(tr('本次选择描述 · 非心理诊断','Description of this session · Not a psychological diagnosis'),64,610,950);ctx.fillText(stats.reportVersion,64,670);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 }
 function showReport(){
- if(!session||!canFinish(session.responses.length))return;controller?.abort();screen('report','report-screen');const stats=makeProfile(session);session.reportShownAt??=[];session.reportShownAt.push({round:session.responses.length,at:performance.now(),version:stats.reportVersion});
+ if(!session||!reportReady(session.responses.length))return;controller?.abort();screen('report','report-screen');if(isExtra()){const valid=session.responses.filter(row=>row.status==='valid'),ties=valid.filter(row=>row.tie).length;heading('BETA EXTRA',tr('本次体验回顾','Your experiment experience'),tr('结果仅描述本次体验，不影响等待类型报告。','These observations describe this experience only and do not affect your waiting profile.'));el('p',tr(`完成 ${valid.length} 轮 · 可区分 ${valid.length-ties} · 无法区分 ${ties}`,`${valid.length} completed · ${valid.length-ties} distinct · ${ties} indistinguishable`));const row=actions();if(session.responses.length<target)button(tr('继续实验','Resume experiment'),intro,row,'secondary','resume');button(tr('重玩','Play again'),()=>consent(session.mode),row,'primary','restart-extra');button(tr('返回首页','Return home'),landing,row,'secondary','restart');return;}const stats=makeProfile(session);session.reportShownAt??=[];session.reportShownAt.push({round:session.responses.length,at:performance.now(),version:stats.reportVersion});
  renderReport(stats);
 }
 export function renderReport(stats){

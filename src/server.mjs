@@ -9,6 +9,7 @@ const root=fileURLToPath(new URL('.',import.meta.url));
 const prefix='/chronogestalt';
 const assets=new Set(['ui/style.css','ui/app.mjs','ui/run.mjs','ui/game-model.mjs','ui/scene.mjs','engine/task-worker.mjs','engine/feedback-worker.mjs','engine/task.mjs','engine/feedback.mjs','engine/protocol.mjs','engine/strategies.mjs','engine/random.mjs','experiments/registry.mjs','experiments/experience.mjs','experiments/session.mjs','inspector/app.mjs','inspector/style.css','inspector/design.mjs','inspector/diagnostics.mjs']);
 const candidateAssets=new Set(['registry','random','strategies','activity','feedback','feedback-worker','task-worker','virtual','presentation','game','report','review','design'].map(name=>`candidate/${name}.mjs`));
+for(const name of ['log-templates-v2','presentation-v2','registry-v2','game-v2'])candidateAssets.add(`candidate/${name}.mjs`);
 let tracesJson;
 export function createServer({inspector=false}={}){return http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
@@ -24,9 +25,9 @@ export function createServer({inspector=false}={}){return http.createServer(asyn
  if(path==='/inspector/manifest.json'){json(200,await manifest());return;}
  if(path==='/inspector/strategies.json'){json(200,strategies);return;}
  if(path==='/inspector/traces.json'){tracesJson??=JSON.stringify(representativeTraces());res.writeHead(200,{'Content-Type':'application/json'});res.end(tracesJson);return;}
- const page=path==='/candidate/game/'?'ui/index.html':path==='/candidate/inspector/'?'inspector/index.html':path==='/'?'ui/index.html':path==='/inspector'||path==='/inspector/'?'inspector/index.html':null;
+ const page=['/candidate/game/','/candidate/v2/'].includes(path)?'ui/index.html':path==='/candidate/inspector/'?'inspector/index.html':path==='/'?'ui/index.html':path==='/inspector'||path==='/inspector/'?'inspector/index.html':null;
  const asset=page??path.slice(1);
  if(!page&&!assets.has(asset)&&!(inspector&&!base&&candidateAssets.has(asset))){json(404,{error:'not_found'});return;}
- try{const bytes=await readFile(root+asset);const mime=page?'text/html':asset.endsWith('.css')?'text/css':'text/javascript';res.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`});res.end(page?bytes.toString().replaceAll('__BASE__',base).replace('/ui/app.mjs',path==='/candidate/game/'?'/candidate/game.mjs':'/ui/app.mjs').replace('0.6.3 · PREVIEW',path==='/candidate/game/'?'0.7.0 CANDIDATE · PRIVATE':'0.6.3 · PREVIEW'):bytes);}catch{json(404,{error:'not_found'});}
+ try{const bytes=await readFile(root+asset);const mime=page?'text/html':asset.endsWith('.css')?'text/css':'text/javascript';res.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`});res.end(page?bytes.toString().replaceAll('__BASE__',base).replace('/ui/app.mjs',path==='/candidate/v2/'?'/candidate/game-v2.mjs':path==='/candidate/game/'?'/candidate/game.mjs':'/ui/app.mjs').replace('0.6.3 · PREVIEW',path==='/candidate/v2/'?'0.7.1 CANDIDATE · PRIVATE':path==='/candidate/game/'?'0.7.0 CANDIDATE · PRIVATE':'0.6.3 · PREVIEW'):bytes);}catch{json(404,{error:'not_found'});}
 });}
 if(process.argv[1]===fileURLToPath(import.meta.url)){createServer({inspector:process.argv.includes('--inspector')}).listen(Number(process.env.PORT??(process.argv.includes('--inspector')?8766:8765)),'127.0.0.1',()=>console.log('ChronoGestalt preview: loopback only'));}
