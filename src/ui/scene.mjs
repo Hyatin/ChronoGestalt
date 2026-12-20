@@ -15,7 +15,7 @@ export function activityText(event, config, scene, language) {
   if (config.activity === 'I05') return '●'.repeat(event.eventId % 5 + 1);
   return `[${event.kind.toUpperCase().padEnd(7)}] ${tr('对象','object')}-${String(event.payload.block).padStart(4,'0')}`;
 }
-export function sceneView(parent, condition, language) {
+export function sceneView(parent, condition, language, textFor=activityText) {
   const tr = (zh,en) => localized([zh,en],language);
   const scene = SCENE_TEXT[condition.scene || 'install'];
   const make = (tag, className, text, node=parent) => {const result=document.createElement(tag);result.className=className; if(text!==undefined)result.textContent=text;node.append(result);return result;};
@@ -34,11 +34,11 @@ export function sceneView(parent, condition, language) {
     const percent=frame.state==='completed'?100:Math.min(99,frame.progress*100);
     fill.style.width=`${percent}%`;bar.setAttribute('aria-valuenow',String(Math.floor(percent)));
     if(frame.activityDelta&&!['I00','I01'].includes(condition.config.activity)) {
-      const row=make('div','log-line',activityText(frame.activityDelta,condition.config,condition.scene||'install',language),lines);
+      const row=make('div','log-line',textFor(frame.activityDelta,condition.config,condition.scene||'install',language,condition.logSeed),lines);
       while(lines.children.length>condition.config.lines) lines.firstElementChild.remove();
       if(condition.config.activity==='I05') row.classList.add('visual-log');
     }
     if(frame.state==='completed') {status.textContent=tr('任务完成','Task complete');panel.classList.add('task-complete');}
-    return {width:percent, activityText:frame.activityDelta?lines.lastElementChild?.textContent??null:null};
+    return {width:percent,pixelWidth:fill.getBoundingClientRect().width,trackWidth:bar.getBoundingClientRect().width,dpr:devicePixelRatio, activityText:frame.activityDelta?lines.lastElementChild?.textContent??null:null};
   };
 }

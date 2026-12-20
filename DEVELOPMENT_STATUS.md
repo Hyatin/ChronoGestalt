@@ -76,3 +76,6 @@
 
 ### E0–E2 private engine checkpoint
 - Independent strict task/feedback Workers, receipt-time causal activity, domain-separated seed derivation, logical P12–P15 and residual-v2, periodic/credit schedules. Virtual tests for all configurations and frequencies, 100 seeds through 120s and virtual 1h, dense/sparse/gap/no activity, no premature 100%; real Worker prefix suite in progress. Original engine/registry/data unchanged. E3/E4 private UI and acceptance underway.
+
+### E3 private candidate registry
+- 20 candidate questions, independent 12/8 randomization, shared Q09/Q10 duration and task/log/progress seeds, independent Q04/Q15 duration permutation, immutable candidate hash 19b84799e1833913e33f5cbc55e9224d4fa9912f38e158ace68741fde455b3ca. Public game continues v0.6.1 experience. Private candidate game and Inspector selection, candidate manifests and traces gated on private listener. Candidate contrast registry Appendix A, RHYTHM non-eligible with single high-frequency contrast. 1000 allocation tests PASS; 60 actual Inspector stimuli PASS (initial engine snapshot; residual-v2 formula subsequently aligned to original residual 1-p, retest pending). Candidate full game run underway; initial actual 12 rounds 234.377s planned201s, visible200.438s. 29 full regression tests PASS before final residual alignment; final rerun pending.

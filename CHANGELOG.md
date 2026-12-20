@@ -32,3 +32,4 @@
 - R2: completed real-duration full browser run, role renderer/PNG checks, replay cleanup; moved replay control before example.
 - R3: v0.6.3 public product preview; real HTTPS session and security retest; historic protocol unchanged.
 - E0–E2 candidate: independent Worker implementations and domain-separated PRNG; P12 power, P13 bounded adaptive residual with ablations, P14 cap, P15 paired trajectories, residual-v2 and causal activity scheduling; historical engine untouched.
+- E3: independent candidate registry, private browser game and Inspector, candidate report mapping, trial and long-tail review exports. No historic config changes.

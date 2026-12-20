@@ -5,7 +5,8 @@ import {join, resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
-const output=resolve('test-results/v063-r0');await mkdir(output,{recursive:true});
+const candidate=process.argv.includes('--candidate');
+const output=resolve(candidate?'test-results/v070-inspector':'test-results/v063-r0');await mkdir(output,{recursive:true});
 const publicPreview=process.argv.includes('--public');
 const server=publicPreview?null:createServer({inspector:true});if(server)await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
 const base=publicPreview?'https://hyatin.com/chronogestalt/':`http://127.0.0.1:${server.address().port}/`;
@@ -29,10 +30,10 @@ try {
   await command('Runtime.enable');await command('Network.enable');await screen('landing');
   await click('#simple');await click('#agree');await screen('tutorial');await click('#practice');await screen('stimulus');if(publicPreview){await screen('answer');await click('#choice-A');await click('#choice-C');await click('#continue');await screen('intro');await click('#next-round');await screen('stimulus');await screen('answer');await click('#indistinguishable');await click('#continue');await screen('intro');await shot('public-game');}await click('#exit');await screen('exit');await click('#confirm-exit');await screen('landing');
   if(publicPreview){assert.equal((await fetch(base+'inspector/')).status,404);assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'));console.log('PASS public game round; Inspector blocked');}else{
-  await command('Page.navigate',{url:base+'inspector/'});await until("document.querySelectorAll('[data-question]').length===20");
+  await command('Page.navigate',{url:base+'inspector/'});await until("document.querySelectorAll('[data-question]').length===20");if(candidate){await evaluate("document.querySelector('#protocol').value='candidate';document.querySelector('#protocol').dispatchEvent(new Event('change'));window.cgRuns=[];document.addEventListener('cg:inspector-run',event=>window.cgRuns.push(event.detail));");}
   for(let index=1;index<=(publicPreview?1:20);index++){
     const id=`Q${String(index).padStart(2,'0')}`;await click(`[data-question="${id}"]`);await click('[data-play="parallel"]');await until("document.querySelector('#status').textContent.includes('Complete')",20000);
-    assert(await evaluate("document.querySelectorAll('#runs > article').length===3 && [...document.querySelectorAll('#runs > article pre')].every(node=>node.textContent.includes('State: completed') && node.textContent.includes('Progress: 100.00%'))"));console.log(id+' actual 3 conditions PASS');
+    assert(await evaluate("document.querySelectorAll('#runs > article').length===3 && [...document.querySelectorAll('#runs > article pre')].every(node=>node.textContent.includes('State: completed') && node.textContent.includes('Progress: 100.00%'))"));console.log(id+' actual 3 conditions PASS');if(candidate){await writeFile(join(output,id+'.json'),JSON.stringify(await evaluate('window.cgRuns.splice(0)')));await shot(id);}
   }
   if(!publicPreview){await click('[data-question="Q04"]');await evaluate("document.querySelector('#duration').value='3'");await click('[data-play="sequence"]');await until("document.querySelector('#status').textContent.includes('Complete')",20000);assert(await evaluate("document.querySelectorAll('#runs > article').length===3"));
   await evaluate("document.querySelector('#protocol').value='legacy';document.querySelector('#duration').value='' ");await click('[data-play="A"]');await until("document.querySelector('#status').textContent.includes('Complete')",15000);assert(await evaluate("document.querySelectorAll('#runs > article').length===1 && document.querySelector('#status').textContent.includes('0.6.0-draft.1')"));

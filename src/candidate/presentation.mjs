@@ -1,0 +1,7 @@
+import {sceneView,activityText} from '../ui/scene.mjs';
+import {runStimulus} from '../ui/run.mjs';
+import {seedFor} from './random.mjs';
+const paths={install:['[COPY] C:\\Program Files\\Demo\\engine.dll','[VERIFY] component/runtime.sha256','[LOAD] packages/core/module.bin'],generate:['[TOKEN] segment/context/block','[CHECK] output/fragment/schema','[BUILD] draft/section/chunk'],render:['[RENDER] layer/scene_04/tile','[ENCODE] media/buffer/frame','[LOAD] texture/asset/channel'],data:['[SCAN] partition_07/key','[CHECK] row-batch/record','[LOAD] index/shard/block']};
+export function textFor(event,config,scene,language,seed=0){if(config.activity!=='I03')return activityText(event,config,scene,language);const number=String(seedFor(seed,`log:${event.eventId}`)%10000).padStart(4,'0');const pool=config.relevance==='related'?paths[scene]:config.relevance==='generic'?['[WORK] activity/item/signal','[STEP] process/object/record','[INFO] status/update/item']:['[TEXT] palette/colour/tone','[TEXT] garden/flower/leaf','[TEXT] music/note/chord'];return `${pool[seedFor(seed,`template:${event.eventId}`)%pool.length]}-${number}`;}
+export const candidateScene=(parent,condition,language)=>sceneView(parent,condition,language,textFor);
+export const candidateRun=(condition,render,signal,parameters)=>runStimulus(condition,render,signal,parameters,new URL('./feedback-worker.mjs',import.meta.url),new URL('./task-worker.mjs',import.meta.url));

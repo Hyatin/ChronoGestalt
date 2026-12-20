@@ -4,6 +4,8 @@ import {LABELS, ranking, indistinguishable, profile} from './game-model.mjs';
 import {sceneView} from './scene.mjs';
 import {runStimulus} from './run.mjs';
 
+let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView;
+export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);landing();}
 const app = document.querySelector('#app');
 const languageButton = document.querySelector('#language');
 const themeButton = document.querySelector('#theme');
@@ -66,9 +68,9 @@ function consent(mode) {
   const row=actions();button(tr('同意并继续','Agree and continue'),()=>start(mode),row,'primary','agree');button(tr('返回','Back'),landing,row,'secondary');
 }
 async function start(mode) {
-  const created=createSession(mode,language,EXPERIENCE);session=created;target=mode==='simple'?12:20;settings(true);
-  created.presentation={theme,reducedMotion,sceneVersion:EXPERIENCE.parameters.sceneVersion,uiVersion:'0.6.3-r1',tutorialShownAt:performance.now()};
-  created.configHash=await experienceHash();if(session!==created)return;
+  const created=makeSession(mode,language,gameProtocol);session=created;target=mode==='simple'?12:20;settings(true);
+  created.presentation={theme,reducedMotion,sceneVersion:gameProtocol.parameters.sceneVersion,uiVersion:'0.6.3-r1',tutorialShownAt:performance.now()};
+  created.configHash=await hashProtocol();if(session!==created)return;
   screen('tutorial','center-screen');heading(tr('挑战指南','HOW TO PLAY'),tr('只需要相信直觉','Trust your intuition'),tr('先做一次短练习。不要计时，也不必寻找规律。','Try one short practice round. No need to count time or look for patterns.'));
   const steps=el('div',undefined,app,'tutorial-steps');
   for(const [index,pair] of [[tr('观看 A、B、C','Watch A, B, C'),tr('三个任务依次出现。','Three tasks play in sequence.')],[tr('选出感觉最快','Choose the quickest'),tr('凭感觉点选一张卡片。','Tap the card that felt quickest.')],[tr('再选感觉最慢','Choose the slowest'),tr('如果无法区分，也可以跳过判断。','If indistinguishable, you can say so.')]].entries()){
@@ -96,7 +98,7 @@ function taskScreen(condition,practice) {
   const title=el('div',undefined,app,'stimulus-heading');
   const text=el('div',undefined,title);el('h1',tr('感受这一次等待。','Feel this wait.'),text);el('p',tr('不必刻意数秒，凭你的第一感觉。',"Don't count seconds; trust your first impression."),text,'wait-instruction');
   const position=el('div',undefined,title,'sequence');for(const label of LABELS)el('span',label,position,label===condition.label?'selected':'');
-  const render=sceneView(app,condition,language);const row=actions();exitButton(row);return render;
+  const render=renderScene(app,condition,language);const row=actions();exitButton(row);return render;
 }
 function gapScreen(practice,next) {
   screen('gap','game-screen');progress(app,practice,tr('准备中','GET READY'));
@@ -112,7 +114,7 @@ async function play(practice) {
   const check=()=>{if(signal.aborted||document.hidden||hidden||session!==owned)throw Error('interrupted');};
   try {
     for(const [index,condition] of trial.conditions.entries()) {
-      check();const result=await runStimulus(condition,taskScreen(condition,practice),signal,owned.parameters);runs.push(result);
+      check();const result=await playRun(condition,taskScreen(condition,practice),signal,owned.parameters);runs.push(result);
       await delay(owned.parameters.completionMs);check();
       if(index<2){gapScreen(practice,trial.conditions[index+1].label);await delay(owned.parameters.gapMs);check();}
     }
@@ -171,14 +173,14 @@ function saveCard(stats){
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;const ctx=canvas.getContext('2d');ctx.fillStyle='#13222b';ctx.fillRect(0,0,1080,720);ctx.fillStyle='#74d6be';ctx.font='bold 30px sans-serif';ctx.fillText('CHRONOGESTALT / TIME IS FELT',64,75);ctx.fillStyle='#f3f6f1';ctx.font='bold 58px sans-serif';ctx.fillText(roleText(stats.role),64,170,950);ctx.font='30px sans-serif';ctx.fillText(tr(`完成 ${stats.completed} · 可区分 ${stats.distinctRounds} · 并列 ${stats.tieRounds}`,`${stats.completed} completed · ${stats.distinctRounds} distinct · ${stats.tieRounds} tied`),64,235,950);ctx.font='28px sans-serif';ctx.fillText(tr('本次选择描述 · 非心理诊断','Description of this session · Not a psychological diagnosis'),64,610,950);ctx.fillText(stats.reportVersion,64,670);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 }
 function showReport(){
- if(!session||!canFinish(session.responses.length))return;controller?.abort();screen('report','report-screen');const stats=profile(session);session.reportShownAt??=[];session.reportShownAt.push({round:stats.completed,at:performance.now(),version:stats.reportVersion});
+ if(!session||!canFinish(session.responses.length))return;controller?.abort();screen('report','report-screen');const stats=makeProfile(session);session.reportShownAt??=[];session.reportShownAt.push({round:stats.completed,at:performance.now(),version:stats.reportVersion});
  renderReport(stats);
 }
 export function renderReport(stats){
  controller?.abort();screen('report','report-screen');
  const hero=el('div',undefined,app,'report-hero');heading(tr('你的等待感知报告','YOUR WAITING PROFILE'),roleText(stats.role),roleText(stats.role,2),hero);el('div',tr(`完成 ${stats.completed} 轮 · 可区分 ${stats.distinctRounds} · 无法区分 ${stats.tieRounds} · 无效 ${stats.invalidRounds}`,`${stats.completed} completed · ${stats.distinctRounds} distinct · ${stats.tieRounds} tied · ${stats.invalidRounds} invalid`),hero,'report-count');if(stats.secondary.length)el('p',tr('其他倾向：','Other tendencies: ')+stats.secondary.map(id=>roleText(id)).join(' · '),hero);
  const ideal=el('article',undefined,app,'ideal-card report-ideal');el('h2',tr('你的理想等待界面 · 建议示意','Your ideal waiting experience · Example'),ideal);const container=document.createElement('div');const copy=roles[stats.role];const base=EXPERIENCE.questions[0].conditions[stats.role==='MOMENTUM'?0:1].config;const config={...base,activity:copy[8],frequency:copy[9]};if(stats.role==='HARMONY'){Object.assign(config,EXPERIENCE.questions[2].conditions[2].config,{activity:copy[8],frequency:copy[9]});}const preview={scene:'install',config};sceneView(container,preview,language);button(tr('播放模拟示例','Play simulated example'),async()=>{if(reducedMotion){container.replaceChildren();sceneView(container,preview,language);el('p',tr('已减少动效：静态示意。','Reduced motion: static example.'),container);return;}controller?.abort();controller=new AbortController();container.replaceChildren();const seeds=crypto.getRandomValues(new Uint32Array(3));try{await runStimulus({...preview,durationMs:5000+seeds[0]%4001,taskSeed:seeds[1],strategySeed:seeds[2]},sceneView(container,preview,language),controller.signal);}catch{}},ideal,'secondary','replay-ideal');ideal.append(container);el('h3',tr('为什么值得尝试','Why it may suit you'),ideal);const evidence=stats.rows.find(row=>row.id===stats.role);if(evidence?.nSeen){el('p',tr(`来自 ${evidence.nSeen} 轮相关对照，其中 ${evidence.nPos} 轮支持这一方向。`,`${evidence.nSeen} relevant rounds, including ${evidence.nPos} supporting this direction.`),ideal);}el('p',roleText(stats.role,4),ideal);el('p',roleText(stats.role,6),ideal);
- const dims=el('div',undefined,app,'dimension-grid');for(const row of stats.rows){const card=el('article',undefined,dims,'dimension-card');el('h2',roleText(row.id),card);el('strong',row.total?`${row.wins}/${row.total}`:'—',card,'dimension-number');el('p',row.total?tr(`较快的成对选择 · ${row.nSeen} 轮；${row.ties} 次并列`,`Quicker pairwise choices · ${row.nSeen} rounds; ${row.ties} ties`):tr('相关观测不足','Insufficient observations'),card,'muted');if(row.nSeen){const details=el('details',undefined,card);el('summary',tr('逐轮观察','Round observations'),details);for(const item of row.rounds)el('p',tr(`第 ${item.orderIndex+1} 轮：较快 ${item.wins} / ${item.wins+item.losses+item.ties}，并列 ${item.ties}`,`Round ${item.orderIndex+1}: shorter ${item.wins} / ${item.wins+item.losses+item.ties}, ties ${item.ties}`),details);}}el('p',disclaimer(),app,'privacy-line');el('p',tr('成对选择不是独立样本，建议示意未经验证。','Pairwise choices are not independent samples; the example is not validated.'),app,'privacy-line');
+ const dims=el('div',undefined,app,'dimension-grid');for(const row of stats.rows){const card=el('article',undefined,dims,'dimension-card');el('h2',roleText(row.id),card);el('strong',row.total?`${row.wins}/${row.total}`:'—',card,'dimension-number');el('p',row.total?tr(`较快的成对选择 · ${row.nSeen} 轮；${row.ties} 次并列`,`Quicker pairwise choices · ${row.nSeen} rounds; ${row.ties} ties`):tr('相关观测不足','Insufficient observations'),card,'muted');if(row.nSeen){const details=el('details',undefined,card);el('summary',tr('逐轮观察','Round observations'),details);for(const item of row.rounds)el('p',tr(`第 ${item.orderIndex+1} 轮：较快 ${item.wins} / ${item.wins+item.losses+item.ties}，并列 ${item.ties}`,`Round ${item.orderIndex+1}: shorter ${item.wins} / ${item.wins+item.losses+item.ties}, ties ${item.ties}`),details);}}if(stats.observations?.length){const details=el('details',undefined,app,'dimension-card');el('summary',tr('独立观察（不计入角色）','Separate observations (not scored as roles)'),details);for(const item of stats.observations)el('p',tr(`第 ${item.orderIndex+1} 轮：选择 ${item.label} 最快。`,`Round ${item.orderIndex+1}: ${item.label} felt shortest.`),details);}el('p',disclaimer(),app,'privacy-line');el('p',tr('成对选择不是独立样本，建议示意未经验证。','Pairwise choices are not independent samples; the example is not validated.'),app,'privacy-line');
  const row=actions();button(tr('保存结果卡片','Save result card'),()=>saveCard(stats),row,'primary','save-card');if(session&&session.responses.length<20)button(tr('继续深度探索','Continue exploring'),()=>{controller?.abort();target=20;intro();},row,'secondary','extend');button(tr('重新挑战','Challenge again'),()=>{controller?.abort();landing();},row,'secondary','restart');
 }
 languageButton.onclick=()=>{language=language==='zh'?'en':'zh';landing();};themeButton.onclick=()=>{theme=theme==='dark'?'light':'dark';settings();};motionButton.onclick=()=>{reducedMotion=!reducedMotion;settings();};
