@@ -7,3 +7,8 @@
 - Read-only listener/service audit passed: 8765 unused; mainweb, CookWhat production/staging/vision, PostgreSQL, cloudflared, sing-box, Tailscale running; existing listeners include 8000, 8087, 8187, 5432, 2526, 3456, 3458, 8080, 10808. No production config read or modified.
 - Candidate: loopback 127.0.0.1:8765, independent Node native HTTP/static modules, browser dedicated workers, built-in SQLite for isolated tests. No framework/dependency build burden.
 - Next: M1 engine and causal tests; then M2 four-question vertical slice and full registry; M3 UI; M4 data; M5 browser acceptance; M6 deployment candidate. No public deployment or research enablement.
+
+## M1 — core implementation
+- Native module workers, strict DTO validation, duration-independent activity, seeded strategies and virtual-clock tests implemented.
+- `npm test`: 2 test files passed (causal prefixes, long-duration/100-seed checks, reproducibility, worker-thread protocol integration). Browser verification pending M5.
+- Next: M2 registry and scheduler.
