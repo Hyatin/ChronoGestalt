@@ -1,0 +1,9 @@
+# Development status
+
+## M0 — complete (2026-12-20)
+- Raspberry Pi 5 B rev 1.1, aarch64, 4 Cortex-A76 cores; Node 24.23.0, npm 12.2.3, Python 3.13.5, Chromium installed.
+- RAM 7.9 GiB, available 3.8 GiB; swap 1.9/2 GiB used; disk 160 GiB available. Keep build and test load low.
+- Repository clean at 0fe0335 on develop tracking origin/develop; remote Hyatin/ChronoGestalt.
+- Read-only listener/service audit passed: 8765 unused; mainweb, CookWhat production/staging/vision, PostgreSQL, cloudflared, sing-box, Tailscale running; existing listeners include 8000, 8087, 8187, 5432, 2526, 3456, 3458, 8080, 10808. No production config read or modified.
+- Candidate: loopback 127.0.0.1:8765, independent Node native HTTP/static modules, browser dedicated workers, built-in SQLite for isolated tests. No framework/dependency build burden.
+- Next: M1 engine and causal tests; then M2 four-question vertical slice and full registry; M3 UI; M4 data; M5 browser acceptance; M6 deployment candidate. No public deployment or research enablement.
