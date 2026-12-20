@@ -1,0 +1,17 @@
+[Unit]
+Description=ChronoGestalt private demonstration
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ChronoGestalt
+ExecStart=/usr/bin/node src/server.mjs
+Environment=PORT=8765
+Environment=DEMO_ONLY=true
+Environment=RESEARCH_ENABLED=false
+Restart=on-failure
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=default.target

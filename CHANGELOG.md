@@ -7,3 +7,4 @@
 - M3: bilingual demo UI, timing recorder, local-only HTTP service and descriptive report.
 - M4: isolated synthetic SQLite test store and export CLI; research ingress remains disabled.
 - M5: browser smoke and accelerated UI acceptance, timing correction, HTTP privacy checks; remaining acceptance gaps documented.
+- M6: private deployment candidate, startup/stop and synthetic backup/export checks, rollback documentation; no installation or public rollout.

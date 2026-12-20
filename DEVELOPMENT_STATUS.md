@@ -32,3 +32,8 @@
 - 11 unit/integration tests PASS; all 60 shortened browser stimuli PASS, 12+8 accelerated UI and report PASS. Browser startup CDP targeted extension accidentally; corrected target selection. Fixed negative frame latency caused by RAF timestamps.
 - Full-length runs, actual mobile/desktop devices, formal data ingress, keyboard and memory slope remain unverified. See TEST_REPORT.md.
 - Next: M6 private deployment candidate, without installing service.
+
+## M6 — deployment candidate prepared (not installed)
+- README, .env.example, draft experiment protocol, deployment/rollback instructions and candidate systemd user unit.
+- Loopback :8765 temporary start/health/stop passed; RSS 60,032 kB. Synthetic closed SQLite backup/restore and export checksums passed. Eight existing services active, existing listeners unchanged. User manager verification unavailable; no service installed, no public routing, no research collection.
+- Remaining work before full acceptance: see TEST_REPORT.md (notably actual-duration full sessions, browser/resource/accessibility checks and formal data API). Research parameters and ethics require user review.
