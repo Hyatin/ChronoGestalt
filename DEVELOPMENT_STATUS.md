@@ -1,5 +1,9 @@
 # Development status
 
+## 0.7.3-preview.1 — private candidate checkpoint (2026-12-21)
+- M1–M4 implementation checkpoint: independent top-aligned presentation hashes; original 10 WebP and complete JSON bilingual chapters; role evidence from unchanged scorer; start/replay, pause (cancels this simulation; restart from beginning), end, report-only image requests and compact demo response memory. Worker message/strategy/randomization/timing gates frozen. See `EXPERIMENT_PROTOCOL_v0.7.3.md`, `PERFORMANCE_LONG_SESSION.md`.
+- PASS source suite 53/53; preliminary real baseline complete 20/60 and candidate first 20/60 in same-tab three-session run; synthetic report core 120 cases on dev3. No original owner fault root-cause attribution. Remaining real-time tests and later candidate report/layout checks must finish; stage/activation NOT RUN and public remains 0.7.2-preview.3. Research disabled. This is NOT a complete M1–M6 delivery.
+
 ## 0.7.2-preview.3 — 2026-12-21
 - M1 `63ab48c`: phase-specific aligned timing diagnostics and copyable privacy-safe summary, original external cloud issue not confirmed. Real cold-load/4× CPU/slow-rAF PASS; injected initial/message/final delays rejected; mid-run 400 ms block observed but endpoint criterion unchanged (explicit limitation). Startup/runtime Worker and visibility failures correctly identified, cleaned up. No changes to experiment timing gate, strategies, allocation, 128-bit states, logs, fixed ABC sequence, report or protocol hashes.
 - M2–M3 `50fb08a`: optional synthetic Timing Health Check, explicit single Quick highlight, 28 responsive/theme/language layouts, actual keyboard Space, touch cancellation, clipboard, bilingual result and return. 9 targeted Node checks PASS; private real representative full/Progress/Long rounds and reports/exit PASS. No million-sample reruns. See `TIMING_HEALTH_CHECK.md`.

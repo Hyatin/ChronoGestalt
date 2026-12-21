@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3-preview.1 (private checkpoint, not deployed)
+- New versioned top-aligned fixed-capacity log presentation and neutral preparation badge; same scientific design, thresholds, template data, and random streams.
+- Full original role content and portraits loaded only at report time, real choice evidence, article navigation, bilingual reports, PNG portrait cards and manual independent simulation controls. Pause cancels current simulation; replay begins afresh.
+- Clear Worker callback ownership, compact completed in-memory demo records, bounded interruption history and separate foreground/focus diagnostics. Continuous stability and final acceptance remain gated; production unchanged.
+
 ## 0.7.2-preview.3 (2026-12-21)
 - Record phase-specific Worker startup, task, message and render timing using aligned monotonic clocks; classify observed interruption stages without weakening the existing validity rule. Copy only aggregate in-memory diagnostic summaries. External cloud incident remains unconfirmed.
 - Add optional standalone Timing Health Check, real synthetic Worker/RTT/rAF/timer/visibility measurements, bilingual report, cancellation and clipboard copy; no persistence or research upload.

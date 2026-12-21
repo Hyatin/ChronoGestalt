@@ -1,5 +1,9 @@
 # ChronoGestalt preview deployment
 
+## 0.7.3-preview.1 — prepared, NOT deployed
+
+Public version confirmed 0.7.2-preview.3 on 2026-12-21; research false. New scoped allowlist and `deploy/preview-073.sh` prepared, not executed against production. Candidate bundle `data/preview-073-dev7/` is private. After all required gates pass, build immutable `data/preview-073`, compare accepted bytes, stage with `bash deploy/preview-073.sh stage`, and only then create ignored local acceptance record `{ "status":"PASS", "version":"0.7.3-preview.1" }` and activate. The script refuses activation without that record. Backup and build IDs under `$HOME/Mainweb/backup/chronogestalt-v073-20261221/`; rollback `bash deploy/preview-073.sh rollback` restores R0-secured preview.3 route/drop-in/build. No production service, DNS, tunnel or proxy change executed at this checkpoint. Production validation and rollback exercise NOT RUN.
+
 ## 0.7.2-preview.3 — live product preview (2026-12-21)
 
 - Public `https://hyatin.com/chronogestalt/`, immutable `/preview-072-3/` (47 game-only assets), previous namespaces retained. App version preview.3; experimental protocol preview.2 and all three hashes unchanged. `node scripts/check-preview-public.mjs --preview3` PASS (47 exact bytes, 75 denials, POST403, noindex/no-store, research false, old entry bytes match).

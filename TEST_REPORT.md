@@ -1,5 +1,9 @@
 # Acceptance evidence — 2026-12-20
 
+## 0.7.3-preview.1 candidate checkpoint (2026-12-21)
+
+PASS 53/53 source checks (`test-results/v073-source-tests.log`): old regressions plus new protocol parameter equivalence, byte-exact resource integration, allowlist and POST denial. Earlier sandbox-blocked network test attempt is superseded by actual loopback run; diagnostic fixture bug fixed and full suite passed. Old public release full real 20/60 (private immutable bundle), candidate first real 20/60 of three-session same-tab run complete; detailed comparison and limitations in `PERFORMANCE_LONG_SESSION.md`. Preliminary synthetic 120 content cases (10 states × 2 languages × 2 themes × 3 widths) on dev3, exact core chapters and images, real browser screenshots in `test-results/v073-bundle-character-roles/`; synthetic fixture not a scoring reachability test. Final dev7 expanded chapters, PNG, ideal controls, layout, all real sessions, stage continue/faults and final public rechecks pending. NO full release PASS claim.
+
 ## 0.7.2-preview.3 — targeted timing and home UX (2026-12-21)
 
 Baseline `6c024a4`. Owner's real desktop previously completed preview.2 standard 12; external cloud browser twice reported visual/message scheduling interruption. Original environment has no retained phase evidence; **not reproduced in that environment, root cause not confirmed**. No threshold relaxation or protocol revision. No million-allocation/state audits or strategy distribution reruns.

@@ -1,5 +1,9 @@
 # Security acceptance — 0.7.2-preview.1 (2026-12-21)
 
+## 0.7.3 preview candidate — private checkpoint
+
+Source test verifies exact 60-asset candidate allowlist, original JSON and ten WebP bytes, denial of authoring Markdown, preview HTML, release manifest, candidate/Inspector review paths and POST 403. Candidate bundle excludes internal documentation and raw test evidence. Research false, no external telemetry, image/content fetch same origin only at report time. Proposed proxy route includes exact same named assets; production proxy deployment and postflight NOT RUN. Live API confirmed previous 0.7.2-preview.3 with research disabled; no production change. Client-essential code and report content remain inspectable; this is not a confidentiality guarantee.
+
 ## Preview.3 targeted recheck (2026-12-21)
 
 - PASS public HTTPS exact SHA-256 comparison of all 47 game-only assets plus historical entry assets; same preview.2 protocol hashes, app version preview.3. 75 denials across HTTPS proxy, local backend and prefixed local backend including inspector, candidate/review exports, release manifests, audit/test evidence, internal health documentation and SQLite. POST `/api/sessions` 403 on both layers, health reports `researchEnabled:false`; homepage noindex/no-store, CSP `worker-src 'self'`. No telemetry or persisted diagnostics.
