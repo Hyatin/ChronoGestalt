@@ -1,4 +1,4 @@
-# 0.7.3 long-session audit — checkpoint
+# 0.7.3 long-session audit — final engineering evidence
 
 ## Supplemental final immutable bundle results
 

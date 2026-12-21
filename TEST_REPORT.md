@@ -1,6 +1,10 @@
 # Acceptance evidence — 2026-12-20
 
-## 0.7.3-preview.1 candidate checkpoint (2026-12-21)
+## 0.7.3-preview.1 final acceptance (2026-12-21)
+
+Public postflight complete at 19:49 CET: all four entries actual browser PASS, no interruptions. Full standard 12/36 (192 s), full deep 20/60 (346.5 s), Progress representative 1/3 (30 s), Long representative 1/3 (60 s); absolute maximum task/visual error ms 0.7/4.4, 0.8/0.8, 0.6/7.6, 0.8/0.3 respectively. All 102 scored stimuli valid, peak two Workers, final zero, exact INIT fields, same-origin GET only and no JS exceptions. Desktop 1280×900 zh and mobile emulated 390×844 en. Both full reports and actual ideal playback passed. Full private lab sessions already passed, including three 120 s conditions. Private evidence `test-results/v073-public-{simple,full,progress,long}/`; final full mobile portrait decoded in `ideal-completed.png` (earlier `report.png` captured before lazy image loaded). Security PASS 60 exact bytes/105 denials, POST403, noindex/no-store, research false. Production resource/service evidence `test-results/v073-production/after.txt`. Final SHA-256 index `test-results/v073-final-evidence-sha256.txt`.
+
+NOT RUN: physical owner device, physical phones, Firefox/WebKit, external cloud retest and exhaustive human reading review. Original incident not reproduced or attributed; no claim of leak freedom. Three consecutive full 20 sessions used dev4 (same engine and compact retention); final byte-identical dev7/immutable full, stage reports, all roles and three consecutive standard sessions provide supplemental coverage. Historical checkpoints below are chronological, not current gate status.
 
 Final supplemental gates PASS: three same-tab standard sessions, 108/108 actual scored stimuli (576 s); Long seed 3, 6/6 (450 s including 3 × 120 s). Zero tracked resources at every sampled boundary, peak two Workers. Natural and post-GC heap results in `PERFORMANCE_LONG_SESSION.md`. All private key engineering gates passed; public deployment/postflight recorded separately. No repeat of historical large random audits.
 
