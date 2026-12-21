@@ -1,12 +1,12 @@
 import {mkdir,copyFile,writeFile,access} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
-import {previewAssets,readyAssets} from '../src/preview-assets.mjs';
+import {previewAssets,readyAssets,timingAssets} from '../src/preview-assets.mjs';
 import {CANDIDATE,candidateHash} from '../src/candidate/registry.mjs';
 import {CANDIDATE_V2} from '../src/candidate/registry-v2.mjs';
 import {EXTRA_PROTOCOLS} from '../src/candidate/extra-registry.mjs';
 import {PREVIEW_PROTOCOL,PREVIEW_EXTRAS,previewHash,READY_PROTOCOL,READY_EXTRAS,readyHash} from '../src/candidate/preview-registry.mjs';
-const revised=process.argv.includes('--preview2'),protocol=revised?READY_PROTOCOL:PREVIEW_PROTOCOL,extras=revised?READY_EXTRAS:PREVIEW_EXTRAS,hashFor=revised?readyHash:previewHash,assets=revised?readyAssets:previewAssets;
-const target=resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??(revised?'data/preview-072-2':'data/preview-072'));
+const timing=process.argv.includes('--preview3'),revised=timing||process.argv.includes('--preview2'),protocol=revised?READY_PROTOCOL:PREVIEW_PROTOCOL,extras=revised?READY_EXTRAS:PREVIEW_EXTRAS,hashFor=revised?readyHash:previewHash,assets=timing?timingAssets:revised?readyAssets:previewAssets;
+const target=resolve(process.argv.find(arg=>arg.startsWith('--output='))?.slice(9)??(timing?'data/preview-072-3':revised?'data/preview-072-2':'data/preview-072'));
 if(await access(resolve(target,'release.json')).then(()=>true,()=>false))throw Error(`Release already exists; choose a fresh --output directory: ${target}`);
 const runtime=protocol=>({version:protocol.version,parameters:protocol.parameters,questions:protocol.questions.map(({purpose,limitation,controls,...question})=>question)});
 const runtimes=protocols=>Object.fromEntries(Object.entries(protocols).map(([mode,protocol])=>[mode,runtime(protocol)]));
@@ -18,5 +18,5 @@ const generated={
  'candidate/preview-registry.mjs':`export const PREVIEW_PROTOCOL=${JSON.stringify(runtime(protocol))};export const PREVIEW_EXTRAS=${JSON.stringify(runtimes(extras))};const hashes=${JSON.stringify(exportsFor)};export const previewHash=async mode=>hashes[mode]??hashes.main;`
 };
 for(const asset of [...assets,'ui/index.html']){const path=resolve(target,asset);await mkdir(dirname(path),{recursive:true,mode:0o700});if(Object.hasOwn(generated,asset))await writeFile(path,generated[asset],{mode:0o600});else await copyFile(resolve('src',asset),path);}
-await writeFile(resolve(target,'release.json'),JSON.stringify({version:protocol.version,hashes:exportsFor,assets}),{mode:0o600});
+await writeFile(resolve(target,'release.json'),JSON.stringify({version:timing?'0.7.2-preview.3':protocol.version,...(timing?{protocolVersion:protocol.version}:{}),hashes:exportsFor,assets}),{mode:0o600});
 console.log(`Built ${assets.length} game-only assets at ${target}`);

@@ -1,5 +1,9 @@
 # 0.7.2-preview.1 — product experience, not a research-approved protocol
 
+## App release 0.7.2-preview.3 (2026-12-21)
+
+The preview.3 game-only asset namespace adds observational timing diagnostics, an optional synthetic timing check and homepage styling. No experiment stimulus, allocation, timing-validity threshold, ranking, reporting or interstimulus/round presentation change. The three protocol versions/hashes below remain exactly the preview.2 versions; the public API distinguishes app `version` from `protocolVersion`. See `TIMING_HEALTH_CHECK.md`. Formal research collection remains disabled.
+
 ## 0.7.2-preview.2 lifecycle/presentation addendum (2026-12-21)
 
 | Entry | Version | Canonical SHA-256 |

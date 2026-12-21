@@ -1,6 +1,6 @@
 {
   "name": "chronogestalt",
-  "version": "0.7.2-preview.1",
+  "version": "0.7.2-preview.3",
   "private": true,
   "type": "module",
   "engines": {

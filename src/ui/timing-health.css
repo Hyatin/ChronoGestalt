@@ -1,0 +1,3 @@
+.beta-extras{margin-top:28px}.beta-extras h2{margin-bottom:8px}.beta-extras .challenge-grid{margin-top:12px}
+.timing-link{display:block;margin:8px auto;font-size:.85rem;text-decoration:underline;color:var(--muted)}
+.timing-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;text-align:left}.timing-results dd{margin:0;overflow-wrap:anywhere}.timing-results dt{font-weight:600}.timing-health button{margin:8px}.timing-health textarea{width:100%;min-height:8rem}
