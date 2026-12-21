@@ -1,6 +1,6 @@
 # 0.7.3-preview.1 candidate presentation protocol
 
-Status: private candidate; publication gated on engineering acceptance. The scientific base is 0.7.2-preview.2 (public app preview.3 at baseline `409fa61`). No research approval or collection.
+Status: public product preview activated 2026-12-21 following private engineering acceptance; no research approval or collection. The scientific base is 0.7.2-preview.2 (public app preview.3 at baseline `409fa61`).
 
 `CHARACTER_PROTOCOL` and `CHARACTER_EXTRAS` retain the same question objects, duration distributions, strategy/configuration, ranking, timing thresholds, log content, seeds and allocation. New presentation metadata: `same-screen-sequential-v4`, `scene-log-v2-board.3-top`. Log lines occupy the existing fixed viewport from the top instead of bottom; visible line counts remain 1/3/6. Preparing is a neutral badge before the real initial frame. ABC positions, sequential playback and actual completion gate are unchanged. Presentation changes may influence perception; old and new study data are not presumed interchangeable.
 

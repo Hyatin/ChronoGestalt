@@ -2,6 +2,8 @@
 
 ## 0.7.3 preview candidate — private checkpoint
 
+Actual 19:36 CET HTTPS postflight PASS: 60 exact asset SHA-256 comparisons, historical entry bytes preserved, 105 404 denials across HTTPS proxy/backend/prefixed backend, POST403 on both layers, research false, noindex/no-store/CSP. Private Inspector still loopback 200 and public 404. Mainweb/CookWhat HTTPS 200. Evidence `test-results/v073-public-security/assets.json` and `test-results/v073-production/activated.txt`. Only game-essential assets (including original report JSON and portraits) public; no client-code confidentiality claim.
+
 Source test verifies exact 60-asset candidate allowlist, original JSON and ten WebP bytes, denial of authoring Markdown, preview HTML, release manifest, candidate/Inspector review paths and POST 403. Candidate bundle excludes internal documentation and raw test evidence. Research false, no external telemetry, image/content fetch same origin only at report time. Proposed proxy route includes exact same named assets; production proxy deployment and postflight NOT RUN. Live API confirmed previous 0.7.2-preview.3 with research disabled; no production change. Client-essential code and report content remain inspectable; this is not a confidentiality guarantee.
 
 ## Preview.3 targeted recheck (2026-12-21)

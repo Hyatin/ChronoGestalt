@@ -1,8 +1,8 @@
 # ChronoGestalt preview deployment
 
-## 0.7.3-preview.1 — prepared, NOT deployed
+## 0.7.3-preview.1 — activated 19:36 CET, 2026-12-21
 
-Public version confirmed 0.7.2-preview.3 on 2026-12-21; research false. New scoped allowlist and `deploy/preview-073.sh` prepared, not executed against production. Candidate bundle `data/preview-073-dev7/` is private. After all required gates pass, build immutable `data/preview-073`, compare accepted bytes, stage with `bash deploy/preview-073.sh stage`, and only then create ignored local acceptance record `{ "status":"PASS", "version":"0.7.3-preview.1" }` and activate. The script refuses activation without that record. Backup and build IDs under `$HOME/Mainweb/backup/chronogestalt-v073-20261221/`; rollback `bash deploy/preview-073.sh rollback` restores R0-secured preview.3 route/drop-in/build. No production service, DNS, tunnel or proxy change executed at this checkpoint. Production validation and rollback exercise NOT RUN.
+Private key gates passed including final immutable three standard sessions and Long three 120 s conditions. Staged build on isolated 8876: homepage, CookWhat project, prior backend protocol 200, Inspector/release/acceptance 404; stopped before promotion. `bash deploy/preview-073.sh activate` succeeded (brief expected connection retries on both restarted listeners). Actual HTTPS protocol 0.7.3-preview.1, research false; `node scripts/check-preview-public.mjs --preview073` PASS 60 exact assets/105 denials. Mainweb/CookWhat HTTPS 200, private Inspector loopback 200/public 404. Public browser postflight queued; not yet complete. Old BUILD_ID `aR3CHYBnLBpuyPDB5QJK1`, new `78GDS0JNRSbL6k4s9GvEO`. Backup `$HOME/Mainweb/backup/chronogestalt-v073-20261221/` and retained `.next.bak-chronogestalt-v073-20261221`; rollback `bash deploy/preview-073.sh rollback` restores R0-secured preview.3 route/drop-in/build. No DNS/tunnel/CookWhat changes. Full successful-release rollback NOT RUN.
 
 ## 0.7.2-preview.3 — live product preview (2026-12-21)
 

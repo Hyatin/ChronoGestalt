@@ -2,6 +2,10 @@
 
 ## 0.7.3-preview.1 candidate checkpoint (2026-12-21)
 
+Final supplemental gates PASS: three same-tab standard sessions, 108/108 actual scored stimuli (576 s); Long seed 3, 6/6 (450 s including 3 × 120 s). Zero tracked resources at every sampled boundary, peak two Workers. Natural and post-GC heap results in `PERFORMANCE_LONG_SESSION.md`. All private key engineering gates passed; public deployment/postflight recorded separately. No repeat of historical large random audits.
+
+Actual public standard 12/36 PASS without interruption: 192 s planned, max task/visual error 0.7/4.4 ms; report/ideal real playback, peak two Workers, home zero tracked resources and heap 1,764,984 bytes. Feedback/Task INIT field allowlists verified, same-origin GET only. `test-results/v073-public-simple/` contains actual browser screenshots and timing/worker/resource evidence. Public full and Extra representative runs in progress.
+
 PASS 53/53 source checks (`test-results/v073-source-tests.log`): old regressions plus new protocol parameter equivalence, byte-exact resource integration, allowlist and POST denial. Earlier sandbox-blocked network test attempt is superseded by actual loopback run; diagnostic fixture bug fixed and full suite passed. Old public release full real 20/60 (private immutable bundle); dev4 candidate all three continuous same-tab real 20-round sessions passed (180/180 stimuli, 1,039.5 s planned real time). No original fault reproduced; peak two Workers/final zero, no active tracked timers/rAF at round boundaries. Detailed comparison and limitations in `PERFORMANCE_LONG_SESSION.md`.
 
 - Final dev7 PASS: 120 synthetic report content cases (10 states × 2 languages × 2 themes × 3 widths), byte-for-byte rendered core paragraphs, all extended chapters in 20 desktop bilingual cases, correct image URLs and actual decode, chapter navigation, 20 captured PNG exports, ten real English ideal simulations with pause/cancel/replay/complete/end. Pause cancels; replay starts afresh. Synthetic fixture is not a scoring reachability test. Evidence `test-results/v073-bundle-character-roles/`.
