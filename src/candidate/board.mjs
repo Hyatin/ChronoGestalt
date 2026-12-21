@@ -18,7 +18,7 @@ export function createBoard(parent,trial,language,scene,compact=false){
   cards.set(label,{card,badge,body,choice,render});
  }
  const controls=make('div','board-controls',undefined,parent);
- return {prompt,controls,compact,start(label){
+ return {prompt,controls,compact,prepare(label){cards.get(label).badge.textContent=tr('正在准备','Preparing');},start(label){
   const item=cards.get(label);item.card.dataset.state='running';item.badge.textContent=compact?tr('正在播放','Playing'):tr('运行中','Running');item.body.firstElementChild.removeAttribute('aria-hidden');
   if(!compact&&matchMedia('(max-width: 760px)').matches)item.card.scrollIntoView({block:'nearest',behavior:'instant'});
   return item.render;

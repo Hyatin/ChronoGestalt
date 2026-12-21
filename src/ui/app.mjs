@@ -116,7 +116,7 @@ function gapScreen(practice,next) {
   const gap=el('div',undefined,app,'gap-panel');el('span',next,gap,'stimulus-letter');el('p',tr('下一段动画','Next animation'),gap,'muted');exitButton(actions());
 }
 async function play(practice) {
-  if(busy||!session)return;busy=true;const owned=session;controller=new AbortController();const signal=controller.signal;
+  if(busy||!session)return;busy=true;if(characterRelease())settings(true);const owned=session;controller=new AbortController();const signal=controller.signal;
   const original=owned.trials[owned.responses.length];
   const trial=practice?{...original,scene:'install',conditions:original.conditions.map(condition=>({...condition,scene:'install',durationMs:owned.parameters.tutorialMs}))}:original;
   if(!trial){intro();return;}
@@ -127,7 +127,7 @@ async function play(practice) {
     let board=null;
     if(roundBoard){screen('stimulus','game-screen board-screen');progress(app,practice,tr('观察中','OBSERVE'));board=roundBoard(app,trial,language,renderScene);exitButton(actions());}
     for(const [index,condition] of trial.conditions.entries()) {
-      check();let render;if(board&&directRounds){let activeRender;render=frame=>{activeRender??=board.start(condition.label);return activeRender(frame);};}else render=board?board.start(condition.label):taskScreen(condition,practice);const result=await playRun(condition,render,signal,owned.parameters);runs.push(result);board?.finish(condition.label);
+      check();let render;if(board&&directRounds){if(characterRelease())board.prepare(condition.label);let activeRender;render=frame=>{activeRender??=board.start(condition.label);return activeRender(frame);};}else render=board?board.start(condition.label):taskScreen(condition,practice);const result=await playRun(condition,render,signal,owned.parameters);runs.push(result);board?.finish(condition.label);
       await (board||owned.extra?extraDelay(owned.parameters.completionMs,signal):delay(owned.parameters.completionMs));check();
       if(index<2){if(board)board.gap();else gapScreen(practice,trial.conditions[index+1].label);await (board||owned.extra?extraDelay(owned.parameters.gapMs,signal):delay(owned.parameters.gapMs));check();}
     }
