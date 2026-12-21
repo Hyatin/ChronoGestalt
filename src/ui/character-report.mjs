@@ -1,0 +1,40 @@
+export const reportContentVersion='character-report-v1';
+const contentURL=new URL('../report/content/profiles.json',import.meta.url);
+let contentPromise;
+export function loadProfiles(){return contentPromise??=fetch(contentURL).then(response=>{if(!response.ok)throw Error('Report content unavailable');return response.json();}).catch(error=>{contentPromise=null;throw error;});}
+const node=(tag,text,parent,className='')=>{const el=document.createElement(tag);el.className=className;if(text!==undefined)el.textContent=text;parent.append(el);return el;};
+export function renderCharacterContent(host,stats,language,extended,profiles){
+ const tr=(zh,en)=>language==='zh'?zh:en;
+ const item=profiles.profiles.find(profile=>profile.id===stats.role);
+ if(!item)throw Error('Unknown report role');
+ const copy=item[language],hero=host.querySelector('.report-hero');
+ hero.classList.add('character-hero');hero.replaceChildren();host.classList.add('character-report');host.dataset.reportContentVersion=reportContentVersion;
+ const portrait=node('img',undefined,hero);portrait.src=new URL(`../report/${item.image}`,import.meta.url).href;portrait.alt=tr(`${copy.name}原创人物插画`,`${copy.name} original character illustration`);
+ const intro=node('div',undefined,hero);node('div',tr('基于本次选择的描述性画像','Descriptive profile based on your choices'),intro,'eyebrow');node('h1',copy.name,intro);node('blockquote',`“${copy.quote}”`,intro);
+ node('p',tr(`有效 ${stats.completed} 轮 · 可区分 ${stats.distinctRounds} · 无法区分 ${stats.tieRounds} · 无效 ${stats.invalidRounds}`,`${stats.completed} valid rounds · ${stats.distinctRounds} distinct · ${stats.tieRounds} tied · ${stats.invalidRounds} invalid`),intro,'report-count');
+ const article=document.createElement('article');article.className='character-article';host.querySelector('.report-ideal').after(article);
+ node('h2',tr('你的等待感知文章','Your waiting experience'),article);const nav=node('nav',undefined,article,'character-nav');nav.setAttribute('aria-label',tr('章节导航','Chapter navigation'));
+ for(const [index,chapter] of copy.chapters.entries()){
+  if(chapter.extendedOnly&&!extended)continue;
+  const id=`character-chapter-${index+1}`,link=node('a',chapter.heading,nav);link.href=`#${id}`;link.onclick=event=>{event.preventDefault();document.getElementById(id)?.scrollIntoView();document.getElementById(id)?.focus({preventScroll:true});};
+  const section=node('section',undefined,article);section.id=id;section.tabIndex=-1;node('h2',chapter.heading,section);for(const paragraph of chapter.paragraphs)node('p',paragraph,section);
+ }
+ const evidence=node('section',undefined,article);node('h2',tr('本次选择的独立证据','Evidence from this session'),evidence);
+ const names=id=>profiles.profiles.find(profile=>profile.id===id)?.[language].name??id;
+ const relevant=stats.rows.filter(row=>row.nSeen);
+ if(!relevant.length)node('p',tr('尚无有效相关对照。','No valid relevant contrasts yet.'),evidence);
+ for(const row of relevant){const opposite=row.rounds.filter(round=>round.x<0),support=row.rounds.filter(round=>round.x>0);node('h3',names(row.id),evidence);node('p',tr(`相关独立轮 ${row.nSeen}；支持 ${support.length}；反向 ${opposite.length}；无方向 ${row.nSeen-support.length-opposite.length}。`,`${row.nSeen} independent relevant rounds; ${support.length} supporting, ${opposite.length} opposing, ${row.nSeen-support.length-opposite.length} without direction.`),evidence);if(opposite.length)node('p',tr(`反向观察：第 ${opposite.map(round=>round.orderIndex+1).join('、')} 轮。`,`Opposing observations: rounds ${opposite.map(round=>round.orderIndex+1).join(', ')}.`),evidence);}
+ if(stats.secondary.length)node('p',tr('次倾向：','Other tendencies: ')+stats.secondary.map(names).join(' · '),evidence);
+ node('p',tr('比例不代表人格强度、科学置信度或人口百分位。未测试维度不作推断。','Ratios do not measure personality strength, confidence or population percentiles. Untested dimensions are not inferred.'),evidence);
+ const ideal=host.querySelector('.report-ideal'),fallback=item.kind!=='profile';
+ ideal.querySelector('h2').textContent=fallback?tr('可尝试的中性等待界面','Neutral waiting example'):tr('你的理想等待界面 · 建议示意','Your ideal waiting experience · Example');
+ for(const child of [...ideal.children])if(['P','H3'].includes(child.tagName))child.remove();
+ const explanation=node('p',copy.ideal,ideal);ideal.querySelector('h2').after(explanation);
+ node('p',tr('模拟示意，并非真实任务的完成比例；设计建议未经验证。','Simulation only, not actual task completion percentages; design suggestion not validated.'),ideal);
+ const supported=stats.rows.find(row=>row.id===stats.role);if(!fallback&&supported?.nSeen)node('p',tr(`${supported.nPos} / ${supported.nSeen} 轮独立相关对照支持此方向，建议仅基于本次选择。`,`${supported.nPos} of ${supported.nSeen} independent relevant rounds support this direction; the suggestion is based only on these choices.`),ideal);
+ const cards=host.querySelectorAll('.dimension-grid .dimension-card');for(const [index,row] of stats.rows.entries())if(cards[index])cards[index].querySelector('h2').textContent=names(row.id);
+ const save=host.querySelector('#save-card');save.onclick=async()=>{
+  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=720;const ctx=canvas.getContext('2d');ctx.fillStyle='#13222b';ctx.fillRect(0,0,1080,720);await portrait.decode();const scale=Math.min(410/portrait.naturalWidth,560/portrait.naturalHeight);ctx.drawImage(portrait,32,100,portrait.naturalWidth*scale,portrait.naturalHeight*scale);ctx.fillStyle='#8ed8cc';ctx.font='bold 30px sans-serif';ctx.fillText('CHRONOGESTALT',460,95);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText(copy.name,460,180,580);ctx.font='26px sans-serif';ctx.fillText(tr(`有效 ${stats.completed} · 可区分 ${stats.distinctRounds}`,`${stats.completed} valid · ${stats.distinctRounds} distinct`),460,260,580);ctx.fillText(tr(`并列 ${stats.tieRounds} · 无效 ${stats.invalidRounds}`,`${stats.tieRounds} tied · ${stats.invalidRounds} invalid`),460,310,580);ctx.fillText(tr('本次选择描述 · 非心理诊断','Descriptive only · Not a diagnosis'),460,640,580);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
+ };
+ return item;
+}

@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": "1.0",
+  "profiles": [
+    {
+      "id": "FLOW",
+      "kind": "profile",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/flow.webp",
+      "accent": "#8ed8cc",
+      "zh": {
+        "name": "流动追踪者",
+        "quote": "等待可以很长，但最好不要突然失去前进的感觉。",
+        "dimension": "连续推进",
+        "ideal": "平稳的视觉推进，简明状态",
+        "chapters": [
+          {
+            "heading": "一条看得见的路",
+            "paragraphs": [
+              "假设你正在安装一个体积不小的软件。进度条刚走到三分之一，安装器便停住了，窗口里没有报错，鼠标也还可以正常移动。你打算继续等，却逐渐开始关注那一截始终不动的图形。另一个安装器用了同样长的时间，进度只是一点一点地挪动，既没有特别快的起步，也没有令人惊喜的大跳跃。到最后，第二种等待反而可能显得自然一些。",
+              "对流动追踪者而言，这条不断延伸的路线，就是值得留意的线索。任务在某一个时刻已经到达了哪里，或许还没有它在前后两个时刻之间发生了什么变化来得重要。一个很高的数字并不能保证良好的等待体验；它留在原地的时间越长，越有可能从好消息变成一个新的问题。",
+              "流动并不等于匀速。真正的工作常常有快有慢：扫描一组小文件用不了多久，校验一个大文件却可能耗费大量时间。只要表现方式能让前后状态接得上，一条有速度变化的轨迹仍然可能给人以连贯的印象。反过来，再工整的阶梯如果每次停留都令人以为它出了问题，也可能打破这种联系。你可以把它想象为看着列车窗外的风景。景物不需要以完全相同的速度经过，但连续出现的变化会让一段旅程和下一段旅程区别开来。这个比喻只是解释视觉感受，并不意味着计算真正完成了相应比例的工作。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "固定上限长期不动、阶段切换时突然停在某处，或者数值变化与状态说明完全脱节，都可能让等待变得难以理解。若任务本身没有可测的真实进度，就不能用虚假的持续运动冒充完成比例；流畅反馈在真实故障发生时也应该停止，并给出明确异常状态。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "连贯反馈适合帮助建立任务正在展开的体验，但持续变化并不总是理想：遇到必须用户干预的步骤，重要的是暂停并说明需要什么。不能因为你本次偏向连续轨迹，便断言你在生活中不喜欢变化、不能忍受中断或具有某种固定性格。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "软件安装可使用平稳活动指示及真实阶段标签；AI生成可展示产生中的实际内容或真实处理状态，而不是虚构百分比；视频渲染若知道帧数应直接报告真实进度，不知道总量则使用明确标注的估计或活动指示。在模拟示例中推荐现有渐近型 P12 或已批准的平滑策略，配合简洁状态提示。不要让较高上限变成承诺，也不需要为维持运动而拖延完成。任务成功即刻交付。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "可以留意自己更喜欢持续缓慢推进，还是速度有轻微变化但不会长时间停驻。真实长时间任务可能改变短时实验观察到的偏好，两者值得分别研究。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "不只是移动得更快",
+            "paragraphs": [
+              "流动追踪者与动量探索者都可能喜欢可见推进，差异在于前者更关心变化能否持续，后者的观察重点则在进入等待的早期。一个迅速到达高位、此后停留不动的进度条，可能让两类人在最初时刻产生相似的印象，却在后来给出不同评价。与活动捕捉者相比，流动追踪者关心的线索更多来自进度轨迹；如果活动信息的对照也有支持，两个方向完全可以同时成立。",
+              "连续运动还有一个容易忽视的细节：主观上觉得顺畅，不代表你必须全程观察它。人在看文章或读文件时理应能够把注意移开，运算程序没有义务每一刻都作出新的视觉表演。一个能在后台正常执行、需要时再告知结果的任务，有时比永远要求用户盯着流动图形更合适。下一次真实等待时，不妨留意究竟是看到图形不停移动让你感到时间过得快，还是它帮助你意识到系统没有失去响应。这是两个不同的问题。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：进度曲线的余地",
+            "paragraphs": [
+              "当等待超过原本预期，有限的视觉刻度就会变得紧张：前面走得过快，后面不得不越来越慢；前面保留太多，用户又可能迟迟看不出变化。未知任务时长使这个矛盾无法通过提前安排精确终点来解决。",
+              "一条匀速增长的曲线必须有一个隐含的走完时间；它与实际任务时长不一致时，系统可能提前走到上限。另一条不断减速的曲线会在较长等待中仍留有余量，却可能使人觉得越来越难向前。随机变化可以让相邻的进展不完全相同，但当变化极小、显示像素不足时，算法上的不断增长也可能呈现为视觉静止。",
+              "这使我们必须同时检查数学轨迹和屏幕上的真实表现。同样的微小增量，在宽1200像素的桌面进度条上可以看出，在窄手机上可能还不足一个像素。使用四舍五入的百分比又会产生额外的离散变化。一个算法即使每个时刻都有增长，也不能保证用户实际看见了这种连续性。",
+              "如果程序真的在视觉上尚未接近末端时完成，应当立即交付还是让动画慢慢追上？时间统感选择前者。我们研究视觉反馈如何影响等待，不是让程序为了界面好看而拖得更久。适合短任务的反馈也不一定适合两分钟甚至更久的计算。你的实际扩展记录会帮助区分相关观察，没有完成的对照则不作判断。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Flow Tracker",
+        "quote": "A wait can be long. What matters is not losing the sense that it is moving forward.",
+        "dimension": "Continuous movement",
+        "ideal": "Smooth visual progression and concise status",
+        "chapters": [
+          {
+            "heading": "A path you can follow",
+            "paragraphs": [
+              "Imagine installing a large application. Its progress bar reaches one third and then stops. Nothing has crashed as far as you can tell, but the motionless strip of colour begins to attract your attention. A second installer takes precisely as long. Its bar moves a little at a time, without an impressive opening leap. That second wait may feel more natural.",
+              "If your choices support Flow Tracker, this continuous path is a useful clue. The position at one moment may matter less than the changes between moments. A large number that remains unchanged can gradually lose its value as a reassuring signal. The result describes interface preferences in this experiment, not your ability to endure interruptions in daily life."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "What you see while you wait",
+            "paragraphs": [
+              "A motionless indicator gives you a snapshot; a moving indicator connects one moment to another. You need not recall its previous value exactly to recognise whether it has advanced. This continuity might shape your attention or help organise the memory of the wait. Our test captures subjective rankings, not which underlying mechanism produced them.",
+              "Flow does not require constant speed. Real work proceeds at different rates: reading a small file may be quick, while verifying a large one takes longer. Changes in speed can still form a coherent path. Think of the landscape seen through a train window: scenery need not pass at one perfectly uniform rate for the journey to feel continuous. That analogy describes perception, not actual computation."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "When the bar stands still",
+            "paragraphs": [
+              "The point of friction may not be the duration itself but the absence of a clue separating a normal pause from an abnormal stall. A game loading screen can remain at the same value while compiling shaders or reading a large map. If the software knows this, it can say so. If it cannot estimate remaining work, it should not invent a completion percentage.",
+              "A prolonged stay near the end is particularly interesting. A high percentage can imply imminent completion rather than a neutral visual position. Estimates need clear labels; genuine failure or a request for user action should replace the normal animation with an appropriate state. Motion also has limits: a useful completion notification may be more helpful than an endlessly moving display."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "From installers to generative AI",
+            "paragraphs": [
+              "An installer with measurable work should communicate actual bytes, files or completed stages. When stages cannot share a meaningful denominator, a real stage description and an activity indicator can serve different purposes.",
+              "For AI, genuine streamed content is itself a visible sequence of changes. When no content is ready, an honest waiting state is preferable to an unsupported percentage. Rendering software may have a measurable frame total; where it does not, it can communicate completed work or actual phase changes. Games, file processing and data imports follow the same principle."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "The example puts continuity first and uses activity information as a supporting signal. Its approved asymptotic or continuous strategy runs online; it does not decide when the task has succeeded. The real completion event ends the example immediately. Actual products should distinguish an estimate from measured percentage, avoid sudden unexplained reversals and never delay delivery merely to finish an animation."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "More than moving quickly",
+            "paragraphs": [
+              "Flow Trackers and Momentum Explorers may both respond to visible progress, but the former concerns continuity and the latter the opening of the wait. An Activity Spotter may respond to new events even when the bar barely moves. Your secondary observations will indicate which distinctions are relevant.",
+              "Next time a display catches your eye, consider whether motion itself is appealing or whether it helps you recognise that the program remains responsive. Those are different questions, and this result does not settle them."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: Room left in a progress curve",
+            "paragraphs": [
+              "The visual scale is finite. A short wait offers room for gentle changes, but a long one creates a trade-off: moving quickly at first leaves less visible space for later; preserving too much may make the opening appear inactive. Unknown task duration makes it impossible to schedule an accurate visual finish in advance.",
+              "A constant growth rate implies a visual arrival time and may reach its ceiling before the actual task finishes. An asymptotic curve can preserve room but produce a sense of diminishing movement. Stochastic increments can vary adjacent changes, yet when those increments are smaller than a screen pixel, mathematical growth can appear motionless. A movement visible on a wide desktop bar might not register on a narrow phone. Rounded percentages introduce discrete changes of their own.",
+              "If the task finishes while the indicator is still far from the end, should the interface wait for the graphic? ChronoGestalt delivers on the genuine completion event. Researching feedback should not make a computation take longer. An attractive curve in five seconds need not work equally well over two minutes. Your completed extended comparisons, where available, appear in the evidence section. Long tasks also call for practical choices such as leaving the page, cancelling and receiving completion notifications. Continuity is one design property, not the entire responsibility of the waiting interface."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "MOMENTUM",
+      "kind": "profile",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/momentum.webp",
+      "accent": "#efb66d",
+      "zh": {
+        "name": "动量探索者",
+        "quote": "看见任务已经开始向结果移动，等待才有了方向。",
+        "dimension": "初段推进",
+        "ideal": "及时起步，保留后续推进空间",
+        "chapters": [
+          {
+            "heading": "等待的第一印象",
+            "paragraphs": [
+              "点击“开始安装”，界面毫无变化。你停了片刻，甚至可能怀疑按钮是否真的被按下。另一种情况是点击之后立刻收到明确的反馈，程序显示已开始处理，进度也很快发生一段可见的变化。两种任务后来都成功完成，但进入等待的那一刻给人的感觉并不相同。",
+              "等待往往是从一次交互开始的。按钮、触摸或提交请求将“我想做一件事”变成“系统已经开始接受这件事”。当这种联系看得见，等待似乎更容易成为任务的一部分，而不是一个不知道该不该继续的空档。真正测到的是你对动画的快慢排序，至于这种效果来自确认操作、最初印象还是其他线索，仍有待独立实验。",
+              "早期进度可以很有吸引力。它在一个短暂窗口内提供了清楚的前后差别，哪怕最终完成时刻并没有提前。一个开始得很慢但后来明显加速的过程，也可能在结束时产生完全不同的印象。动量探索者值得关注的正是这两种体验之间的区别。漂亮的开头不是解决未知时长的捷径。它只是把有限的视觉推进资源提前使用，后面还需要足够空间应对未完成的任务。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "长久没有启动反馈，可能让人怀疑点击是否有效；但一上来跳到很高的数字、然后几分钟不动，同样不是可靠做法。如果界面建立了不切实际的临近完成预期，后续即使仍在真实计算，也可能让等待的感受发生变化。本次快慢选择尚不能证明这一定会发生在你身上。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "良好的早期反馈可以确认操作已被接受，却不能借此宣称任务已经完成了某个比例。尤其在未知总工作量的任务里，应该区分“已开始处理”的即时响应与“真实完成百分比”。不要为了创造强烈动量而提前宣布成功，或在真实成功后故意等待动画追上结果。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "软件安装启动后可真实确认环境检查已经开始；AI生成可先确认请求已收到，再在有实际 token 或检索事件时反馈；渲染任务可展示已完成的真实准备工作。模拟示例使用既有 P07/已批准早期推进策略，保留足够后续视觉预算，状态变化保持有依据。真实系统无法测量比例时，采用明确的估计标签或非百分比表现。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "在更长的等待中，快速起步是否仍值得，还是后段的停滞更容易主导体验？你可以把这两个问题分开。当前角色不意味着必须加速所有动画，更不代表可以接受误导性进度。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "进展并不一定来自数字",
+            "paragraphs": [
+              "即时反馈可以很实在。提交大文件之后，告诉用户请求已收到；软件打开后，确认已进入准备阶段；AI应用在取得第一个真实的检索事件时展示它。甚至在真正的任务进度尚不可测时，一条有意义的状态标签也能迅速确认交互已经生效。",
+              "当然，如果任务必须在队列里等待，界面应当把排队和已经开始执行区分开来。把尚未开始的工作伪装成已经完成了相当一部分，并不属于值得推广的早期反馈设计。有时最快的开头也不需要任何进度条。一个可靠的按钮状态变更，明确的接收确认，或者立即展示已经产生的局部结果，都比不知所云的快速动画更有信息价值。",
+              "流动追踪者可能也喜欢明显移动的界面，不过他们的观察重点是前后连贯性。一个快速起步后慢慢停留的界面，在两种倾向中可能获得不同评价。活动捕捉者则可能不依赖进度条移动，只要有真实新事件出现，就获得相似的等待体验。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：最初几秒之后",
+            "paragraphs": [
+              "想象某个导出按钮按下，进度很快显示一个较高数值，而剩下工作大多尚未完成。这时，系统给出的视觉暗示和真实情况已有距离。若用户第一次碰到这类反馈，快速起步可能令人印象深刻；重复使用之后，人又可能从历史经验中形成新的预期：这个程序每次都会先跳一大段，然后还要等很久。第一次的体验与连续使用的体验不必相同。",
+              "因此，设计不应把一个短时排名实验的结果直接推广到长久使用的真实产品。一个早期增长策略能不能在多次等待中维持其价值，还要观察它如何处理不可预测的结束、是否会让用户建立错误的完成锚点，以及发生异常时有没有清楚状态。",
+              "随机上限、渐近增长和不同随机幅度值得测试。使用真实完成事件，允许反馈在未达到视觉上限时结束，可以测试用户是否依赖某个固定完成前位置。我们不能因为一个策略的数学形态漂亮便称它能消除等待焦虑，也不能从一次快慢判断得出你愿意接受不真实的数字。",
+              "长等待对早期反馈的检验更加严格。比如首次响应很及时，但第四十秒之后一直不变，你回忆起整段等待时会不会更在意后面的空白？另一个设计起步普通，却在各阶段提供真实信息，其表现又如何？这些是动量画像延伸出的研究问题，而不是已测得的人格属性。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Momentum Explorer",
+        "quote": "When the task visibly gets underway, the wait begins to have a direction.",
+        "dimension": "Early momentum",
+        "ideal": "Prompt acknowledgement with room for later progress",
+        "chapters": [
+          {
+            "heading": "The first impression of a wait",
+            "paragraphs": [
+              "You press Install and nothing changes. For a moment you may wonder whether the button registered. Another interface immediately acknowledges the request, shows that processing has begun and makes an unmistakable movement. Both tasks finish successfully, but their beginnings feel different.",
+              "Momentum Explorer concerns comparisons of the early part of a trajectory. Your choices may favour a visible opening movement over a slow start. This is not a claim that you need every task to finish quickly or lead a hurried life. It concerns when a response becomes apparent.",
+              "Waiting usually follows an interaction. A click changes an intention into a request that the system must accept. Visible acknowledgement may help connect those moments. This test measures subjective rankings; it does not isolate whether acknowledgement, first impressions or another factor caused your choice."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "The opening has a cost",
+            "paragraphs": [
+              "An early increase produces a clear contrast within a short time. A slow start followed by acceleration might leave a different impression at the end. A front-loaded trajectory and a measured completion percentage are not equivalent, however.",
+              "If an installer has finished checking the environment, it can report that milestone. If remaining work is unknown, announcing that three quarters of it is complete may create an expectation of imminent success. An attractive beginning spends some of the finite visual room available to the rest of the wait.",
+              "A bar that leaps upwards and then remains motionless for minutes illustrates this tension. Whether the long pause outweighs the favourable opening is an empirical question. One brief comparison cannot establish the answer for every situation."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Progress without a percentage",
+            "paragraphs": [
+              "Timely feedback can be concrete. Confirm that a file has been received, that an operation has been accepted or that an actual retrieval event occurred. If a request is still in a queue, distinguish that queue from execution. No interface should present work that has not begun as already partially complete.",
+              "Sometimes a clear change in a button state, a reliable acknowledgement or a genuine partial result is more informative than a rapid graphic. Those are valuable design possibilities in their own right."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "The opening of everyday computation",
+            "paragraphs": [
+              "An installer can report real preparation steps before larger file operations. AI applications can distinguish acceptance, a tool returning and output being generated. They should never invent a percentage of an answer that has yet to exist.",
+              "Games and large queries also benefit from acknowledging that loading or execution has actually started. For longer processes, leaving the page, receiving a notification or cancelling may matter more than sustaining a compelling opening animation."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "The simulation uses the existing approved early-progress strategy. It communicates a clear early change while preserving room for later progress, and the task's actual completion event terminates it.",
+              "Real products should separate rapid acknowledgement from accumulated progress. The former can be immediate; the latter needs a basis in observable work. If remaining duration cannot be estimated, say so. New, reliable information may support an updated estimate, without presenting it as a guarantee."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Where your choices may overlap",
+            "paragraphs": [
+              "A Flow Tracker might also enjoy movement, but continuity matters rather than the opening alone. A quick start followed by a prolonged pause can separate the two patterns. An Activity Spotter may experience a similar benefit from genuine early events, even without substantial movement of a progress bar.",
+              "A decisive choice in only one independent question is still a single observation. Several pairwise comparisons within that same question do not make multiple independent confirmations."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: After the first few seconds",
+            "paragraphs": [
+              "An export display can move quickly without much real work having finished. A first encounter may create an appealing impression, while repeated use can establish a different expectation: perhaps the application always jumps a long way and then takes a while. A first impression is not necessarily the same as the experience of using a product repeatedly.",
+              "A short ranking experiment cannot establish the enduring benefit of a front-loaded strategy. Unpredictable completion, misleading end anchors and truthful abnormal states need further study. Random ceilings, asymptotic growth and different amounts of stochastic variation deserve separate testing. The real completion event may end an animation before its visual ceiling; the experiment can examine reliance on expected end positions, but not establish reduced anxiety or acceptance of misleading estimates.",
+              "A longer wait is a demanding test of early feedback. If the first response is prompt but the display is unchanged forty seconds later, which phase shapes your recollection? What about a modest opening followed by meaningful stage information? These are further research questions, not measured personality properties."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ACTIVITY",
+      "kind": "profile",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/activity.webp",
+      "accent": "#82bbec",
+      "zh": {
+        "name": "活动捕捉者",
+        "quote": "即使进度没有改变，我也希望能看到事情正在发生。",
+        "dimension": "动态活动",
+        "ideal": "可见真实活动与简洁状态",
+        "chapters": [
+          {
+            "heading": "停住的刻度，不等于停住的任务",
+            "paragraphs": [
+              "一个压缩程序正在解开文件，整体进度暂时不变，窗口下方却陆续出现新的文件名。另一个程序没有这些内容，只留下一句“处理中”。在这个场景中，如果两种任务实际用时相同，动态信息仍可能给用户不同的等待印象。",
+              "活动捕捉者与进度条之间的关系，并不只是关注它走得有多快。有没有发生新的可观察事件，可能也是重要线索。一个组件通过校验，一个数据块处理完毕，一段生成内容出现——这些变化不能直接说明任务还剩多少，但它们让原本难以观察的处理过程露出一点轮廓。值得思考的就不是如何把所有进度条做得更活跃，而是如何让真实发生的工作被人看见。",
+              "想象一辆长途列车。路线图可以告诉你走完了多少路程，窗外变化则让你看到列车确实还在运动。在软件中，进度与活动有着类似于这两种线索的区别。整体进度试图说明已经完成的比例，活动提示说明具体发生了什么。只要总工作量不可测，二者的数值就不应该被直接画上等号。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "一个孤立的“处理中”持续不变，可能缺少你在本次选择中更看重的变化线索。但频繁刷新完全相同的词、虚构处理事件或者把循环动画描述为真实工作，都不应被当作有效解决办法。真正没有新活动时，系统应该坦诚保留等待状态，必要时提供可用的取消、后台运行或稍后通知选项。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "活动反馈能够解释进度停顿期间系统还在做什么，却不自动证明任务正在接近成功。也不能仅凭本实验得出你更焦虑、更爱掌控或者技术能力更高的结论。偏好动态反馈与能否正确理解任务是两个不同问题。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "安装可呈现真实文件校验或模块处理状态；AI可展示已完成的检索、已产生的内容等实际事件；渲染可在整体比例暂不变化时反馈实际完成的子任务。模拟界面保留进度与适度活动信号，样例事件明确标为模拟，而真实产品只能报告真实发生的活动。优先体现状态变化，不盲目堆高频率。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "值得区分你希望看到的是“发生了新的事”，还是希望获得关于这件事的详细解释。二者可能同时有价值，也可能只需要其中一种。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "两条不同的信息通道",
+            "paragraphs": [
+              "一个大文件可能持续被读取，处理任务不断发生，却没有新的文件完成。如果进度按文件数计算，数字就不会改变。在这种地方，真实的活动状态很有价值；不必把每一个读取事件都转换成一个虚假的百分比。",
+              "相反，一个旋转图标即使一直在动，也未必证明系统仍有新的实际工作。它只是状态指示。这两种信号应当让用户能够区别：一种表示系统目前还处于等待或执行状态，另一种表示某些新事件已经真实发生。",
+              "有动态活动的界面，与最高更新频率的界面，不一定属于同一种偏好。一个人可能喜欢有变化，却希望每次变化都能看清楚。也可能不关心文本语义，只需要有结构的符号在变化，这与符号感知者有交集。如果你同时更喜欢简洁界面，那么少量真正有意义的反馈，或许足以提供活动感，不必把屏幕变成一个不停滚动的终端。实际是否支持这样的组合，应看你的次倾向证据。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：为真实事件安排位置",
+            "paragraphs": [
+              "活动数量相同，并不代表体验相同。三十次事件可以均匀出现，也可以在开头集中出现，或者分为若干批次。如果在后半段几乎没有变化，之前密集的活动是否还会影响整体等待判断？如果每一批真实子任务结束后才更新，用户是否会把短暂空白解释为暂停？这些值得单独比较。",
+              "并不是每一个真实事件都值得立即展示。安装中读取文件头、完成校验、写入组件、更新注册信息，能够提供不同层次的反馈。连续一百次同类底层操作可能只需在详细日志中保留；某个阶段完成、需要用户确认或发生错误，则应显示在更醒目的地方。一个适度聚合的界面并没有虚构活动，只是在信息层次上做了选择。",
+              "活动稀疏时，反馈方式可以有其他选择。如果计算确实仍在运行而没有可公开的新事件，通过不确定状态指示告知用户仍在等待是一种诚实的做法；如果系统不能确认任务继续存在，就不应以动态装饰假装它正常。这个区别很重要，因为实际用户往往把滚动日志当成一种可观察性的来源。",
+              "扩展研究还需要区分用户是否只是注意到新事件，或者对事件内容本身有所偏好。相同数量的技术路径、自然语言和非文字信号可能产生不同的排序；更密集的事件也可能占据更多屏幕面积。通过控制这些变量，我们才能谈论哪一种呈现更有可能在本次条件下影响等待体验。降低等待不确定感，是潜在的设计目标，却需要独立的情绪及信任测量才能作为实证结论。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Activity Spotter",
+        "quote": "Even when progress does not change, I want to see that something is happening.",
+        "dimension": "Dynamic activity",
+        "ideal": "Observable activity and concise status",
+        "chapters": [
+          {
+            "heading": "A stationary bar need not mean stationary work",
+            "paragraphs": [
+              "A decompression program is working through files. Its overall bar does not change for a while, but new file names appear beneath it. Another interface retains a generic processing message. Even if both tasks last the same time, their visible activity may create different experiences.",
+              "Activity Spotter concerns these observable events. A verified component, a completed data block or a newly produced result does not necessarily reveal how much work remains, but it can give an otherwise hidden process a visible outline.",
+              "If your independent comparisons support this direction, the design question is how to reveal genuine activity, not how to make every bar constantly move. The result does not require that you understand technical logs or prefer maximum update frequency."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Two distinct channels",
+            "paragraphs": [
+              "A route map on a train and the changing scenery through its window give different kinds of information. Progress and activity make a similar distinction. A completed-work proportion is one thing; an event occurring now is another. With unknown total work, the two should not be equated.",
+              "A large file can be read for some time before one file is counted as complete. Genuine status events may be informative during that interval. Individual read operations need not be converted into invented percentages. A spinning graphic can indicate an ongoing state, but it does not prove that new work has occurred. The interface should distinguish between an active or waiting state and a real event."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Activity can become a burden",
+            "paragraphs": [
+              "Making a process observable does not require the user to watch it continuously. A person might glance at a rolling log only occasionally. Your activity-related rankings do not establish an ideal refresh rate, a preference for complicated text or a desire for notifications at every change.",
+              "Invented verification successes, file operations and AI tool calls are not acceptable substitutes for actual events. An interface must be able to remain quiet, report failures and provide practical options such as leaving the page or cancelling when supported."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "What is worth showing?",
+            "paragraphs": [
+              "Installers can expose real verification, copying and component configuration, using sanitised descriptions rather than sensitive paths. A short statement may serve most users, with more detail available for troubleshooting.",
+              "AI interfaces can show completed retrieval, authorised tool results or actual generated output. They should not manufacture hidden reasoning and present it as a real processing record. If nothing relevant can be reported, a truthful waiting state is sufficient. Rendering, game loading and data analysis can likewise have completed subtasks while the total proportion barely changes."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "Retain the normal task state and add a modest activity area. The simulated installation can reuse the controlled log library, clearly labelled as a simulation. New events appear without distracting flashes or moving cards. Real products should decide which events deserve immediate attention and which can be grouped or opened on demand."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Activity is not rhythm",
+            "paragraphs": [
+              "An interface with activity is not necessarily one with the highest frequency. Someone may value new events but prefer enough time to read each one. Others may notice structured signals without reading the words, overlapping with Signal Reader. A low-information tendency can coexist with activity preferences: a small number of meaningful events may suffice. The evidence section will mention that combination only when supported."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: Giving genuine events a place",
+            "paragraphs": [
+              "Equal event counts need not produce equal experiences. Thirty events can arrive evenly, mostly at the beginning, or in separate clusters. Does an active first half influence the memory of a quiet second half? Would gaps between genuine batches be interpreted as a pause?",
+              "Not every genuine event deserves immediate presentation. Reading headers, verification, writing components and updating configuration are distinct operations. A hundred repeated low-level events may belong in optional logs; completing a stage, requiring action or failing needs more visible treatment. Grouping true events changes their presentation rather than inventing activity.",
+              "When events are sparse, an accurately labelled waiting indicator can express an ongoing state without pretending to provide new records. If the system cannot confirm that processing is continuing, it should not use decoration to simulate normal status. Users may rely on logs for observability.",
+              "Density, timing distribution and adaptation should be tested separately. Matching total events, text and trajectories matters. Extended waits invite a further question: does visible activity retain its appeal over a minute or more? Reducing uncertainty is a possible objective, but demonstrating effects on emotion and trust needs separate measurements."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "RHYTHM",
+      "kind": "profile",
+      "eligibilityNote": "observation-only under current rules",
+      "image": "images/rhythm.webp",
+      "accent": "#b9a2df",
+      "zh": {
+        "name": "节奏观察者",
+        "quote": "同样的变化，出现的节奏也可能改变等待的感觉。",
+        "dimension": "更新频率与节奏",
+        "ideal": "可辨识的活动节拍，不闪烁",
+        "chapters": [
+          {
+            "heading": "读得清与看得见",
+            "paragraphs": [
+              "节奏有两个容易混淆的层面：变化是否容易被注意到，以及变化是否来得及理解。短间隔更新可以使界面看起来更活跃，却可能让每一行文字消失得太快；较长间隔则允许用户阅读内容，但无变化的时间也会变多。",
+              "内容同样重要。读懂一条自然语言可能比辨认一个不断变化的抽象符号需要更多时间。只改变更新频率，就应该尽量控制文本、行数以及整体轨迹，否则很难知道究竟是哪一种因素改变了感受。浏览器刷新能力、设备性能和可访问性也有现实影响。一个在桌面显示器上清楚呈现的更新节奏，不见得在低性能手机上仍然相同。实际呈现间隔应该被检测和记录，而非简单相信设定值。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "更新间隔很长可能产生沉默感，而刷新太密则可能让文字看不清、视觉负担变大，甚至影响其他操作。浏览器刷新能力、设备性能、阅读任务也会改变体验。因此活动更新频率应与实际内容和可访问性协调，而不是单纯增加动画刺激，更不应该制造闪烁或无必要的注意力争夺。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "频率是独立的设计变量，不是心理稳定性、反应速度或注意力水平。即使你在本轮把高频选项排得更快，也没有证据说你擅长多任务或在生活中偏爱刺激。若有关活动分布、批次与随机更新的独立观察存在，应该分别呈现，而不能自动并入高频角色。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "安装日志可适当批次更新，AI流式内容可合并短间隔事件以保持可读，渲染界面可在不降低真实性的条件下按合理节拍反馈。建议示例对等展示低、中、高频的一种已批准比较选项，不给未经测量的最佳频率。可访问性优先，不使用闪烁。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "审视自己更喜欢密集连续变化，还是规律出现、容易阅读的反馈。当前报告展示其为独立维度；只有未来协议新增独立同方向证据并重新审查后，才考虑成为正式主角色。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "日常应用里的节拍",
+            "paragraphs": [
+              "安装器可以将相邻文件的真实操作分组显示，而不是每个极小文件都单独刷新。逐字生成的AI回答可以在保持内容准确的条件下合并非常短的输出间隔，提高可读性。视频渲染工具则可以把频繁计数变化以稳定的节奏呈现，并保留最终精确的总量。进度可知时，仍然应报告真实完成比例。更新频率作为呈现选择，可以在不篡改数值的情况下调整。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：均匀、批次与随机",
+            "paragraphs": [
+              "节奏不仅由每秒更新几次决定。两组活动可以拥有相同的平均频率和总量，却呈现完全不同的时间结构。均匀更新形成可预期的间隔，批次更新形成显眼的变化段，随机间隔则使下一次变化不那么容易预测。",
+              "同样每秒五次的更新，若每一次都替换整段日志，阅读感受可能和只更新一个小图标完全不同。一个由真实内容驱动的节奏又可能因为后台工作类型而改变。浏览器调度为事件带来的延迟也会让实际频率偏离理论值。在设计比较时，应该测量真正被绘制出来的事件，而不只是计划要发送多少消息。",
+              "一旦等待长达几分钟，保持高频是否仍有价值，也是一个独立的问题。用户可能看几秒钟便转去做别的事，也可能持续观察。无论哪种行为，都不能仅由当前短时排名进行推断。在有额外证据之前，合理的选择是提供舒适、可访问并且能够按需查看的状态，而不是不断提高视觉刷新速度。当前协议只有一项独立的高频角色对照，扩展的活动分布研究不能自动增加高频角色证据。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Rhythm Observer",
+        "quote": "The timing of changes can matter as much as the changes themselves.",
+        "dimension": "Update cadence",
+        "ideal": "Discernible cadence without flashing",
+        "chapters": [
+          {
+            "heading": "When changes arrive",
+            "paragraphs": [
+              "One installer updates occasionally; another produces a near-continuous stream. Both may process the same number of items while displaying the activity at different rhythms. A tighter rhythm may make a short wait feel eventful, while a more spaced cadence may be easier to follow.",
+              "This dimension concerns frequency rather than progress speed or actual computation. The current role contrast for higher versus lower and medium frequency comes from only one independent question. Even a decisive choice is therefore an observation, not an eligible primary role. More independent contrasts are needed."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Seeing and reading",
+            "paragraphs": [
+              "Rhythm has two distinct aspects: whether a change is noticeable and whether there is time to understand it. Frequent changes can make the interface look busy while giving each line little time to be read. Longer intervals make reading easier but introduce quiet periods. Content matters as well. A sentence may require more time to read than a changing symbol. To isolate frequency, content, visible line count and progress shape should be carefully controlled."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Rhythm without visual strain",
+            "paragraphs": [
+              "Very slow updates may seem uneventful, while excessive visual activity can become a distraction. Thoughtful software does not need flickering, harsh colour changes or unnecessary audio to capture attention. Important states deserve emphasis; ordinary events can remain restrained. A real system should not invent work merely to meet an update target. Grouping actual events at reasonable intervals is different from generating events that never occurred."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Cadence in everyday software",
+            "paragraphs": [
+              "Installers may batch closely related file operations. Streaming AI output can combine very short intervals for readability without changing the content. Renderers can update frequently changing counts at a sensible cadence while retaining the final accurate total. Measured progress remains measured progress; update frequency is a presentation choice."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "An interface to explore",
+            "paragraphs": [
+              "If your actual comparison supports higher frequency, the report can present a relevant controlled example. Otherwise it should use a neutral example and avoid claiming to identify your optimal frequency. Replays are outside the original experiment. This profile belongs in the observation area or role dictionary until a revised, independently supported protocol authorises primary classification."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: Uniform, clustered or random?",
+            "paragraphs": [
+              "Equal average frequency and equal event counts can still form different temporal patterns. A uniform sequence establishes regular intervals; clusters create bursts of change; stochastic spacing makes the next event less predictable.",
+              "Five updates per second can mean replacing a whole log area or changing one small icon. A genuinely activity-driven cadence can vary with the type of backend work. Browser scheduling can cause actual frequency to depart from target frequency, so the rendered events—not just planned messages—matter.",
+              "Whether higher frequency remains useful over several minutes is another question. Some users may look briefly and then attend to other work; others may continue observing. Short rankings do not establish which behaviour occurs. Until independent evidence supports stronger claims, comfortable, accessible and optional feedback is preferable to endlessly increasing the refresh rate. Extended distribution contrasts must not automatically be counted as high-frequency role evidence."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "CLARITY",
+      "kind": "profile",
+      "eligibilityNote": "extended evidence required under current core coverage",
+      "image": "images/clarity.webp",
+      "accent": "#9bd4e4",
+      "zh": {
+        "name": "清晰解读者",
+        "quote": "我不一定需要更多信息，但希望知道这些信息在说什么。",
+        "dimension": "可读语义",
+        "ideal": "具体、准确的阶段说明",
+        "chapters": [
+          {
+            "heading": "一句话的分量",
+            "paragraphs": [
+              "同样是软件正在运行，一个窗口显示一长串陌生路径，另一个窗口显示“正在验证安装包”。后者的字数可能更少，但和正在做的事有一种容易理解的联系。你不需要知道安装程序内部的组织方式，也能大致理解这句话在描述什么。",
+              "清楚也不意味着每一步都必须解释得很长。简洁而准确的描述与冗长解释之间，并没有谁天然更好。等待中的一些信息只需要回答一个最基本的问题：现在发生的事，和我刚才请求的结果有什么关系？",
+              "一个状态显示可以完全正确，却未必值得占据主要位置。对普通安装用户而言，某个缓存文件的具体编号可能没有太大意义；对负责排查故障的技术人员，它又可能是最重要的一条信息。语义的清晰程度与使用环境有关，不是文字本身单独决定的。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "不相关文本、含义暧昧的术语、永远重复的通用提示，都可能失去解释作用。另一方面，熟悉技术任务的人也可能从专业信息中获取非常清楚的意义，因此不是所有技术日志都不适合你，也不是所有自然语言都比专业内容更好。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "可解释的信息有利于理解发生的事，但文字的易读程度、长度、语言熟悉度、相关性可能同时影响视觉体验，需要靠对照区分。尤其当核心12轮仅有一个独立语义对照时，不应把这一方向包装成确定角色；扩展实验提供更多相关内容。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "安装显示“正在验证安装包”；AI在有真实事件时显示“已取得检索结果，正在整理回答”；渲染说明确实发生的当前阶段，允许打开技术细节。示例用简洁自然语言、真实的阶段标签和可选详情，不靠编造的任务步骤使界面显得忙碌。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "可以比较清晰但较少的信息与大量相关信息，探索你感受到的快慢究竟更依赖语义，还是也受活动数量影响。未参加相关独立对照时诚实说明证据不足。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "清晰和复杂并不矛盾",
+            "paragraphs": [
+              "一个不断滚动、语法通顺却和当前任务根本无关的文本窗口，可能有活动感，但不是清楚的过程解释。对比这两者时应该控制长度、视觉面积和更新方式，否则看起来更明显的文字可能只是更容易吸引注意。",
+              "这一方向与符号感知者存在有趣的区别：前者关注内容是否容易联系到任务，后者可能更关注技术信息的结构及变化。然而专业人士可以从一条简短的技术日志获得极高的语义清晰度；普通用户也可能只是扫一眼自然语言，不真正阅读它。尤其是跨语言使用的软件，需要注意翻译本身能否让人理解当前任务，而不是把晦涩的英文代码简单变成同样晦涩的中文术语。标准12轮仅有一组自然语言相关独立对照，扩展中的相关性条件才提供更多线索，不能靠增加文案制造证据。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：不确定时如何诚实说话",
+            "paragraphs": [
+              "想让一句状态说明真正有用，需要先弄明白系统能确定什么。可以确认的事件包括请求已收到、文件已验证、某一步失败或真实输出已产生。无法确认的则可能是剩余工作量或预计结束时间。在后者不明确时，不必用专业词汇掩饰不确定性。“正在等待服务返回”“暂时无法可靠估计剩余时间”是信息，并非界面的缺陷。",
+              "在多阶段任务里，阶段标签也不能被随意转换成完成百分比。三项任务中的第一项完成了，不代表时间或工作量已经完成三分之一。若阶段信息真实、准确，用户却仍觉得等待很漫长，这恰恰提供了值得研究的感觉与实际状态之间的差异。",
+              "相关文本也有不同精细程度。“正在渲染”与“正在合成第一个真实完成的片段”可能都准确，但它们让过程显得不同。用户真正需要哪一级说明，取决于熟悉度、目标和任务状态。界面可以给出一条主状态，并把深入内容留在自愿打开的区域。",
+              "如果你完成了扩展中的相关性比较，结果表明某些描述被排得更快，也不能立即归因于理解能力。只有在视觉面积、更新方式及文字结构尽量一致的条件下，才能较有把握地讨论语义因素。即使如此，它们仍然是这一次的主观体验，而不是准确的认知测试。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Clarity Reader",
+        "quote": "I do not necessarily need more information. I want to know what it means.",
+        "dimension": "Readable meaning",
+        "ideal": "Concrete and accurate stage descriptions",
+        "chapters": [
+          {
+            "heading": "The weight of one sentence",
+            "paragraphs": [
+              "While an installer runs, one window shows unfamiliar paths; another says that the installation package is being verified. The second may contain fewer characters, yet it makes an accessible connection to the task. You need not understand internal architecture to understand the message.",
+              "If your independent comparisons support Clarity Reader, understandable or task-relevant descriptions may play a part in your subjective waiting experience. We have observed rankings of natural language and relevant content, not measured reading comprehension or technical skill.",
+              "Clarity need not involve lengthy explanations. A good piece of waiting information often answers a simple question: what does the current activity have to do with the result I requested?"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "The distance between information and task",
+            "paragraphs": [
+              "A message can be technically accurate without deserving a prominent position. A cache entry number may mean little to an ordinary user and be critical to someone investigating a failure. The comprehensibility of information depends on context as well as wording.",
+              "A statement describing a completed upload and verification can provide more context than an endlessly repeated generic processing message, provided that those events occurred. If the program is merely waiting for a service, it should say so rather than invent a stage.",
+              "Relevance is distinct from activity. Grammatically readable text unrelated to the requested task may look eventful without offering an explanation. Comparisons should control length, visual area and update rate as far as possible."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "When to explain and when to be quiet",
+            "paragraphs": [
+              "Complex tasks sometimes require a few clear stage descriptions, not an account of every internal event. Put meaningful states where they can be understood and leave details available on demand.",
+              "Generic text can lose its usefulness; inaccurate text is worse. If an application is waiting in a queue, claiming it is optimising a result is misleading. A clear statement that the finish time cannot yet be estimated may itself be useful information."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "From the user's point of view",
+            "paragraphs": [
+              "Installers can report real preparation and copying stages; when a failure needs action, say what the user can do. AI applications can distinguish waiting for a service, receiving retrieval results and generating content without offering fabricated thoughts. Video exporters can identify actual rendering, encoding and saving stages.",
+              "Games, spreadsheets and file converters benefit from the same care. In multilingual interfaces, translation must make the task understandable rather than replacing obscure terminology with equally obscure words in another language."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "Place a short, accurate and relevant status statement near the indicator. Provide optional details, avoiding repetitive phrases. A simulated example can reuse existing natural-language conditions and label the task as simulated. Do not invent stages to make text feel richer. Keep the last truthful state when necessary; offer meaningful options where possible, and deliver the result as soon as the task succeeds."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Clarity and complexity can coexist",
+            "paragraphs": [
+              "A Clarity Reader may value the connection between information and task; a Signal Reader may value structure and changes in technical information. A technical expert can nevertheless obtain exceptionally clear meaning from a compact log, and someone reading an ordinary-language message may only glance at it.",
+              "The core challenge alone contains only one independent role contrast in this direction. A second extended semantic contrast is necessary for eligibility under the existing rules. A longer article cannot create additional evidence."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: Speaking honestly about uncertainty",
+            "paragraphs": [
+              "A useful status first depends on what the system really knows. Request reception, validation success, a failed step or produced output may be observable. Remaining work or a finish time may not be. Waiting for a service and being unable to estimate time reliably are informative states rather than design failures.",
+              "Three task stages are not necessarily three equal parts of work or time. Accurate stage descriptions should not automatically become percentages. If a valid description still accompanies a long-feeling wait, that is an interesting difference between the state and the experience.",
+              "Both a broad rendering message and a more specific real milestone can be accurate; their specificity differs. Familiarity and the user's goal may determine which is appropriate. A main statement with optional detail leaves room for both.",
+              "Even when relevant text ranks faster in an extended comparison, comprehension is not automatically the cause. Visual area, rhythm and text structure should be closely matched before discussing semantic effects. The result remains a subjective observation rather than a cognitive assessment."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "SIGNAL",
+      "kind": "profile",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/signal.webp",
+      "accent": "#a6b0ec",
+      "zh": {
+        "name": "符号感知者",
+        "quote": "即使不逐字阅读，有结构的信息也能让我感到过程正在展开。",
+        "dimension": "符号信息",
+        "ideal": "可选的真实技术日志",
+        "chapters": [
+          {
+            "heading": "那些从屏幕上经过的名字",
+            "paragraphs": [
+              "还记得安装大型软件时，那些不断出现又消失的路径、模块名和文件编号吗？人其实未必会逐行阅读它们。有时只是看见下一行替代了上一行，读出几个熟悉的片段，便觉得安装程序在有条不紊地工作。这种体验很特别：信息不一定作为一句可以复述的消息被理解，却仍然可能改变对等待过程的印象。",
+              "符号感知者关注这类结构化信息。你可能使用其中的某些片段了解过程，也可能只是感受到各个处理对象在不断更替。这个结果尤其不应该被理解为程序员倾向测试。在熟悉技术信息的人看来，一条日志可能表达很具体的含义；对其他人来说，它却可能只是一个有规律的视觉事件。我们既没有要求你解释那些日志，也没有测试你是否理解它们。不论属于哪种情况，关于等待快慢的选择本身都值得记录。",
+              "技术日志通常有容易识别的结构，例如一段操作标记、一个资源名称、一个变化的编号。重复结构使不同事件看起来属于同一类处理，而各自不同的内容又让它们能够被区分。这就是为什么单纯增加字数与展示有结构的信息并不是一件事。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "如果日志内容始终相同，或只是无意义随机字符堆叠，其价值可能下降。太密集、不可读或者与当前任务无关的字符也可能干扰观察。更重要的是，真实产品不能伪造文件处理、校验成功、AI推理步骤来营造繁忙；日志必须准确反映真实事件，并避免泄露访问令牌、路径中的个人数据或敏感信息。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "结构化信息可以服务于可观察性和排障，但本轮主要记录主观快慢，不意味着带技术日志的任务真实更快，也不能据此推断你是某种职业或更有逻辑性。符号信息、密度、频率三个因素应分别对待。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "安装显示脱敏、真实的组件处理日志；AI界面可显示真实检索来源数量或已完成阶段，而非展示未获授权的内部推理；渲染报告真实的帧或块处理事件。示例用经过控制的技术日志/数字，模拟标识明确，支持停留查看及按需展开长详情。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "不妨对比同样节奏的自然语言、技术日志和非文字活动。你可能更看重信息的结构，也可能只是偏向其中的动态变化，而不是需要更大量的内容。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "繁杂信息何时失去价值",
+            "paragraphs": [
+              "对于符号感知者来说，过程也可能具有一种视觉上的丰富程度。它与节奏、密度、语义相关性都有关系，却不等于其中任何一个独立变量。如果你喜欢技术日志但不喜欢高频更新，那是完全合理的一种组合。显示最近几条有区别的事件、对重复项进行合并或者在用户主动展开时提供完整记录，都可以保留结构感而减少负担。",
+              "你与清晰解读者的差别可能只出现在某些语境中。两个人都看着相同的日志，一人理解了正在校验某个资源，另一人感受到资源名称不断更换。前者获得的是明确的语义信息，后者获得的更多是变化线索。同一个人也可能在熟悉与陌生的软件中采用两种不同的阅读方式。还有一种可能：你其实更在意有活动，技术日志刚好成为活动的载体。那就与活动捕捉者的观察重合了。通过不同内容、相同节奏的对照，我们尝试将它们分开，而不是仅仅根据喜爱日志便推定一种心理机制。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：技术日志与真实可观察性",
+            "paragraphs": [
+              "复杂软件的技术日志本来服务于开发和故障排查，不是为了装饰等待屏幕。把一部分真实日志转换成普通用户也能辨认的活动信息，是一种有实际价值的设计工作。比如可以保留操作类型和资源类别，隐藏本机用户名称；可以显示处理过的对象数量而不公开完整目录。这样既能让任务有所表现，又不暴露没有必要的信息。",
+              "但模拟实验中的技术信息和生产环境不能共用同一种含义。时间统感的模拟任务有受控日志库，可以生成对照所需的内容，因为用户正在体验实验动画。在真实程序中，这类随机内容不能被用来证明某个工作事件确实发生了。在报告示例里，明显标明模拟性质十分重要。",
+              "当内容更新较快时，很多记录也许来不及被读懂。这未必使其失去所有感知价值，但如果产品希望它能承担故障诊断功能，便需要另一种可暂停、搜索或复制的详细视图。视觉工作感和技术可观察性可以交集，却不能被当成一件事。六行技术日志并不只是三行的两倍：它改变了屏幕占用、可追溯的历史以及注意在不同内容之间的分配。更丰富的信息不需要更强的光效。稳定的行位、统一的字符结构、清楚的层次、真实变化和可选择的密度，已经能构成很有质感的等待窗口。它是否比简洁版更容易让你判断等待较快，应从本次实际选择和之后的独立测试来讨论。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Signal Reader",
+        "quote": "Even without reading every word, structured information can make a process feel visible.",
+        "dimension": "Structured signals",
+        "ideal": "Optional genuine technical logs",
+        "chapters": [
+          {
+            "heading": "The names that pass across the screen",
+            "paragraphs": [
+              "Remember installing a large application and watching paths, module names and file identifiers come and go? You may not read every line. Sometimes seeing a new entry replace the last, or catching a recognisable fragment, is enough to create a sense of work unfolding. Information need not become a message you could repeat afterwards in order to affect the experience of waiting.",
+              "Signal Reader concerns this form of information. If technical logs or numbers were more frequently ranked as fast than the corresponding natural-language or non-text alternatives, their structure is worth investigating further. You might use fragments of the content to understand the process, or notice the succession of different processing objects.",
+              "This is not a test of whether you think like a programmer. Someone familiar with technical material may obtain specific meaning from an entry; another person may notice a patterned visual event. We did not ask you to explain the logs or test whether you understood them."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Clues without reading everything",
+            "paragraphs": [
+              "Technical logs tend to have recognisable structures: an operation marker, a resource name, a changing identifier. Repeated structures group related events while differences separate one event from another. Adding more characters is not quite the same as presenting structured information.",
+              "An increasing count may represent genuinely processed objects, but an unknown denominator makes it unsuitable as a reliable completion proportion. A visible process based on real data is different from random numbers designed to fill time. A preference for technical logs can coexist with a lower update frequency. The individual comparisons, not the role name, establish the available evidence."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Where complexity loses its value",
+            "paragraphs": [
+              "A constantly scrolling terminal can look busy, but its events should have actually occurred. Random numbers or nonexistent file operations are not evidence of work. Even if the display looks eventful briefly, important real errors may get lost within the noise.",
+              "Logs can include personal paths, project names, credentials or other sensitive material. Public-facing logs need appropriate sanitisation and a choice of useful events. A preference for a technical appearance does not justify exposing internal information. Retaining recent distinct events, grouping repetitions or providing a detailed view on request can preserve structure without overwhelming the main display."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Finding a sense of work in real applications",
+            "paragraphs": [
+              "Installers may show actual verified files or configured components, using appropriate simplified names. Games can reveal genuine shader compilation or resource loading events rather than hold indefinitely at an unexplained value.",
+              "Rendering can present true frame identifiers, block records or encoding stages. AI products can show actual retrieval counts, permitted tool results or generated output; they must not invent hidden reasoning to imitate technical activity."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "Use a well-organised activity area: a main progress or uncertain-state indicator plus several readable, structured records of new events. A monospaced font, reasonable line height and stable placement help make events distinguishable. Brilliant flashes are unnecessary.",
+              "The simulated installer should use the existing controlled technical-log library, explicitly labelled as fictional task activity. Real products may only represent actual reported events. If independent low-information comparisons support a secondary tendency, a collapsed detail area may suit both directions without sacrificing transparency."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "When a symbol becomes meaningful",
+            "paragraphs": [
+              "A Signal Reader and a Clarity Reader may differ only in certain contexts. Two people can see the same log; one understands a particular resource is being verified, while the other notices different resource names appearing. A single person may engage differently with familiar and unfamiliar software.",
+              "You may also value observable activity rather than technical content itself, overlapping with Activity Spotter. Comparing equivalent rhythms and different types of information is an attempt to distinguish those possibilities. Enjoying logs does not identify a psychological mechanism on its own."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: Logs and genuine observability",
+            "paragraphs": [
+              "Visible line count, text relevance and event distribution add further angles to this question. Six lines are not merely twice three: they occupy more space, show more recent history and change how attention may be distributed. Preferred line count, refresh rate and content should come from corresponding contrasts, not the role label.",
+              "Technical records serve development and troubleshooting, not screen decoration. Presenting selected genuine events in an accessible form is useful design: retain operation and resource categories while redacting sensitive local paths, or display processed counts without exposing directories. That reveals work without exposing unnecessary information.",
+              "Simulation and production have different meanings. ChronoGestalt uses a controlled library of fictional task records because the participant is viewing an experimental animation. Those records must not be used in a real program as proof of operations that never happened. Marking the demonstration as simulated matters.",
+              "Rapid records may not remain visible long enough to read. They can still affect the visual experience, but diagnosis needs a view that can be paused, searched or copied. Next time you see an installer, consider when you actually read its log: during routine progress, or when the display stops changing? Useful logs serve diagnosis as well as visual experience."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "MINIMAL",
+      "kind": "profile",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/minimal.webp",
+      "accent": "#e5cdb1",
+      "zh": {
+        "name": "极简专注者",
+        "quote": "我希望等待能够被感知，但不必让每一次变化都占据我的注意。",
+        "dimension": "低信息",
+        "ideal": "必要状态，详情按需展开",
+        "chapters": [
+          {
+            "heading": "让等待留一点空白",
+            "paragraphs": [
+              "有时打开一个软件，是为了马上把某件事完成：导出一段视频、下载一个文件，或者让AI整理一份资料。等待只是通往结果的短暂过程。如果窗口中同时出现一条进度、五六行日志、不断跳动的数字及几种动画，你反而可能觉得需要花更多精力关注这段原本不需要关注的时间。",
+              "这里的“极简”不是一种装饰风格。把界面改成黑白色、删除所有文字，未必有什么帮助。更重要的是让普通状态足够清楚，让真正需要关注的变化容易出现，让其他内容可以不必被迫阅读。",
+              "一个好的等待窗口不必每时每刻吸引用户。它可以安静地告诉你“任务正在处理”，给出可靠的进展或不确定状态指示，让你能够继续思考别的事情。如果你想看看具体发生了什么，日志仍然可以打开；如果不想看，它就不需要占据主窗口的一半。这种克制的理念在软件设计中尤其适合需要用户完成其他任务的情境。比如一个批量操作在后台执行时，操作系统的其他功能应该不受影响。结果准备好之后给出明确通知，就不需要让人一直守在等待窗口面前。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "快速滚动的技术路径、不断闪动的数字、多个同时运行的进度组件，可能让短时等待充满不必要的视觉事件。这不等于你永远不喜欢技术日志，也不能断言这些界面必然增加焦虑。如果任务真的停滞、网络失败或要求用户确认，过度简化到什么都不说，同样会让等待失去意义。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "克制的界面能够保留空间给用户自己的注意选择，而不是要求全程盯着屏幕。良好的极简设计并不牺牲透明性：细节可以按需展开、关键状态必须明确、错误必须及时告知。这个角色不表示你是内向、注意力不足、心理更加稳定或更有耐心。它只描写你在特定模拟界面里的快慢比较结果。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "软件安装可以默认显示单一状态和进展，而将原始日志放入可展开的详情；AI生成可以保持主要区域用于结果呈现，真实活动在必要时简短提示；视频渲染可以在真实进度之外提供后台通知和可选详情。模拟示例使用低信息和简洁的连续反馈，单行状态区域要紧凑，不留巨大空框，遇到真实完成立即交付。如果次倾向属于协同感知者，可以提示“简单与协同并不矛盾——两个互补的低负担信号可能比大量同时变化的内容更适合某些等待情境”，但只能在真实次倾向证据存在时显示。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "试着留意自己希望省略的是信息数量、刷新频率，还是难以理解的文字。区别这三者，才能进一步找到适合你的界面；本次报告不意味着以后每次都应选择最简选项。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "极简中的协同",
+            "paragraphs": [
+              "这一画像容易被误解成排斥一切动态信息，但实际结果往往没有那么绝对。比如一个人把三行活动信息判得比六行更快，也可能把进度加一条简明状态判得比只有进度更快。两种选择并不冲突：前一个是密度，后一个是信息通道是否互补。",
+              "这也是报告需要显示次要倾向及反向证据的原因。用户不是一个标签。低信息对照里的表现，无法直接说明对某一条独立曲线的喜好；在其他场景中，他或许十分愿意查看繁杂的运行日志。只有实际结果支持时，才在这一章具体解释它与主角色的联系。",
+              "还要避免把简化后的界面变成一个过大的空框。在一条足以解释当前状态的短句下方留出大量无用区域，不会让提示更有意义。报告中的理想界面可以紧凑地组织状态、进展和详情入口，实际实验界面则继续遵循固定容量和受控行数。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：安静的界面也可以很诚实",
+            "paragraphs": [
+              "想象一个用户正在写文档，后台软件同时处理数百张照片。他没有必要实时看到每一张照片完成，却需要知道操作仍然存在、发现失败、有能力取消，并在任务结束时拿到文件。一个小而准确的窗口就可能足够。对这种任务而言，等待体验还包括人能否把时间用到别处，而非只包括盯着动画的感受。",
+              "如果所有细节都被隐藏，异常时就可能出现另一个问题：用户不知道哪些文件失败，也无法重新执行其中一部分。极简设计因此应该有清晰的信息层级，而不是彻底移除细节。平时不打扰，真正需要时可查看，这比单纯减少字数更接近设计目标。",
+              "在不知道完成时间的计算中，有些系统会因为害怕空白而放置一条不断增长的假百分比。其实一个可靠的等待提示也可以不提供确定的完成比例，明确状态、展示可知的里程碑、提供取消和后台运行即可。若使用估计反馈，必须让用户知道它不是实际工作量。",
+              "你的扩展证据可能表明对低密度有明显方向，也可能与简洁的动态活动并不冲突。报告会分别讨论这些可用对照，不会将“少”换算成“总是选最少”。你可以把它理解为寻找必要反馈和额外显示之间的平衡，而不是寻找最空的一块屏幕。下一次等待时，可以留意自己是否因为额外文字而更频繁地看向窗口，或者是否只有想确认进展时才希望它出现。你不需要人为改变等待方式；这种观察只是帮助你区分信息量和实际有用性。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Minimal Focus",
+        "quote": "I want the wait to remain visible, without every change asking for my attention.",
+        "dimension": "Low information",
+        "ideal": "Essential status, details on demand",
+        "chapters": [
+          {
+            "heading": "Leave a little room in the wait",
+            "paragraphs": [
+              "Often you start software in order to finish something: export a video, download a file or ask an AI tool to organise a document. Waiting is the brief interval between request and result. A progress bar, six rolling lines, changing numbers and several animations appearing at once may make that interval demand more attention than it needs.",
+              "Minimal Focus draws on the low-information and activity contrasts in this test. Simpler interfaces may have been more likely to receive a fast ranking. That does not mean you want a silent system or that you are unusually patient or focused. Adding information simply did not necessarily improve these choices.",
+              "Minimalism here is not a colour scheme. Removing every sentence or making the window monochrome need not make it useful. The point is to keep ordinary states clear, make necessary changes noticeable and leave other material optional."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Keeping information optional",
+            "paragraphs": [
+              "A waiting window need not hold your gaze continuously. It can communicate a genuine processing state and a reliable progress or uncertainty indicator while you think about something else. Details can remain available when you choose to see them. They need not occupy the main window by default.",
+              "Only certain kinds of information may be unnecessary for you. An ordinary-language statement may be welcome while dense paths are not; one slowly changing indicator may feel different from several simultaneous states. Quantity, meaning and refresh rate are separate possible influences, and the actual comparisons matter more than any broad claim based on the role.",
+              "This approach is particularly practical when computation can run alongside other work. A system that offers a reliable completion notification can let people use their attention elsewhere instead of requiring them to guard a waiting window."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "When silence becomes a problem",
+            "paragraphs": [
+              "Minimalism does not mean making task states unintelligible. If software stops, users should be able to distinguish normal waiting, connection problems and failure. Password prompts, permissions and other actions that genuinely require attention must be visible.",
+              "Avoid enormous, largely empty panels around a single status line. The report's own demonstration can use compact spacing, while experimental cards retain controlled capacity and line counts.",
+              "A measured proportion should be communicated accurately. A visually calm display must not hide critical information. When remaining time cannot be estimated, admitting uncertainty is preferable to an unsupported percentage that stays unchanged."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Waiting in everyday applications",
+            "paragraphs": [
+              "An installer can show its current task and progress, placing technical logs in a secondary view. If something fails, details remain available. AI software can preserve the main area for actual generated output, reporting meaningful retrieval or tool events compactly.",
+              "Rendering may take considerable time. Where the total frame count is known, show genuine completion information and offer background processing and notification if possible. Compressing files or running large queries invites similar choices. Games may also contain useful instructions or actions during loading; a waiting profile alone is not a reason to remove them."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "Use one primary state, one principal progress or activity indicator and a clear but unobtrusive detail affordance. A low-information simulation can use the existing approved condition with a compact one-line status area and immediate real completion.",
+              "If your secondary evidence also supports combining channels, consider a complementary, low-burden signal: one progress indicator and one concise state that changes only when useful information becomes available. Each answers a different question instead of repeating the same message in several animated forms. The result does not specify your best numerical refresh rate or exact line count without independent evidence."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Harmony within minimalism",
+            "paragraphs": [
+              "A person can rank three lines ahead of six and still rank progress with one useful status statement ahead of progress alone. Those choices do not contradict one another: one concerns density, the other complementary use of channels.",
+              "This is why the report shows secondary patterns and counterexamples. A low-information contrast says little about an unrelated progress curve. Someone may actively seek technical logs in a troubleshooting situation. A single label need not describe every context."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: A quiet interface can remain honest",
+            "paragraphs": [
+              "The one-, three- and six-line comparison gives the low-information direction a more specific angle. Less does not necessarily beat medium density. Actual ranking, relevance, content and event distribution matter; a single contrast does not establish an optimum, much less psychological stability.",
+              "Imagine writing a document while an application processes hundreds of photos in the background. You do not need to watch every completed file. You do need to know the job remains available, learn about a failure, cancel if appropriate and receive the output. Waiting experience includes whether you can use the time for something else.",
+              "Hiding all details can cause a different problem when some files fail and the user cannot identify or retry them. Minimal design therefore needs information hierarchy, not permanent removal. Stay quiet ordinarily and reveal relevant detail when needed.",
+              "Unknown-duration computation does not require an invented percentage to fill a blank space. A reliable state, known milestones, cancellation and background execution can help. Estimated visual progress must be distinguished from actual work. Your extended evidence may support lower density or show compatibility with modest dynamic activity. State the actual contrasts separately. Choosing less in one contrast is not a request for the emptiest possible screen; it invites a balance between necessary information and unnecessary display."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "HARMONY",
+      "kind": "profile",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/harmony.webp",
+      "accent": "#a0d4a9",
+      "zh": {
+        "name": "协同感知者",
+        "quote": "我既希望看到任务向前，也希望知道它仍在工作。",
+        "dimension": "双通道",
+        "ideal": "进度与活动各自传递真实线索",
+        "chapters": [
+          {
+            "heading": "等待需要不止一个答案",
+            "paragraphs": [
+              "看着安装程序工作，我们经常同时想知道两件事：任务整体走到了哪里，以及它现在究竟正在做什么。进度条试图回答前一个问题，活动状态则可以回答后一个问题。在某些任务中，只有其中之一便已经足够；在另一些任务中，它们的结合可能带来更完整的体验。",
+              "协同感知者关注这种互补。它不只来自喜欢动态信息的选择，还要求在现有分类规则下出现能够支持双通道方向的锚点证据。因为在停顿期间活动有帮助，并不等于用户一定更喜欢进度与活动同时出现。这里需要实际的对照，而非根据名称直接推断。",
+              "视频渲染到某一阶段时，整体进展暂时没有明显变化，却有新的编码事件出现。一个真实状态可以解释为什么变化很小，也让用户知道任务正在进行哪种工作。待某个阶段完成后，整体进展再发生变化，两种信号不会互相抢夺同一件事。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "容易产生摩擦的情形",
+            "paragraphs": [
+              "一边声称即将完成、一边不断出现无法解释的新阶段，可能形成相互矛盾的信号；大量日志如果没有与任务关联，也可能削弱进度信息的作用。在不知道总量的条件下，不应该让活动数量直接等于真实完成比例，否则会产生错误预期。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "价值与边界",
+            "paragraphs": [
+              "不同通道的合适组合有望提供更丰富的等待体验，但现有试验还未证明它一定增加信任或降低焦虑。若只观察到停滞时活动有帮助，而没有双通道锚点证据，则不能将其升级为协同主角色。活动丰富度、信息清晰度、轨迹变化也不能全部由这一角色代替。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "场景与界面设计",
+            "paragraphs": [
+              "安装用可观察的实际阶段和简明进展；AI处理用真实活动/流式结果与明确的状态；渲染有可计量总帧数时显示真实比例，未知则用非确定活动指示或明确标注的估计。模拟界面可以调用现有 P13 自适应联合策略与活动信号，保持剩余视觉预算，避免双方争抢注意。真实系统中不应伪造活动来维持进度感。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "可以在短任务、长任务及停滞阶段分别比较双通道与单通道。也许只有某一类等待真正需要两种信息。本次报告把协同当作一个受条件限制的设计方向，而不是永久不变的个人特质。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "两个信号怎样互相解释",
+            "paragraphs": [
+              "也有一些界面看起来特别丰富，进度、日志和状态图标都在动，但实际上每一样都没有可验证的含义。一个接近完成的数字配上无穷无尽的新阶段，会让用户很难理解为什么任务还未结束。这不是我们所说的协同。相互补充的前提，是信息能够准确描述当前可知的事情。",
+              "一个最适合协同倾向的界面应该首先解决信息之间的关系。用户不需要在一堆不同数字中猜测到底应该相信哪个数字。重要状态、真实完成、故障或需要用户处理的情况，必须以统一而清楚的方式表达。",
+              "协同与极简很容易被看成两个相反的方向，其实它们针对的是不同问题：前者关注两个通道是否互补，后者关注信息是否过多。少量进度与必要状态的组合，完全可以既协同又简洁。与流动追踪者和活动捕捉者相比，协同画像还需要综合条件本身的证据，而不能仅根据其中某一个方向的胜出。若本次结果同时展示其他倾向，报告可以解释它们的结合，却不会把所有特征归到一个身份之下。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "深度探索：两个通道不能互相冒充",
+            "paragraphs": [
+              "一个任务完成了某项真实处理事件，不代表整体完成比例一定增加很多。它可能只是大计算中的一个很小步骤；也可能代表某个关键阶段终结，但下一阶段的耗时还无法预测。活动和进度之间的关系，必须由任务性质决定。自适应算法仅仅根据允许的信号规划视觉反馈，不能自动把活动计数变成真实的任务分数。",
+              "时间统感的模式 B 为这种研究提供了一个特定实验环境：任务进程知道结束时刻，反馈进程不知道，在实际结束事件发生前按自己的规则变化。模拟实验能够检验不同反馈机制对短时排序的影响；对于真实产品，还需要额外评估可解释性、误导风险、长期学习效应及信任。",
+              "协同界面也有精细程度之分。一种设计用主进度指示加几行真实日志，另一种只增加一句必要时才变化的真实状态。它们都属于多个通道，但密度并不相同。在真实需求里，用户是否容易接收这些信息、是否需要可操作的细节，有时比通道数量更重要。",
+              "如果某次等待持续到超过预期，合理的界面应该保持与实际状态一致，而且允许用户选择是否继续关注。真正完成时及时交付，真正失败时清楚说明。这样的合作既发生在界面元素之间，也发生在软件反馈与用户行动之间。它是一个值得验证的设计方向，而不是一次实验已经证明的心理效应。"
+            ],
+            "extendedOnly": true
+          }
+        ]
+      },
+      "en": {
+        "name": "Harmony Seeker",
+        "quote": "I want to see the task advancing and know that work is still happening.",
+        "dimension": "Dual channels",
+        "ideal": "Progress and activity communicate distinct clues",
+        "chapters": [
+          {
+            "heading": "More than one question needs answering",
+            "paragraphs": [
+              "Watching an installer, people may wonder both how far the task has progressed and what it is doing right now. Progress attempts to answer the first; activity can answer the second. Either may suffice for some tasks, while a combination may give a fuller experience in others.",
+              "Harmony Seeker concerns that complementarity. Current rules require specific dual-channel anchor evidence, not merely a preference for activity during a pause. A positive activity comparison alone cannot establish that someone prefers both channels together.",
+              "Where the evidence supports this direction, the combination of trajectory and process clues may be worth trying. It need not involve more text, more motion or faster updates. Different signals should serve different purposes."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "How two clues explain one another",
+            "paragraphs": [
+              "A renderer's overall proportion may change little while actual encoding events occur. An accurate activity message can describe ongoing work; after a phase finishes, measured progress may increase. Each clue adds something different.",
+              "Rich displays do not necessarily work together. A near-complete percentage accompanied by endlessly appearing unexplained stages can make the state difficult to reconcile. Complementarity depends on the accuracy of the information.",
+              "With unknown overall work, observed activity and remaining duration deserve particular separation. A hundred log entries do not establish that a hundred units of the total task are complete. Visual estimates need a clear label and activity should describe genuine events."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Cooperation need not be busyness",
+            "paragraphs": [
+              "One short sentence and one principal indicator may already provide two complementary kinds of information. Whether dense logs or frequent updates add value remains a separate empirical question.",
+              "The design should make the relationship between signals clear. A user should not need to decide which of several contradictory numbers to believe. Completion, failure and requests for action deserve coherent states. When no continuing attention is required, background execution, cancellation and notification may offer substantial practical value."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Combining clues in everyday tasks",
+            "paragraphs": [
+              "Installers can present real stages together with a justified progress measure, or an explicitly uncertain state with truthful activity. AI applications can show actual service state, retrieval results and generated output, without fabricating internal reasoning. Renderers can combine measured frame or block information and current encoding states. Game loading and data import can show a slow stage honestly rather than announcing imminent completion without a basis."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A waiting interface worth trying",
+            "paragraphs": [
+              "The simulation can reuse the existing approved P13 combined strategy and its activity configuration. The progress engine uses elapsed time, isolated randomness and permitted historical activity, without knowing actual task duration in advance. The independent task worker supplies the real completion event.",
+              "Use a clear primary state and supporting activity, with new events shown when present. End immediately on success. Never invent logs to preserve a sense of cooperation. Real applications should prioritise measured progress where possible, and otherwise distinguish estimates and uncertain indicators."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "You can favour simplicity too",
+            "paragraphs": [
+              "Minimal Focus and Harmony Seeker concern different questions: the amount of information and whether two sources complement each other. A simple indicator plus a brief useful state can be both restrained and cooperative. Flow Tracker and Activity Spotter may share one part of the pattern. Harmony needs the combined anchor comparison itself. Other observed tendencies can help explain a particular combination, without turning every role into one broad personality."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Extended exploration: Two channels must not impersonate one another",
+            "paragraphs": [
+              "Visual progress is finite while real activity is irregular. A strategy that spends most of its remaining movement during dense activity may have little room later; one that hardly moves through sparse activity can present long quiet intervals. The adaptive mechanism explores how visual feedback can be allocated as elapsed time and activity change.",
+              "A completed processing event does not automatically imply a large increase in total completion. It could be a tiny step in a complex procedure, or an important milestone before a phase with unknown duration. Adaptive feedback can allocate movement based on permitted signals; it cannot turn an event count into a true completed-work proportion.",
+              "Engineering adaptation is not proof of psychological benefit. ChronoGestalt's Mode B gives the research a specific setting, but real-world adoption additionally needs evaluations of comprehensibility, learning effects, misleading expectations and trust. Combined interfaces also vary in density. When a wait exceeds expectations, keep all representations consistent with the system's actual state and let the user choose whether to continue attending. Deliver on success and explain failures. The two separate Beta Extra experiments allow further strategy comparisons and longer waits; they do not determine the main role."
+            ],
+            "extendedOnly": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "MIXED",
+      "kind": "fallback",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/mixed.webp",
+      "accent": "#d2b4a0",
+      "zh": {
+        "name": "多元感知者",
+        "quote": "不同的等待，可能需要不同的反馈。",
+        "dimension": "多方向观察",
+        "ideal": "按任务选择反馈、详情可展开",
+        "chapters": [
+          {
+            "heading": "没有唯一的那条路",
+            "paragraphs": [
+              "安装软件时，一份陌生技术日志可能很有工作感；而正在阅读文章的用户，或许更希望等待中的其他计算不要争夺注意。如果任务本身提供了不同的语境，反馈偏好出现变化就是一个值得研究的问题。现有实验并未把语境、文字、节奏与所有其他因素完全隔离，所以不能从混合结果中直接确定唯一原因。",
+              "如果你的两条实际倾向分别对应低信息与双通道，少量互补的反馈可能是值得试用的方案；如果它们对应早期推进与活动，则可能更值得关注交互后的确认与后续活动。仅在数据满足条件时生成相应讨论，不能将这两个例子无差别推送给每一位多元感知者。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "本次观察的含义",
+            "paragraphs": [
+              "你本次的相关选择呈现多个方向，或在既有规则下较接近而不适合强行选定单一主角色。你可能在部分任务中从流动、活动或早期反馈获得较快感受，而另一些任务中更倾向简洁、语义相关或其他线索；实际支持的方向由动态证据给出，不能把八种偏好全部归给你。混合并不比一种明确倾向更好或更差，也可能由于有限轮次、语境变化、感知差异不强造成。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "如何理解",
+            "paragraphs": [
+              "同一个人面对软件安装、AI生成和长时渲染，想要的信息可能不同。若你在一种对照里选择信息丰富、另一种选择比较简洁，可能与信息内容、显示节奏、任务持续时间或比较对象有关；现有数据不足以识别其中唯一的原因。报告应展示最真实的两条方向及反向例子，而不是用模糊赞美替代证据。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "界面建议",
+            "paragraphs": [
+              "提供按需展开的双层设计：默认显示必要状态、允许查看实际活动与技术详情；根据任务性质选择真实确定进度或不确定状态指示。示例可以使用两个可分别播放的候选界面，但不要给“你的绝对理想界面”结论，且示例结果不写入实验。若没有两条合格独立方向则按评分规则用回退解释，而非补造。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "留意不同任务、信息类型与等待长度对你的影响。深度探索可以补充证据，结果仍可能保持多元，这本身是合理的现象。"
+            ],
+            "extendedOnly": false
+          }
+        ]
+      },
+      "en": {
+        "name": "Context Explorer",
+        "quote": "Different waits may call for different kinds of feedback.",
+        "dimension": "Multiple directions",
+        "ideal": "Task-sensitive feedback and expandable details",
+        "chapters": [
+          {
+            "heading": "There is no single path",
+            "paragraphs": [
+              "Some progress shapes may feel natural to you, while other tasks draw your attention to activity or visual simplicity. Existing scoring rules found competing or close directions, or did not support one clear primary role. The report retains that variety rather than imposing a single answer.",
+              "It does not mean you possess all eight preferences or can adapt to every interface. The pattern may reflect actual differences between contrasts, uncertainty in brief waits or evidence that is not yet discriminating. Only supported directions belong in the personalised part of this report."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Why different interfaces can both win",
+            "paragraphs": [
+              "During an installation, technical records may give a sense of work; while reading a document, an unobtrusive background task may be preferable. Context could influence preferences, though the existing experiment does not isolate every combination of content, rhythm and task.",
+              "If your evidence specifically supports low information and combined channels, a small number of complementary signals may be worth trying. If it supports early progress and activity, prompt acknowledgement with genuine subsequent events may be a different candidate. These examples must be selected only where the data support them."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "Putting the result to use",
+            "paragraphs": [
+              "Notice when you want details and when the result is all you need. A product can provide a simple default and optional information rather than assign everyone the same fixed design. The report may offer two playable candidates corresponding to supported directions. If there are not two usable directions, show a neutral example and explain why."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "If you continue exploring",
+            "paragraphs": [
+              "The extended challenge can provide observations of previously untested variables, but the result may remain mixed. There is no need to repeat the test to obtain a more distinctive identity. Preserving the complexity of your choices is part of the purpose of this profile."
+            ],
+            "extendedOnly": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "INSUFFICIENT",
+      "kind": "fallback",
+      "eligibilityNote": "use existing scoring rules",
+      "image": "images/insufficient.webp",
+      "accent": "#aebfc7",
+      "zh": {
+        "name": "暂未形成明确画像",
+        "quote": "暂时没有足够线索，比一个勉强的答案更有价值。",
+        "dimension": "证据尚不足",
+        "ideal": "中性示例，不作个性化结论",
+        "chapters": [
+          {
+            "heading": "不需要一个被硬套上的名称",
+            "paragraphs": [
+              "这次没有明确角色，并不表示你不擅长判断时间、缺乏注意力或者心理不稳定。我们没有测量这些事情。把技术中断解释成人格特征更是不恰当的：浏览器可能离开前台、调度出现异常或程序发生其他技术问题，这与偏好方向没有必然关系。",
+              "三种动画也确实可能给人相近的主观时间感受。如果有某项可用的单轮观察，报告会单独展示它所比较的反馈与实际排序，同时注明该观察不能独立成为画像。如果没有可以解释的比较，就不会编造任何个人特征。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "本次观察的含义",
+            "paragraphs": [
+              "当前有效独立对照不足，或没有满足分类规则的方向。可能存在未完成、技术中断、无法区分、反向或单轮证据，但具体原因必须由实际数据说明，不得推断你无法做决定、缺乏注意力或者心理不稳定。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "如何理解",
+            "paragraphs": [
+              "在等待体验中，几个界面看起来花费相近时间是完全正常的。某个选项在一次实验里更快也不一定足以表明稳定倾向。技术中断只是技术问题，缺失记录不等于反向选择；因此没有足够独立证据时，不制作虚假的精确角色或百分位。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "界面建议",
+            "paragraphs": [
+              "展示中性的、明确标为示意的等待界面：保留真实完成状态、必要活动反馈，以及按需查看详情的途径。这里不是针对你的个性化推荐，只是一种可观察的示例。如果相关对照中已有单轮发现，可放在独立观察章节，告诉用户实际比较了什么、选了什么。"
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "下一步观察",
+            "paragraphs": [
+              "可继续完成尚未做的轮次（如果当前入口可继续）或在之后重新体验；也可以直接结束。没有理由强制用户重复至获得某个角色。结果页允许保存简洁的“尚未形成明确画像”卡片并解释原因。"
+            ],
+            "extendedOnly": false
+          }
+        ]
+      },
+      "en": {
+        "name": "Open Observation",
+        "quote": "Not having enough evidence yet is more useful than forcing an answer.",
+        "dimension": "Insufficient evidence",
+        "ideal": "Neutral demonstration, no personal recommendation",
+        "chapters": [
+          {
+            "heading": "Your choices still matter",
+            "paragraphs": [
+              "There are not enough usable independent contrasts, or no direction meets the predefined classification requirements. This can follow indistinguishable choices, technical interruptions, incomplete questions or different directions of response. The actual reason is shown in the evidence section; missing answers are not counted as negative preferences.",
+              "Three animations may genuinely feel similar in duration. Indistinguishable is a valid response. A decisive choice in one question is still one question, not several independent confirmations. Avoiding a forced classification respects the observations you provided."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "You do not need a label",
+            "paragraphs": [
+              "No clear profile does not mean you are poor at judging time, inattentive or psychologically unstable. None of those claims was measured. A browser losing visibility, a scheduling disruption or another technical event offers no direct evidence of interface preference.",
+              "When a usable single-question observation exists, the report can state the compared feature and actual ranking, with its limited scope. Without an interpretable comparison, it should not invent a personal feature."
+            ],
+            "extendedOnly": false
+          },
+          {
+            "heading": "A neutral interface to try",
+            "paragraphs": [
+              "You can still view an illustrative wait: a clear execution state, an appropriate progress or activity indicator and prompt termination upon actual completion. This is a neutral design candidate, not an individual optimum.",
+              "If the session permits it, you may continue using the existing experimental allocation or simply save and finish. There is no need to repeat the challenge until a label appears. Your real observations, including the absence of a consistent distinction, are exactly what the research needs."
+            ],
+            "extendedOnly": false
+          }
+        ]
+      }
+    }
+  ]
+}
