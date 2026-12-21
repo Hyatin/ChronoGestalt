@@ -1,5 +1,11 @@
 # Security acceptance — 0.7.2-preview.1 (2026-12-21)
 
+## Preview.3 targeted recheck (2026-12-21)
+
+- PASS public HTTPS exact SHA-256 comparison of all 47 game-only assets plus historical entry assets; same preview.2 protocol hashes, app version preview.3. 75 denials across HTTPS proxy, local backend and prefixed local backend including inspector, candidate/review exports, release manifests, audit/test evidence, internal health documentation and SQLite. POST `/api/sessions` 403 on both layers, health reports `researchEnabled:false`; homepage noindex/no-store, CSP `worker-src 'self'`. No telemetry or persisted diagnostics.
+- Timing check uses a separate synthetic Worker; copy summary explicit user action, no identifiers, seeds, true experiment duration, condition maps, strategy config or trajectories. Diagnostic FRAME timestamp is outbound only; stripped before render. INIT and task port allowlists unchanged. Client-essential code remains inspectable; no claim of client-side secrecy. Private Inspector unchanged loopback-only.
+- Mainweb home, CookWhat project and `/cook/` HTTPS 200; production CookWhat and private Inspector PID unchanged. R0 remains in both backend and scoped Mainweb proxy, including rollback. Actual security evidence `test-results/v0723-public-security/assets.json` (private ignored).
+
 ## Preview.2 targeted recheck (2026-12-21)
 
 - 42 exact HTTPS asset hashes, 60 denials across HTTPS/direct/prefixed backend including the new namespace release manifest, design, trace and diagnostic evidence paths; POST403 and researchEnabled=false. Previous release assets remain accessible through their unchanged allowlist, not review exports.

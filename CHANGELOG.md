@@ -4,6 +4,7 @@
 - Record phase-specific Worker startup, task, message and render timing using aligned monotonic clocks; classify observed interruption stages without weakening the existing validity rule. Copy only aggregate in-memory diagnostic summaries. External cloud incident remains unconfirmed.
 - Add optional standalone Timing Health Check, real synthetic Worker/RTT/rAF/timer/visibility measurements, bilingual report, cancellation and clipboard copy; no persistence or research upload.
 - Explicitly highlight only the quick challenge and separate lower-priority Beta Extra section. Immutable app namespace `/preview-072-3/`; scientific protocol and hashes remain preview.2, all core algorithms and stimuli unchanged.
+- Public rollout verified: second real standard session 12/36 complete, first attempt's distinct Worker startup interruption retained as unresolved; 47 exact assets/75 private denials, actual responsive home and standalone check. No research activation. See TEST_REPORT.md for observed limits and evidence.
 
 ## 0.7.2-preview.2 (2026-12-21)
 - Repair a reproduced cold-load race: both Worker entry modules must be ready and feedback INIT acknowledged before starting the task clock. Keep existing timing validity gates and causal isolation. Neutral cards remain pending until the first actual frame.

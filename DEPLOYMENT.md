@@ -1,5 +1,11 @@
 # ChronoGestalt preview deployment
 
+## 0.7.2-preview.3 — live product preview (2026-12-21)
+
+- Public `https://hyatin.com/chronogestalt/`, immutable `/preview-072-3/` (47 game-only assets), previous namespaces retained. App version preview.3; experimental protocol preview.2 and all three hashes unchanged. `node scripts/check-preview-public.mjs --preview3` PASS (47 exact bytes, 75 denials, POST403, noindex/no-store, research false, old entry bytes match).
+- Backup `/home/hyatin/Mainweb/backup/chronogestalt-v0723-20261221/` and retained `/opt/mainweb/cookwhat-1.3.0-752085c-562cb6aa4082/.next.bak-chronogestalt-v0723-20261221`; old BUILD_ID `0jeNBsCRL3OMrMfcHwwrT`, new `aR3CHYBnLBpuyPDB5QJK1`. Isolated staged Next build 8876 verified with prior backend (home, CookWhat project, protocol, Inspector/release denial), then stopped. Activated only scoped route/build and existing Chrono drop-in using `bash deploy/preview-072-3.sh activate`. Brief restart connection retries on loopback; actual HTTPS checks subsequently passed. No DNS/tunnel/CookWhat configuration changes.
+- Rollback: `bash deploy/preview-072-3.sh rollback` verifies saved build IDs, restores preview.2 route/drop-in/build, checks local health and Inspector denial. Recheck HTTPS version and private 404s after rollback. Full successful-release rollback NOT RUN; do not restore pre-R0 builds.
+
 ## 0.7.2-preview.2 — live release, 2026-12-21
 
 - Promoted to existing HTTPS entry. New immutable namespace `/preview-072-2/`; previous `/preview-072/` bytes remain available to existing pages. Exact allowlist on both layers, no review exports, no research collection. `node scripts/check-preview-public.mjs --preview2` verified 42 asset bytes and 60 denials.
