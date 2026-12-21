@@ -1,5 +1,17 @@
 # 0.7.2-preview.1 — product experience, not a research-approved protocol
 
+## 0.7.2-preview.2 lifecycle/presentation addendum (2026-12-21)
+
+| Entry | Version | Canonical SHA-256 |
+|---|---|---|
+| Standard / full | `0.7.2-preview.2` | `614a340e704c3df071149fbcf518f021419ffa2ebadff60b614778b535769a8b` |
+| Progress | `0.7.2-extra-progress-preview.2` | `5c35302badeb072df72bdbc53e875c7e43dd083c52ac91b6542c31c02fcfc008` |
+| Long | `0.7.2-extra-long-preview.2` | `da547b7405a1dc191ff2060afc6f049904667b157b475fd9d6f0a46ae14d011a` |
+
+`same-screen-sequential-v3`, `ready-before-task-v1`: load both real Worker entrypoints, await their READY messages and feedback INITIALIZED acknowledgement before task INIT. ACK exposes only run ID; task receives T independently as before. No T/root/task seed/question in feedback INIT. Same strict Worker config and states, same feedback/task engine, unchanged duration, activity, gap/completion intervals, tolerance and reporting rules. First actual frame activates the card; readiness and neutral loading are outside measured stimulus. Start directly after practice/tutorial or report continuation without a redundant intro. All previous hashes and release bytes retained. Diagnostics are reason codes and boolean flags in the in-memory session, not exported or uploaded. No research activation.
+
+## Historical preview.1 definition
+
 Baseline `831f9f4`, independently versioned preview (2026-12-21 Europe/Amsterdam). The previous registries, versions, allocation sequence and reports remain reproducible. The release is **not** authorized for participant recruitment, formal research, persistent answer/trajectory collection or telemetry.
 
 | Entry | Version | SHA-256 of canonical private protocol |

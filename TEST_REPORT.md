@@ -1,5 +1,24 @@
 # Acceptance evidence — 2026-12-20
 
+## 0.7.2-preview.2 — targeted live interruption repair (2026-12-21)
+
+**Root cause reproduced:** preview.1 posts task and feedback INIT in parallel. On a slow/cold module fetch, the task starts its real clock before the feedback module can process TASK_START. First visible frame is late, so measured visible duration is shorter than T by the startup difference. The existing final-round gate checks every stimulus after C; therefore the interruption can be displayed following C even when A or B caused it. No blur handler cancelled a visible session in preview.1; actual `document.hidden` did. Without remote telemetry or an original diagnostic trace, exact attribution of the reported external incident remains unconfirmed.
+
+| Targeted check | Verdict | Measured evidence |
+|---|---|---|
+| Desktop 1280×900, 650ms real feedback module response delay | PASS | Old task error +0.8ms, visual −648.5ms invalid; new +0.5ms / −0.5ms valid |
+| Mobile 390×844, 4× CPU slowdown, same module delay | PASS | Old +0.5ms / −651.6ms invalid; new +0.4ms / −0.3ms valid |
+| Real first-rAF stall 350ms under both environments | PASS (rejected) | Visual −350.0/−349.6ms invalid, classified `visual-timing`, initialPaintDelayed and longTaskObserved true |
+| Actual hidden tab | PASS | Long lab, visibility hidden→visible; `visibility` reason; zero Workers and zero valid records |
+| Mobile 320×640 actual practice + formal round | PASS | Six permutations, tie/reselect, keyboard/touch, fixed card identity/freeze, direct next and exit; peak two Workers, zero afterward, GET-only |
+| Existing targeted Node tests | PASS 8/8 | board, preview and preview-worker tests, actual dense/gap prefix check; no high-volume audit |
+| New focused tests | PASS 3/3 | Ready messages before actual task INIT, completion-only 100%, protocol parameters equal except version metadata, HTTP asset/denial gates |
+| Actual HTTPS assets and security | PASS | 42 byte hashes, 60 proxy/backend denials, POST403, research false |
+| Actual HTTPS standard 12 | PASS 36/36 | 1280×900 zh/light, 192s planned; max task error 0.8ms, visual 4.1ms. All 12 valid, direct next, result and ideal replay, peak two/exit zero, exact INIT fields and GET-only. `test-results/v0722-public-simple/` |
+| Worker construction/module error | PASS | Injected constructor failure and actual missing module response on retry; `worker-startup` then `feedback-worker`, zero live Workers and zero records; `v0722-bundle-worker-fault/faults.json` |
+
+Raw evidence is private and not deployed: `test-results/v0722-bundle-diagnose/diagnosis.json`, `v0722-bundle-interrupt/visibility.json`, `v0722-bundle-smoke/interaction.json`, `v0722-public-security/assets.json`. Actual browser screenshots and metadata in corresponding directories; command logs and checksums indexed in `test-results/v0722-acceptance/`. Timings retain the original absolute/fraction tolerance `max(timingMs, timingFraction × T)`; no threshold relaxation, no imputed frames, no altered task T or fixed completion/gap timer. Module readiness is a neutral pending state, not measured stimulus time; cold-loading/scheduling can still extend actual inter-stimulus wall-clock gaps beyond the fixed minimum timers. Frame timing uses the existing first/last rAF measurement, not hardware display instrumentation. Long-task observation is browser-dependent. Blur without hidden is advisory; only actual hidden state invalidates on visibility grounds. Real hardware phones, original external cloud browser retest, full 20/Extra repeated entire sessions are NOT RUN for .2.
+
 ## 0.7.2-preview.1 — 2026-12-21 (private pre-release engineering)
 
 | Check | Verdict | Evidence |

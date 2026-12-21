@@ -5,3 +5,7 @@ const revise=(protocol,version)=>Object.freeze({...protocol,version,parameters:O
 export const PREVIEW_PROTOCOL=revise(RANDOMIZED_PROTOCOL,'0.7.2-preview.1');
 export const PREVIEW_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(RANDOMIZED_EXTRAS).map(([mode,protocol])=>[mode,revise(protocol,`0.7.2-extra-${mode}-preview.1`)])));
 export const previewHash=mode=>experienceHash(PREVIEW_EXTRAS[mode]??PREVIEW_PROTOCOL);
+const ready=(protocol,version)=>Object.freeze({...protocol,version,parameters:Object.freeze({...protocol.parameters,presentationVersion:'same-screen-sequential-v3',workerLifecycleVersion:'ready-before-task-v1',baseProtocolVersion:protocol.version})});
+export const READY_PROTOCOL=ready(PREVIEW_PROTOCOL,'0.7.2-preview.2');
+export const READY_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(PREVIEW_EXTRAS).map(([mode,protocol])=>[mode,ready(protocol,`0.7.2-extra-${mode}-preview.2`)])));
+export const readyHash=mode=>experienceHash(READY_EXTRAS[mode]??READY_PROTOCOL);

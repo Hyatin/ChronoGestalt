@@ -4,8 +4,8 @@ import {LABELS, ranking, indistinguishable, profile} from './game-model.mjs';
 import {sceneView} from './scene.mjs';
 import {runStimulus} from './run.mjs';
 
-let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView, idealConfig=null,extraOptions=[],roundBoard=null,prepareIdeal=null;
-export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);idealConfig=options.ideal??null;extraOptions=options.extras??[];roundBoard=options.roundBoard??null;prepareIdeal=options.prepareIdeal??null;landing();}
+let gameProtocol=EXPERIENCE, makeSession=createSession, hashProtocol=experienceHash, makeProfile=profile, playRun=runStimulus, renderScene=sceneView, idealConfig=null,extraOptions=[],roundBoard=null,prepareIdeal=null,directRounds=false;
+export function configureGame(options){({protocol:gameProtocol,createSession:makeSession,hash:hashProtocol,profile:makeProfile,run:playRun,scene:renderScene}=options);idealConfig=options.ideal??null;extraOptions=options.extras??[];roundBoard=options.roundBoard??null;prepareIdeal=options.prepareIdeal??null;directRounds=options.directRounds??false;landing();}
 const isExtra=()=>!!session?.extra;
 const reportReady=count=>isExtra()?count>0:canFinish(count);
 const app = document.querySelector('#app');
@@ -91,6 +91,7 @@ function exit() {
   if(reportReady(session.responses.length))button(tr('查看已有报告','View existing report'),showReport,row,'secondary','view-report');if(isExtra())button(tr('继续实验','Resume experiment'),intro,row,'secondary','resume');
 }
 function intro() {
+  if(directRounds&&session.responses.length<target){attempt=0;busy=false;play(false);return;}
   busy=false;attempt=0;screen('intro','center-screen');const count=session.responses.length;
   progress(app,false,tr('准备就绪','READY'));
   heading(tr('下一次等待','NEXT EXPERIENCE'),tr('相信你的第一感觉。','Trust your first impression.'),count===12?tr('报告已经解锁。也可以继续探索。','Your report is unlocked. Continue exploring if you like.'):tr('不必刻意计时或寻找标准答案。','No need to time it or look for a correct answer.'));
@@ -117,18 +118,19 @@ async function play(practice) {
   if(!trial){intro();return;}
   if(practice)owned.presentation.tutorialStartedAt=performance.now();
   const runs=[];let hidden=false;const visibility=()=>{if(document.hidden)hidden=true;};document.addEventListener('visibilitychange',visibility);
-  const check=()=>{if(signal.aborted||document.hidden||hidden||session!==owned)throw Error('interrupted');};
+  const check=()=>{if(signal.aborted||document.hidden||hidden||session!==owned)throw Error(directRounds&&(document.hidden||hidden)?'visibility':'interrupted');};
   try {
     let board=null;
     if(roundBoard){screen('stimulus','game-screen board-screen');progress(app,practice,tr('观察中','OBSERVE'));board=roundBoard(app,trial,language,renderScene);exitButton(actions());}
     for(const [index,condition] of trial.conditions.entries()) {
-      check();const result=await playRun(condition,board?board.start(condition.label):taskScreen(condition,practice),signal,owned.parameters);runs.push(result);board?.finish(condition.label);
+      check();let render;if(board&&directRounds){let activeRender;render=frame=>{activeRender??=board.start(condition.label);return activeRender(frame);};}else render=board?board.start(condition.label):taskScreen(condition,practice);const result=await playRun(condition,render,signal,owned.parameters);runs.push(result);board?.finish(condition.label);
       await (board||owned.extra?extraDelay(owned.parameters.completionMs,signal):delay(owned.parameters.completionMs));check();
       if(index<2){if(board)board.gap();else gapScreen(practice,trial.conditions[index+1].label);await (board||owned.extra?extraDelay(owned.parameters.gapMs,signal):delay(owned.parameters.gapMs));check();}
     }
-    busy=false;if(!practice&&runs.some(run=>!run.quality.timingValid))throw Error('timing');answer(trial,runs,practice,board);
+    busy=false;if(!practice&&runs.some(run=>!run.quality.timingValid))throw Error(directRounds?runs.find(run=>!run.quality.timingValid).quality.diagnostic?.reason??'timing':'timing');answer(trial,runs,practice,board);
   } catch(error) {
     if(session!==owned||signal.aborted){if(owned.extra&&!practice){owned.interruptions??=[];owned.interruptions.push({orderIndex:trial.orderIndex,reason:'abort',runs});}return;}busy=false;screen('interrupted','center-screen');heading(tr('技术中断','TECHNICAL INTERRUPTION'),tr('这一轮需要重新体验','This round was interrupted'),tr('本轮不会生成有效排序。','No valid ranking will be saved for this attempt.'));
+    if(directRounds){const reasons={visibility:tr('页面离开前台','Page left the foreground'),'task-timing':tr('任务计时偏差','Task timing deviation'),'visual-timing':tr('画面或消息调度延迟','Display or message scheduling delay'),'worker-startup':tr('动画资源启动失败或超时','Animation startup failure or timeout'),watchdog:tr('动画响应超时','Animation response timeout'),'task-worker':tr('任务 Worker 异常','Task Worker error'),'feedback-worker':tr('反馈 Worker 异常','Feedback Worker error'),'worker-message':tr('Worker 消息异常','Worker message error'),'feedback-reject':tr('反馈协议拒绝','Feedback protocol rejection'),'feedback-message':tr('反馈消息异常','Feedback message error'),'task-message':tr('任务消息异常','Task message error'),'task-terminal':tr('任务未成功完成','Task did not complete successfully'),'renderer-error':tr('画面渲染异常','Rendering error')};const reason=Object.hasOwn(reasons,error.message)?error.message:'other';owned.lastInterruption={reason,flags:[error.diagnostic,...runs.filter(run=>!run.quality.timingValid).map(run=>run.quality.diagnostic)].filter(Boolean)};const note=el('p',tr('原因：','Reason: ')+(reasons[reason]??tr('其他技术异常','Other technical interruption')),app,'muted');note.id='interruption-reason';note.dataset.reason=reason;}
     if(!practice){owned.interruptions??=[];owned.interruptions.push({orderIndex:trial.orderIndex,reason:error.message,runs});}
     const row=actions();if(attempt===0)button(tr('重试整轮','Retry round'),()=>{attempt++;play(practice);},row,'primary','retry-round');
     button(tr('跳过此轮','Skip round'),()=>{if(!practice)record(trial,{status:'invalid',runs});intro();},row,'secondary','skip-round');exitButton(row);

@@ -1,6 +1,12 @@
 # ChronoGestalt preview deployment
 
-## 0.7.2-preview.1 — live release, 2026-12-21
+## 0.7.2-preview.2 — live release, 2026-12-21
+
+- Promoted to existing HTTPS entry. New immutable namespace `/preview-072-2/`; previous `/preview-072/` bytes remain available to existing pages. Exact allowlist on both layers, no review exports, no research collection. `node scripts/check-preview-public.mjs --preview2` verified 42 asset bytes and 60 denials.
+- Backup `/home/hyatin/Mainweb/backup/chronogestalt-v0722-20261221/` and `.next.bak-chronogestalt-v0722-20261221` in the existing Mainweb app; previous BUILD_ID `PwYITqNH5BjCQmZJLHirb`, new `0jeNBsCRL3OMrMfcHwwrT`. Stage built separately and checked on loopback 8876. Scoped route and existing Chrono user-service drop-in only; startup restart connection retries observed, no DNS/tunnel/CookWhat configuration changes.
+- Rollback `bash deploy/preview-072-2.sh rollback` restores saved preview.1 drop-in, route and build, verifies local health and Inspector denial. Check HTTPS separately. Full post-success rollback NOT RUN; do not restore pre-R0 builds.
+
+## 0.7.2-preview.1 — previous live release, 2026-12-21
 
 - Authorized deployment completed at `https://hyatin.com/chronogestalt/` (308 canonical slashless URL, then 200). Public health verifies version and researchEnabled=false. Four entrances visible; full standard and representative Extra real HTTPS playback passed. See TEST_REPORT.md and SECURITY_AUDIT_v0.7.2.md for exact coverage and limits.
 - Immutable game-only `/preview-072/` asset tree, explicit exact proxy/backend GET allowlists; 39 SHA-256 comparisons PASS. Build refuses to overwrite an existing release manifest. Private candidate/Inspector remain independently served on loopback 8766 through SSH forwarding only.

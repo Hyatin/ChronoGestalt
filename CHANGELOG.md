@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2-preview.2 (2026-12-21)
+- Repair a reproduced cold-load race: both Worker entry modules must be ready and feedback INIT acknowledged before starting the task clock. Keep existing timing validity gates and causal isolation. Neutral cards remain pending until the first actual frame.
+- In-memory technical reason and boolean diagnostics distinguish foreground loss, task/visual timing, startup, Worker/message/renderer errors and timeout; no new upload, storage or duration/strategy disclosure in diagnostics.
+- Start directly from practice, Extra tutorial and report/resume/extension actions; existing formal single-click next-round behavior retained. New lifecycle/presentation versions and hashes, immutable `/preview-072-2/` game-only namespace, previous release retained.
+- Verified cold-load delay, 4× CPU slowdown, deliberate invalid frame delay, background cancellation, Worker failures and mobile direct navigation; 11 targeted Node checks and full live standard 12/36 pass, no million-session audits repeated.
+
 ## 0.7.2-preview.1 (2026-12-21)
 - M1: versioned SHA-256-derived 128-bit task/progress/activity/log states, preserve audited allocation and historical numeric-seed replay. Strict new Worker DTOs, intentional matched states, no duration leakage; 11 × 1M domain checks plus roots, zero observed state collisions.
 - M2: fixed ABC sequential card layout in all four challenges; readable uniform logs, pending placeholders, static completion, prominent bilingual instructions and in-place ranking. Independent preview protocol hashes; no question/duration/strategy/report redefinition.

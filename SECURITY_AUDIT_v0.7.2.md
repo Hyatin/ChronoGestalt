@@ -1,5 +1,13 @@
 # Security acceptance — 0.7.2-preview.1 (2026-12-21)
 
+## Preview.2 targeted recheck (2026-12-21)
+
+- 42 exact HTTPS asset hashes, 60 denials across HTTPS/direct/prefixed backend including the new namespace release manifest, design, trace and diagnostic evidence paths; POST403 and researchEnabled=false. Previous release assets remain accessible through their unchanged allowlist, not review exports.
+- New READY and INITIALIZED messages carry no strategy values, T, task state or root. INIT fields remain identical to preview.1. In-memory interruption reasons and flags have no transport, persistent storage, public API or raw timing/strategy values in the interruption UI.
+- Mainweb home and CookWhat HTTPS 200, both services active; Chrono public and private services active, private 8766 manifest 200. No change to DNS, tunnel, recruitment or research activation. R0-safe rollback to preview.1 documented in DEPLOYMENT.md. Evidence `test-results/v0722-public-security/assets.json`.
+
+## Historical preview.1 checks
+
 Status: PASS for the tested preview boundary; not formal research approval or a comprehensive penetration test.
 
 | Gate | Observed result |

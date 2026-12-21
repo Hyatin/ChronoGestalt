@@ -1,2 +1,3 @@
 import {runStimulus} from '../ui/run.mjs';
 export const runPreview=(condition,render,signal,parameters)=>runStimulus(condition,render,signal,parameters,new URL('./feedback-worker-v4.mjs',import.meta.url),new URL(condition.sourceProfile==='gap'?'./gap-task-worker-v4.mjs':'./task-worker-v4.mjs',import.meta.url),true);
+export const runPreviewReady=(condition,render,signal,parameters)=>runStimulus(condition,render,signal,parameters,new URL('./ready-feedback-worker.mjs',import.meta.url),new URL(condition.sourceProfile==='gap'?'./ready-gap-task-worker.mjs':'./ready-task-worker.mjs',import.meta.url),true,true);

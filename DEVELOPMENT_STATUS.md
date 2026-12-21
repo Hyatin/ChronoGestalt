@@ -1,5 +1,10 @@
 # Development status
 
+## 0.7.2-preview.2 — 2026-12-21
+- Baseline `c8bfcac`. Reproduced actual Worker startup race with 650ms feedback-module HTTP delay: old visual error −648.5/−651.6ms despite normal task timing; fixed −0.5/−0.3ms desktop/mobile (4× CPU slowdown). Original external cloud browser incident has no retained diagnostics, so this is a demonstrated causal defect, not definitive retrospective attribution.
+- PASS: strict timing gate still rejects deliberate ~350ms first-frame delay; actual hidden-tab interruption categorized, zero Workers/records; 320×640 actual mobile practice/formal round/direct next/exit, six ranks and tie/reselect. 8 existing targeted tests and 3 new lifecycle/protocol/asset tests pass. No random algorithm, parameter, template or scoring change.
+- Public rollout PASS: HTTPS protocol 0.7.2-preview.2, 42 exact asset hashes, 60 denials, POST403, research false. Complete public 12/36 real stimuli, all timing valid (192s planned; max task 0.8ms, visual 4.1ms), report and ideal replay PASS; peak two Workers, zero afterward. Actual constructor/module-load fault tests classify and release without valid record. Evidence local only. Backup/rollback to R0-secured preview.1 in DEPLOYMENT.md; research approval remains pending.
+
 ## 0.7.2-preview.1 — 2026-12-21
 - M1 `0cd2c8c`: PASS, 128-bit state repair and historical allocation equivalence, 11 domains ×1M + roots, zero observed collisions; P13 and real dual-Worker prefixes PASS.
 - M2 `200cebd`: PASS, versioned compact fixed ABC layout, four entrances, all 216 templates unchanged; new private `/candidate/v072/` and separate public game-only asset tree. Read `EXPERIMENT_PROTOCOL_v0.7.2.md` and `STRATEGY_SPEC_v0.7.2-preview.1.md`.
