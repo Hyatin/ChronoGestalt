@@ -9,3 +9,7 @@ const ready=(protocol,version)=>Object.freeze({...protocol,version,parameters:Ob
 export const READY_PROTOCOL=ready(PREVIEW_PROTOCOL,'0.7.2-preview.2');
 export const READY_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(PREVIEW_EXTRAS).map(([mode,protocol])=>[mode,ready(protocol,`0.7.2-extra-${mode}-preview.2`)])));
 export const readyHash=mode=>experienceHash(READY_EXTRAS[mode]??READY_PROTOCOL);
+const topAligned=(protocol,version)=>Object.freeze({...protocol,version,parameters:Object.freeze({...protocol.parameters,presentationVersion:'same-screen-sequential-v4',rendererVersion:'scene-log-v2-board.3-top',baseProtocolVersion:protocol.version})});
+export const CHARACTER_PROTOCOL=topAligned(READY_PROTOCOL,'0.7.3-preview.1');
+export const CHARACTER_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(READY_EXTRAS).map(([mode,protocol])=>[mode,topAligned(protocol,`0.7.3-extra-${mode}-preview.1`)])));
+export const characterHash=mode=>experienceHash(CHARACTER_EXTRAS[mode]??CHARACTER_PROTOCOL);
