@@ -72,7 +72,7 @@ See `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` for the full unchanged/changed lis
 
 - Private candidate preview: `PORT=8773 node src/server.mjs --preview-073-3` (loopback only; SSH forward `ssh -L 8773:127.0.0.1:8773 <pi-host>`; `http://127.0.0.1:8773/chronogestalt/`).
 - Public production activation (approved by owner) uses `deploy/preview-073-3.sh stage|activate|rollback` and the updated exact allowlist in `deploy/mainweb-chronogestalt-route.ts`; script health checks read full JSON via node (no `curl | grep -q`/SIGPIPE misjudgement). Backup paths `~/Mainweb/backup/chronogestalt-v0733-20261222`, `.next.cg-v0733`; previous build retained as `.next.bak-chronogestalt-v0733-20261222`; rollback restores preview.2 route/drop-in/build while preserving R0 Inspector denial and research-disabled state.
-- Deployment status: pending activation (see DEPLOYMENT.md and final delivery note for build IDs and HTTPS verification).
+- Deployment status: **ACTIVATED 2026-12-22 22:59:35 CET** — ChronoGestalt PID 2799860 `--preview-073-3`; Mainweb PID 2799901 BUILD_ID `olkzWENQWBLhvzWvTOB0Z` (previous `YhvKDym3o-t5vUfsvq_Xe` retained `.next.bak-chronogestalt-v0733-20261222`); public protocol version/protocolVersion `0.7.3-preview.3` with new hashes; `check-preview-public.mjs --preview0733` PASS 75 exact assets / 153 denials; HTTPS first-paint and real smoke PASS; Mainweb/CookWhat 200; private Inspector unchanged. Full detail in `DEPLOYMENT.md` and `TEST_REPORT.md`.
 
 ## 7. Remaining limitations / NOT RUN
 
