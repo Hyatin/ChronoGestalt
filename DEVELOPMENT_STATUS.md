@@ -1,5 +1,9 @@
 # Development status
 
+## 0.7.3-preview.4 — Motion control removal patch (2026-12-22)
+- Removed redundant header Motion button and all associated icon/tooltip/aria/click/disabled updates. Kept OS `prefers-reduced-motion` support (`theme-init.js` first-paint `data-motion`, `:root[data-motion=reduced]`, `@media(prefers-reduced-motion: reduce)`); `reducedMotion` system-derived, `created.presentation.reducedMotion` retained, session presentation locked after start; experiment/Worker/progress/log/ideal/report/poster behavior untouched.
+- Protocol remains `0.7.3-preview.3` with unchanged hashes after verification and recorded rationale; independent immutable `data/preview-073-4/` patch bundle built (does not overwrite `data/preview-073-3/`). PASS 58/58 source tests; targeted browser smoke/timing-health regression (28 layouts, system reduced-motion check); zh/en/light/dark mobile+desktop headers verified. Public deployment status below/see DEPLOYMENT.md.
+
 ## 0.7.3-preview.3 — full-application Hyatin unification (2026-12-22)
 - Final display version **0.7.3-preview.3**; new experimental presentation protocol **0.7.3-preview.3** (main `0f4e0584bff8d35a376c1ebe868ed2563c5e646edf13514fbd7ac6bb82cf08ee`, progress `5ceb45cfffdad8677fe49e209c2e4fdff5fcc4ad238011bc32aec799a049e233`, long `2e3fc7ede957dc1ed9c8ad0177bef0e4872baf32d93f2b56a4fb825c357d4728`). Historical preview.2 protocol/hashes and `data/preview-073-2/` retained; non-poolable without scientific review. Baseline visual candidate `a3fb6ca`; design source Mainweb `1a82a43`.
 - PASS: whole-app design system unification (guide/practice/experiment/selection/transitions/reports/ideal simulation/40 posters), first-paint theme-init fix (cold/no-cache, stored light/dark, throttled system scenarios; no legacy background at first rAF), landing project link, theme/locale compatibility and experiment lock.

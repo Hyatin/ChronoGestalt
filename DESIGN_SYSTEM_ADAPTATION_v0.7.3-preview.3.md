@@ -1,4 +1,6 @@
-# ChronoGestalt × Hyatin Design System v1.0.0 — full-application unification (0.7.3-preview.3)
+# ChronoGestalt × Hyatin Design System v1.0.0 — full-application unification (0.7.3-preview.3; patch 0.7.3-preview.4)
+
+> Patch 0.7.3-preview.4 removes only the redundant header Motion toggle (OS `prefers-reduced-motion` accessibility retained); visual design, experiment protocol hashes and all poster/ideal behavior are unchanged from sections below.
 
 Final display version: **0.7.3-preview.3**.
 Final experimental presentation protocol: **0.7.3-preview.3** (new hashes; `0.7.3-preview.2` historical bundle/protocol retained).

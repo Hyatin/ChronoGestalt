@@ -1,10 +1,10 @@
 /* ChronoGestalt Hyatin Design System v1.0.0 application UI adapter (preview.3).
-   Inline SVG icons are Lucide geometry (ISC license): Moon, Sun, Activity,
-   Minus, ArrowUpRight, ArrowLeft; no icon library or runtime dependency.
+   Inline SVG icons are Lucide geometry (ISC license): Moon, Sun,
+   ArrowUpRight, ArrowLeft; no icon library or runtime dependency.
    The unified visual scope is active for the whole application; theme/locale
    storage stays Mainweb-compatible (theme: light|dark|system, locale: en|zh).
    External system-theme changes are only followed on pre-experiment screens;
-   a started experiment keeps its captured theme/language/motion configuration. */
+   a started experiment keeps its captured theme/language configuration; motion follows OS prefers-reduced-motion. */
 const LIVE_THEME_SCREENS = new Set(['landing', 'consent']);
 const PROJECT_URL = 'https://hyatin.com/projects/chronogestalt';
 const STORAGE_THEME = 'theme';
@@ -15,15 +15,12 @@ let mediaListener = null;
 let onThemeChange = null;
 let observer = null;
 let themeState = 'dark';
-let reducedState = false;
 let currentScreen = 'landing';
 
 const SVG = body => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const ICONS = {
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-  minus: '<path d="M5 12h14"/>',
   arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
   arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'
 };
@@ -68,14 +65,9 @@ function ensureProjectLink(language, show) {
 }
 function decorateHeader() {
   const themeButton = document.querySelector('#theme');
-  const motionButton = document.querySelector('#motion');
   if (themeButton && themeButton.dataset.hyTheme !== themeState) {
     themeButton.innerHTML = SVG(themeState === 'dark' ? ICONS.moon : ICONS.sun);
     themeButton.dataset.hyTheme = themeState;
-  }
-  if (motionButton && motionButton.dataset.hyMotion !== String(reducedState)) {
-    motionButton.innerHTML = SVG(reducedState ? ICONS.minus : ICONS.activity);
-    motionButton.dataset.hyMotion = String(reducedState);
   }
   for (const arrow of document.querySelectorAll('.card-arrow')) {
     if (arrow.dataset.hyIcon === 'true') continue;
@@ -109,12 +101,11 @@ export function init({ language = 'zh', onResolvedTheme } = {}) {
   observeApp();
   return { language: nextLanguage, theme: resolveTheme(), preference };
 }
-export function sync({ screen, language, theme, reducedMotion }) {
+export function sync({ screen, language, theme }) {
   currentScreen = screen ?? 'landing';
   document.documentElement.dataset.uiScope = 'hyatin-public';
   if (LIVE_THEME_SCREENS.has(currentScreen) && preference === 'system' && theme !== resolveTheme() && onThemeChange?.(resolveTheme())) return;
   themeState = theme;
-  reducedState = reducedMotion;
   decorateHeader();
   ensureProjectLink(language, currentScreen === 'landing');
   observeApp();

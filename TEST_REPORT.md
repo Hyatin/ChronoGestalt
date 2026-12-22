@@ -1,5 +1,15 @@
 # Acceptance evidence — 2026-12-20
 
+## 0.7.3-preview.4 — Motion control removal patch (2026-12-22)
+
+| Gate | Verdict | Evidence |
+|---|---|---|
+| Source regression | PASS 58/58 | `npm test`; new test verifies no `#motion`/motionButton in index/app/public-ui, OS `prefers-reduced-motion` + `data-motion` + CSS rules retained, `presentation.reducedMotion` retained, preview.4 release version `0.7.3-preview.4`/protocolVersion `0.7.3-preview.3`/unchanged hashes, independent namespace/allowlist/denials (`test-results/v0734-source-tests.log`) |
+| Targeted browser regression | PASS | `browser-experience --preview0734 --bundle --preview=smoke` real practice/round/rankings/tie/keyboard/touch/exit; `--preview=timing-health` 28 layouts zh/en/dark/light 320–1920 + system reduced-motion reload check (`data-motion=reduced`, no `#motion`, `main animationName=none`) + timing check complete/cancel/return/summary; screenshots `test-results/v0734-bundle-{smoke,timing-health}/` confirm natural mobile/desktop spacing |
+| Protocol/hash check | PASS unchanged | No protocol-version change: display `0.7.3-preview.4`, protocol `0.7.3-preview.3`, hashes main `0f4e0584bff8d35a376c1ebe868ed2563c5e646edf13514fbd7ac6bb82cf08ee`, progress `5ceb45cfffdad8677fe49e209c2e4fdff5fcc4ad238011bc32aec799a049e233`, long `2e3fc7ede957dc1ed9c8ad0177bef0e4872baf32d93f2b56a4fb825c357d4728`; rationale in `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` §5 (removed control only affects CSS UI transitions/metadata; no task/Worker/log/progress/ideal condition changed) |
+| Patch bundle/isolation | PASS | Independent `data/preview-073-4/` (75 assets) and `/preview-073-4/` namespace; published `data/preview-073-3/` untouched; historical preview.3 assets still served; release/acceptance/internal paths denied; POST403; research false |
+| Public deployment | DEPLOY_PATCH_VERDICT |
+
 ## 0.7.3-preview.3 — full-application Hyatin unification (2026-12-22)
 
 Final display version **0.7.3-preview.3**; new experimental presentation protocol **0.7.3-preview.3** (main `0f4e0584bff8d35a376c1ebe868ed2563c5e646edf13514fbd7ac6bb82cf08ee`, progress `5ceb45cfffdad8677fe49e209c2e4fdff5fcc4ad238011bc32aec799a049e233`, long `2e3fc7ede957dc1ed9c8ad0177bef0e4872baf32d93f2b56a4fb825c357d4728`). Historical preview.2 main `e1add001…`, progress `e23b21fb…`, long `c06b60d5…` and immutable bundle retained. Design source Hyatin Design System v1.0.0 / Mainweb `1a82a43`. This replaces the superseded public-only preview.3 candidate under owner-expanded scope; engineering evidence only, not scientific validation.

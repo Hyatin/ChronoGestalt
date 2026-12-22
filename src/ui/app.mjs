@@ -14,12 +14,11 @@ function rememberInterruption(owned,entry){owned.interruptions??=[];owned.interr
 const app = document.querySelector('#app');
 const languageButton = document.querySelector('#language');
 const themeButton = document.querySelector('#theme');
-const motionButton = document.querySelector('#motion');
 let language = 'zh', session = null, controller = null, attempt = 0, target = 12, busy = false,startGeneration=0;
 let theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 let reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tr = (zh,en) => language === 'zh' ? zh : en;
-function syncDesign(){designUI?.sync?.({screen:app.dataset.screen??'landing',language,theme,reducedMotion});}
+function syncDesign(){designUI?.sync?.({screen:app.dataset.screen??'landing',language,theme});}
 const el = (tag, text, parent=app, className='') => {
   const node=document.createElement(tag);node.className=className;
   if(text!==undefined)node.textContent=text;parent.append(node);return node;
@@ -33,8 +32,7 @@ function settings(locked=false) {
   document.documentElement.dataset.motion=reducedMotion?'reduced':'full';
   languageButton.textContent=tr('EN','中文');
   themeButton.textContent=theme==='dark'?'☾':'☀';themeButton.setAttribute('aria-label',tr('切换明暗主题','Switch light/dark theme'));
-  motionButton.textContent=reducedMotion?'—':'≈';motionButton.setAttribute('aria-pressed',String(reducedMotion));motionButton.setAttribute('aria-label',tr('减少动态效果','Reduce motion'));
-  for(const node of [languageButton,themeButton,motionButton])node.disabled=locked;
+  for(const node of [languageButton,themeButton])node.disabled=locked;
   document.querySelector('#footer-note').textContent=tr('独立探索 · 非正式实验预览','Independent exploration · Research preview only');
   syncDesign();
 }
@@ -220,6 +218,6 @@ export function renderReport(stats){
  const row=actions();button(tr('保存结果卡片','Save result card'),()=>saveCard(stats),row,'primary','save-card');if(session&&session.responses.length<20)button(tr('继续深度探索','Continue exploring'),()=>{controller?.abort();session.extensionContinuedAt??=[];session.extensionContinuedAt.push({at:performance.now(),round:session.responses.length});target=20;intro();},row,'secondary','extend');button(tr('重新挑战','Challenge again'),()=>{controller?.abort();landing();},row,'secondary','restart');
  if(character){if(polished){container.className='ideal-display';container.dataset.activity=preview.config.activity;if(stats.role==='MINIMAL'){container.classList.add('ideal-details-hidden');const details=el('button',tr('展开技术详情','Show technical details'),ideal,'secondary');details.type='button';details.setAttribute('aria-expanded','false');container.before(details);details.onclick=()=>{const hidden=container.classList.toggle('ideal-details-hidden');details.setAttribute('aria-expanded',String(!hidden));details.textContent=hidden?tr('展开技术详情','Show technical details'):tr('收起技术详情','Hide technical details');};}}settings();const reportHero=hero,reportLanguage=language,playButton=ideal.querySelector('#replay-ideal'),controls=el('div',undefined,ideal,'ideal-controls');ideal.insertBefore(controls,container);controls.append(playButton);playButton.textContent=tr('开始 / 重播','Start / Replay');button(polished?tr('停止模拟','Stop simulation'):tr('暂停','Pause'),()=>{controller?.abort();simulationStatus.textContent=polished?tr('已停止；重播将开始新的模拟。','Stopped; replay starts a new simulation.'):tr('已暂停；重播将开始新的模拟。','Paused; replay starts a new simulation.');},controls,'secondary','pause-ideal');button(tr('结束模拟','End simulation'),()=>{controller?.abort();container.replaceChildren();renderScene(container,preview,language);simulationStatus.textContent=tr('已结束。','Ended.');},controls,'secondary','end-ideal');const simulationStatus=el('div',tr('由你主动开始。','Start when you are ready.'),ideal,'muted');simulationStatus.setAttribute('role','status');controls.after(simulationStatus);playButton.onclick=async()=>{controller?.abort();const current=new AbortController();controller=current;container.replaceChildren();simulationStatus.textContent=tr('模拟运行中。','Simulation running.');try{const seeds=crypto.getRandomValues(new Uint32Array(3)),condition={...preview,durationMs:5000+seeds[0]%4001,taskSeed:seeds[1],strategySeed:seeds[2],logSeed:seeds[1]^seeds[2]},prepared=prepareIdeal?await prepareIdeal(condition):condition;if(current.signal.aborted)return;const result=await playRun(prepared,renderScene(container,prepared,reportLanguage),current.signal,gameProtocol.parameters);if(controller===current&&!current.signal.aborted)simulationStatus.textContent=result.quality.timingValid?tr('模拟完成。','Simulation complete.'):tr('模拟计时异常。','Simulation timing was irregular.');}catch{if(controller===current&&!current.signal.aborted)simulationStatus.textContent=tr('模拟中断，可重播。','Simulation interrupted; replay is available.');}};import('./character-report.mjs').then(async module=>{const profiles=await module.loadProfiles();if(session===reportOwner&&reportHero.isConnected&&language===reportLanguage)module.renderCharacterContent(app,stats,reportLanguage,!!reportOwner&&reportOwner.responses.slice(12).some(response=>response.status==='valid'),profiles);}).catch(()=>{if(reportHero.isConnected)el('p',tr('长篇报告暂时无法加载，请重试。','Long report could not load; please try again.'),reportHero);});}
 }
-languageButton.onclick=()=>{language=language==='zh'?'en':'zh';designUI?.saveLanguage?.(language);if(['0.7.3-preview.1','0.7.3-preview.2','0.7.3-preview.3'].includes(gameProtocol.version)&&session&&app.dataset.screen==='report'){settings();showReport();}else landing();};themeButton.onclick=()=>{theme=theme==='dark'?'light':'dark';designUI?.saveTheme?.(theme);settings();};motionButton.onclick=()=>{reducedMotion=!reducedMotion;settings();};
+languageButton.onclick=()=>{language=language==='zh'?'en':'zh';designUI?.saveLanguage?.(language);if(['0.7.3-preview.1','0.7.3-preview.2','0.7.3-preview.3'].includes(gameProtocol.version)&&session&&app.dataset.screen==='report'){settings();showReport();}else landing();};themeButton.onclick=()=>{theme=theme==='dark'?'light':'dark';designUI?.saveTheme?.(theme);settings();};
 document.querySelector('.brand').onclick=event=>{event.preventDefault();if(session)exit();else landing();};
 landing();

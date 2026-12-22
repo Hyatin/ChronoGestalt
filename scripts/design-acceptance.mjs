@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {createServer} from '../src/server.mjs';
 
 const ROOT=resolve('.');
-const OUT=resolve('test-results/v0733-unified');
+const OUT=resolve('test-results/v0734-unified');
 const FIXED_SEED='0123456789abcdef0123456789abcdef';
 const ROLES=['FLOW','MOMENTUM','ACTIVITY','RHYTHM','CLARITY','SIGNAL','MINIMAL','HARMONY','MIXED','INSUFFICIENT'];
 const KEY_QUESTIONS=['Q05','Q07','Q08','Q09','Q10','Q12','Q16','Q18','Q20'];
@@ -19,7 +19,7 @@ const sha=value=>createHash('sha256').update(typeof value==='string'?value:JSON.
 const contrast=(a,b)=>{const lum=hex=>{const n=parseInt(hex.slice(1),16),c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*c[0]+.7152*c[1]+.0722*c[2];};const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+.05)/(Math.min(x,y)+.05))*100)/100;};
 
 async function startServer(candidate,{delayGame=0}={}){
- const server=createServer({publicPreview:true,preview0733:candidate,preview0732:!candidate,...(candidate?{designDirectory:resolve('data/preview-073-3')+'/'}:{polishedDirectory:resolve('data/preview-073-2')+'/'})});
+ const server=createServer({publicPreview:true,preview0733:candidate,preview0732:!candidate,...(candidate?{designDirectory:resolve('data/preview-073-4')+'/'}:{polishedDirectory:resolve('data/preview-073-2')+'/'})});
  if(delayGame){const handler=server.listeners('request')[0];server.removeListener('request',handler);server.on('request',(req,res)=>{if(req.url.includes('/candidate/game-v4.mjs'))setTimeout(()=>handler(req,res),delayGame);else handler(req,res);});}
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
  const port=server.address().port;
@@ -45,11 +45,10 @@ async function openBrowser(base){
   const media=async scheme=>{await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:scheme}]});await delay(80);};
   const reload=async()=>{await command('Page.reload',{ignoreCache:true});await delay(200);await waitFor("document.readyState==='complete'&&!!document.querySelector('#app')?.dataset.screen");};
   const shot=async file=>{await delay(90);const {result}=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(file,Buffer.from(result.data,'base64'));return file;};
-  const reset=async({width=1280,height=900,mobile=false,language='zh',theme='dark',motion='full'})=>{
+  const reset=async({width=1280,height=900,mobile=false,language='zh',theme='dark'})=>{
    await viewport(width,height,mobile);await media('dark');await evaluate("try{localStorage.clear()}catch{}");await reload();await waitFor("document.querySelector('#app')?.dataset.screen==='landing'");
    if(language==='en')await click('#language');
    if(theme==='light')await click('#theme');
-   if(motion==='reduced')await click('#motion');
    await delay(80);
   };
   const fit=async()=>{const result=await evaluate("({ok:document.documentElement.scrollWidth<=innerWidth,sw:document.documentElement.scrollWidth,iw:innerWidth})");assert(result.ok,JSON.stringify(result));return result;};
@@ -126,7 +125,7 @@ async function captureScreens(session,namespace,outDir,{fullRoles=false,posters=
  let posterManifest=null;
  if(posters){
   await session.reset({width:1280,height:900,mobile:false,language:'zh',theme:'dark'});
-  const isUnified=namespace==='preview-073-3';
+  const isUnified=namespace==='preview-073-4';
   const themes=isUnified?['dark','light']:['legacy'];
   const posterInfo=await session.evaluate(`(async()=>{const mod=await import('/chronogestalt/${namespace}/ui/character-report.mjs');const profiles=await mod.loadProfiles();const out={};for(const theme of ${JSON.stringify(themes)})for(const lang of ['zh','en'])for(const item of profiles.profiles){const stats={role:item.id,completed:20,distinctRounds:14,tieRounds:4,invalidRounds:2,secondary:[],rows:[],observations:[],reportVersion:'synthetic'};const img=new Image();img.src='/chronogestalt/${namespace}/report/'+item.image;await img.decode();const canvas=${isUnified}?await mod.shareCard(item,stats,lang,img,theme):await mod.shareCard(item,stats,lang,img);const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});const dig=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());const ctx=canvas.getContext('2d');const bg=Array.from(ctx.getImageData(4,4,1,1).data);const accent=Array.from(ctx.getImageData(100,939,1,1).data);out[theme+'/'+item.id+'-'+lang]={size:blob.size,width:canvas.width,height:canvas.height,sha:Array.from(new Uint8Array(dig),b=>b.toString(16).padStart(2,'0')).join(''),bg,accent,data};}return out;})()`);
   posterManifest={};for(const [k,v] of Object.entries(posterInfo)){const [theme,name]=k.split('/');await mkdir(join(outDir,'posters',theme),{recursive:true,mode:0o700});await writeFile(join(outDir,'posters',theme,name+'.png'),Buffer.from(v.data.split(',')[1],'base64'));posterManifest[k]={size:v.size,width:v.width,height:v.height,sha:v.sha,bg:v.bg,accent:v.accent};}
@@ -168,7 +167,7 @@ async function candidateVisualChecks(session,namespace){
  await session.evaluate("localStorage.setItem('theme','system');localStorage.setItem('locale','zh')");await session.media('dark');await session.reload();await session.waitFor("document.querySelector('#app')?.dataset.screen==='landing'");await delay(80);
  await session.click('#simple');await session.waitFor("document.querySelector('#app').dataset.screen==='consent'");assert.equal(await session.evaluate('document.documentElement.dataset.uiScope'),'hyatin-public');
  await session.click('#agree');await session.waitFor("document.querySelector('#app').dataset.screen==='tutorial'");
- const lockBefore=await session.evaluate("({scope:document.documentElement.dataset.uiScope,theme:document.documentElement.dataset.theme,font:getComputedStyle(document.body).fontFamily,tutorialFont:getComputedStyle(document.querySelector('.tutorial-step')).fontFamily,disabled:['#theme','#motion','#language'].map(s=>document.querySelector(s).disabled),legacy:[]})");
+ const lockBefore=await session.evaluate("({scope:document.documentElement.dataset.uiScope,theme:document.documentElement.dataset.theme,font:getComputedStyle(document.body).fontFamily,tutorialFont:getComputedStyle(document.querySelector('.tutorial-step')).fontFamily,disabled:['#theme','#language'].map(s=>document.querySelector(s).disabled),legacy:[]})");
  assert.equal(lockBefore.scope,'hyatin-public');assert.equal(lockBefore.theme,'dark');assert.match(lockBefore.font,/^Geist/);assert.match(lockBefore.tutorialFont,/^Geist/);assert(lockBefore.disabled.every(Boolean));assert.deepEqual(await session.evaluate(legacyScanExpr),[]);
  await session.media('light');await delay(220);assert.equal(await session.evaluate('document.documentElement.dataset.theme'),'dark');
  await session.evaluate("try{localStorage.setItem('theme','light')}catch{}");await delay(120);assert.equal(await session.evaluate('document.documentElement.dataset.theme'),'dark');
@@ -186,8 +185,13 @@ async function candidateVisualChecks(session,namespace){
  for(const id of ['full','progress','long']){await session.click('#'+id);await session.waitFor("document.querySelector('#app').dataset.screen==='consent'");await session.click('#app .actions .secondary');await session.waitFor("document.querySelector('#app').dataset.screen==='landing'");}
  const theme0=await session.evaluate('document.documentElement.dataset.theme');await session.click('#theme');const theme1=await session.evaluate("({theme:document.documentElement.dataset.theme,stored:localStorage.getItem('theme')})");assert.notEqual(theme1.theme,theme0);assert.equal(theme1.stored,theme1.theme);
  const lang0=await session.evaluate('document.documentElement.lang');await session.click('#language');const lang1=await session.evaluate("({lang:document.documentElement.lang,stored:localStorage.getItem('locale')})");assert.notEqual(lang1.lang,lang0);assert.equal(lang1.stored,lang1.lang);
- const motion0=await session.evaluate('document.documentElement.dataset.motion');await session.click('#motion');const motion1=await session.evaluate("({motion:document.documentElement.dataset.motion,pressed:document.querySelector('#motion').getAttribute('aria-pressed')})");assert.notEqual(motion1.motion,motion0);assert.equal(motion1.pressed,motion1.motion==='reduced'?'true':'false');
- checks.interactions={touchEntrance:true,entrances:['simple','full','progress','long'],themeStored:theme1,languageStored:lang1,motion:motion1};
+ checks.interactions={touchEntrance:true,entrances:['simple','full','progress','long'],themeStored:theme1,languageStored:lang1};
+ // System-level prefers-reduced-motion accessibility (no manual Motion control).
+ await session.command('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'},{name:'prefers-reduced-motion',value:'reduce'}]});
+ await session.reload();await session.waitFor("document.querySelector('#app')?.dataset.screen==='landing'");await session.evaluate('document.fonts.ready.then(()=>true)');
+ const systemReduced=await session.evaluate("({motionButton:!!document.querySelector('#motion'),motionAttr:document.documentElement.dataset.motion,mainAnimation:getComputedStyle(document.querySelector('main')).animationName,cardTransition:getComputedStyle(document.querySelector('.challenge-card')).transitionDuration})");
+ assert.equal(systemReduced.motionButton,false);assert.equal(systemReduced.motionAttr,'reduced');assert.equal(systemReduced.mainAnimation,'none');assert.equal(systemReduced.cardTransition,'0s');
+ checks.systemReducedMotion=systemReduced;
  // contrast ratios (design token values)
  checks.contrast={
   light:{foregroundBackground:contrast('#0a0a0a','#ffffff'),mutedBackground:contrast('#737373','#ffffff'),primaryBackground:contrast('#0071df','#ffffff'),primaryForegroundPrimary:contrast('#fafafa','#0071df'),primaryTrack:contrast('#0071df','#e5e5e5'),slowestCard:contrast('#805000','#ffffff'),brandBackground:contrast('#176e5b','#ffffff')},
@@ -263,7 +267,7 @@ async function compareFixtures(baseline,candidate,report){
  ];
  report.fixtures=[];let count=0;
  for(const cfg of matrix){
-  const key=cfg.mode+':'+cfg.label;const oldData=await fixtureRun(baseline,'preview-073-2',cfg),newData=await fixtureRun(candidate,'preview-073-3',cfg);
+  const key=cfg.mode+':'+cfg.label;const oldData=await fixtureRun(baseline,'preview-073-2',cfg),newData=await fixtureRun(candidate,'preview-073-4',cfg);
   assert.deepEqual(Object.keys(newData).filter(k=>k!=='colors'),Object.keys(oldData).filter(k=>k!=='colors'),key);
   for(const question of Object.keys(oldData).filter(k=>k!=='colors')){
    const oldQ=oldData[question],newQ=newData[question];count++;
@@ -321,8 +325,8 @@ async function main(){
   try{report.baseline.screens=await captureScreens(baselineBrowser,'preview-073-2',join(OUT,'before'),{fullRoles:false,posters:true});assert.deepEqual(baselineBrowser.issues,[]);}finally{await baselineBrowser.close();}
   const candidateBrowser=await openBrowser(candidateServer.base);
   try{
-   report.candidate.screens=await captureScreens(candidateBrowser,'preview-073-3',join(OUT,'after'),{fullRoles:true,posters:true});
-   report.checks.public=await candidateVisualChecks(candidateBrowser,'preview-073-3');
+   report.candidate.screens=await captureScreens(candidateBrowser,'preview-073-4',join(OUT,'after'),{fullRoles:true,posters:true});
+   report.checks.public=await candidateVisualChecks(candidateBrowser,'preview-073-4');
    assert.deepEqual(candidateBrowser.issues,[]);
    const external=[...candidateBrowser.requests].filter(url=>!url.startsWith(candidateServer.base.replace(/\/$/,''))&&url!==`http://127.0.0.1:${candidateServer.port}/favicon.ico`);
    assert.deepEqual(external,[],'external requests');report.checks.network={requests:candidateBrowser.requests.length,fontRequests:report.checks.public.fontResponses.length,external};

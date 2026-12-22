@@ -77,3 +77,38 @@ test('preview.3 bundle embeds public design assets, preserves old namespace and 
   }finally{await new Promise(resolve=>oldServer.close(resolve));}
  }finally{await rm(directory,{recursive:true,force:true});await rm(oldDirectory,{recursive:true,force:true});}
 });
+
+test('preview.4 patch removes Motion control, keeps OS reduced-motion and unchanged protocol hashes',async()=>{
+ const index=await readFile('src/ui/index.html','utf8'),app=await readFile('src/ui/app.mjs','utf8'),ui=await readFile('src/ui/public-ui.mjs','utf8'),init=await readFile('src/ui/theme-init.js','utf8'),style=await readFile('src/ui/style.css','utf8'),route=await readFile('deploy/mainweb-chronogestalt-route.ts','utf8');
+ assert(!index.includes('id="motion"')&&!index.includes('>≈<')&&!index.includes('>—<'));
+ assert(!app.includes('#motion')&&!app.includes('motionButton'));assert(app.includes("let reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;"));
+ assert(app.includes('created.presentation={theme,reducedMotion,'));assert(app.includes("document.documentElement.dataset.motion=reducedMotion?'reduced':'full'"));
+ assert(!ui.includes('#motion')&&!ui.includes('motionButton')&&!ui.includes("activity: '")&&!ui.includes("minus: '"));
+ assert(init.includes("prefers-reduced-motion: reduce")&&init.includes("root.dataset.motion = 'reduced'"));
+ assert(style.includes(':root[data-motion=reduced]')&&style.includes('@media(prefers-reduced-motion:reduce)'));
+ assert(route.includes('preview-073-4/'));
+ const directory=await mkdtemp(join(tmpdir(),'cg0734-')),oldDirectory=await mkdtemp(join(tmpdir(),'cg0733-'));
+ try{
+  execFileSync(process.execPath,['scripts/build-preview.mjs','--preview0734','--output='+directory]);
+  execFileSync(process.execPath,['scripts/build-preview.mjs','--preview0733','--output='+oldDirectory]);
+  const release=JSON.parse(await readFile(join(directory,'release.json'))),oldRelease=JSON.parse(await readFile(join(oldDirectory,'release.json')));
+  assert.equal(release.version,'0.7.3-preview.4');assert.equal(release.protocolVersion,'0.7.3-preview.3');assert.deepEqual(release.hashes,UNIFIED_HASHES);assert.deepEqual(release.assets,designAssets);
+  assert.equal(oldRelease.version,'0.7.3-preview.3');assert.equal(oldRelease.protocolVersion,'0.7.3-preview.3');assert.deepEqual(oldRelease.hashes,UNIFIED_HASHES);
+  const bundledIndex=await readFile(join(directory,'ui/index.html'),'utf8');assert(!bundledIndex.includes('id="motion"'));
+  assert(!(await readFile(join(directory,'ui/app.mjs'),'utf8')).includes('#motion'));
+  const server=createServer({publicPreview:true,preview0734:true,patchDirectory:directory+'/',designDirectory:oldDirectory+'/',polishedDirectory:oldDirectory+'/'});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+   const base=`http://127.0.0.1:${server.address().port}/chronogestalt`;
+   const html=await fetch(base+'/').then(response=>response.text());
+   assert(!html.includes('id="motion"'));assert.match(html,/0\.7\.3-preview\.4 · PREVIEW/);assert.match(html,/preview-073-4\/candidate\/game-v4\.mjs/);assert.match(html,/preview-073-4\/ui\/theme-init\.js/);assert.match(html,/preview-073-4\/ui\/hyatin-public\.css/);
+   const protocol=await fetch(base+'/api/protocol').then(response=>response.json());
+   assert.deepEqual(protocol,{version:'0.7.3-preview.4',protocolVersion:'0.7.3-preview.3',hash:UNIFIED_HASHES.main,extraHashes:{progress:UNIFIED_HASHES.progress,long:UNIFIED_HASHES.long},researchEnabled:false});
+   assert.deepEqual(await fetch(base+'/api/health').then(response=>response.json()),{status:'ok',demoOnly:true,researchEnabled:false});
+   for(const asset of designAssets){const response=await fetch(base+'/preview-073-4/'+asset);assert.equal(response.status,200,asset);if(asset==='ui/index.html')continue;if(asset.endsWith('.woff2'))assert.equal(response.headers.get('content-type'),'font/woff2',asset);}
+   for(const asset of ['candidate/game-v4.mjs','ui/app.mjs']){const response=await fetch(base+'/preview-073-3/'+asset);assert.equal(response.status,200,asset);assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(join(oldDirectory,asset)),asset);}
+   for(const path of ['/preview-073-4/release.json','/preview-073-4/acceptance.json','/preview-073-4/candidate/design.mjs','/preview-073-4/candidate/traces.json','/preview-073-4/report/report-preview.html','/EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md','/EXPERIMENT_PROTOCOL_v0.7.3-preview.4.md','/inspector/manifest.json','/candidate/manifest.json'])assert.equal((await fetch(base+path)).status,404,path);
+   assert.equal((await fetch(base+'/api/sessions',{method:'POST',body:'{}'})).status,403);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+ }finally{await rm(directory,{recursive:true,force:true});await rm(oldDirectory,{recursive:true,force:true});}
+});
