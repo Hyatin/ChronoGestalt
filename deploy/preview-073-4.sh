@@ -10,9 +10,33 @@ route="$app/src/app/chronogestalt/[[...path]]/route.ts"
 dropin="$HOME/.config/systemd/user/chronogestalt.service.d/72-preview.conf"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
 expect_protocol() {
-  local url=$1 body
-  body=$(curl -fsS --retry 5 --retry-connrefused "$url") || return 1
-  printf '%s' "$body" | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{const r=JSON.parse(s);if(r.version!=="0.7.3-preview.4"||r.protocolVersion!=="0.7.3-preview.3"||r.researchEnabled!==false)process.exit(1)})'
+  local url=$1 body code attempt
+  for attempt in 1 2 3 4 5 6; do
+    if (( attempt < 6 )); then
+      if body=$(curl -fsS --connect-timeout 2 --max-time 10 "$url" 2>/dev/null); then
+        :
+      else
+        code=$?
+        if (( code == 7 || code == 52 || code == 56 )); then
+          sleep 1
+          continue
+        fi
+        echo "health check failed for $url (curl exit $code)" >&2
+        return "$code"
+      fi
+    else
+      if ! body=$(curl -fsS --connect-timeout 2 --max-time 10 "$url"); then
+        code=$?
+        echo "health check timed out for $url after 6 attempts (curl exit $code)" >&2
+        return "$code"
+      fi
+    fi
+    if ! printf '%s' "$body" | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{const r=JSON.parse(s);if(r.version!=="0.7.3-preview.4"||r.protocolVersion!=="0.7.3-preview.3"||r.researchEnabled!==false)process.exit(1)})'; then
+      echo "health check failed for $url: version/protocol/research mismatch" >&2
+      return 1
+    fi
+    return 0
+  done
 }
 case ${1:-} in
 stage)
