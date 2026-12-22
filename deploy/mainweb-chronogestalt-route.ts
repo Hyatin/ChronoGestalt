@@ -11,6 +11,7 @@ for (const asset of [...assets]) if (asset.startsWith("preview-072-2/")) assets.
 for (const asset of ["candidate/timed-feedback-worker.mjs", "ui/timing-diagnostics.mjs", "ui/timing-health.mjs", "ui/timing-health-worker.mjs", "ui/timing-health.css"]) assets.add(`preview-072-3/${asset}`);
 for (const asset of [...assets]) if (asset.startsWith("preview-072-3/")) assets.add(asset.replace("preview-072-3/", "preview-073/"));
 for (const asset of ["ui/character-report.mjs", "ui/character-report.css", "report/content/profiles.json", "report/images/flow.webp", "report/images/momentum.webp", "report/images/activity.webp", "report/images/rhythm.webp", "report/images/clarity.webp", "report/images/signal.webp", "report/images/minimal.webp", "report/images/harmony.webp", "report/images/mixed.webp", "report/images/insufficient.webp"]) assets.add(`preview-073/${asset}`);
+for (const asset of [...assets]) if (asset.startsWith("preview-073/")) assets.add(asset.replace("preview-073/", "preview-073-2/"));
 function error(status: number) { return Response.json({error: status === 403 ? "demo_only" : status === 404 ? "not_found" : "preview_unavailable"}, {status, headers: {"cache-control":"no-store", "x-robots-tag":"noindex, nofollow"}}); }
 export async function GET(request: NextRequest) {
   const path = request.nextUrl.pathname;

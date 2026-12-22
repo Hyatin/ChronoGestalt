@@ -14,6 +14,10 @@ for(const [family,names,count] of [['richRelated',['install','generate','render'
 function freeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
 freeze(templates);
 export {templates};
+export function applyDisplayCapacity(trials,protocol){
+ const questions=new Map(protocol.questions.map(question=>[question.id,question]));
+ return trials.map(trial=>({...trial,conditions:trial.conditions.map(condition=>({...condition,config:{...condition.config,lines:questions.get(trial.questionId).conditions.find(item=>item.id===condition.id).config.lines}}))}));
+}
 export function logRenderer(condition,language){
  let previous=null,meta=null,lastId=0,draw=null;
  const streams=condition.logState?Object.fromEntries(Object.entries(condition.logState).map(([domain,state])=>[domain,stateStream(state)])):null;

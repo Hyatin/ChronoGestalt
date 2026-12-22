@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3-preview.2 (public preview, activated 2026-12-22)
+- Ordinary dynamic log history increases from three to six visible rows; Q16 explicit density and blank/static conditions preserved. Separate presentation protocol/hashes; no changes to event generation, timing, random allocation or scoring. Complete 20-question and Extra parameter table in `EXPERIMENT_PROTOCOL_v0.7.3-preview.2.md`.
+- Role-dependent ideal examples use compact status or six-row dynamic panels, optional MINIMAL technical details, top-aligned history and Stop simulation instead of Pause; MIXED/INSUFFICIENT remain neutral.
+- Bilingual 1080×1350 share posters use original portraits, both role names, quotes, real report counts, role palette, fixed slogans, product URL and non-diagnostic disclosure.
+- Acceptance PASS: 55/55 source checks; actual Q16/Q18, 28 layouts, full display-capacity recording, 120 report-content checks, ten ideal lifecycles, 20 final PNGs visually checked, private standard 12/36, full 20/60 with stage reports and Extra representatives; public HTTPS rollout with exact assets, deny-list and real 12/20/Extra postflight. Rollback retained; research collection remains disabled.
+
 ## 0.7.3-preview.1 (public preview, 2026-12-21)
 - New versioned top-aligned fixed-capacity log presentation and neutral preparation badge; same scientific design, thresholds, template data, and random streams.
 - Full original role content and portraits loaded only at report time, real choice evidence, article navigation, bilingual reports, PNG portrait cards and manual independent simulation controls. Pause cancels current simulation; replay begins afresh.

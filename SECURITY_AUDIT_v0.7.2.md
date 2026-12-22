@@ -1,5 +1,9 @@
 # Security acceptance — 0.7.2-preview.1 (2026-12-21)
 
+## 0.7.3-preview.2 scope
+New game-only immutable namespace `/preview-073-2/` using unchanged character asset allowlist. Reference PNG, protocol review document, acceptance receipt, test evidence and internal exports are never public assets. Public POST remains disabled; no data collection/telemetry.
+- Public postflight PASS (2026-12-22): HTTPS `version`/`protocolVersion` 0.7.3-preview.2 with all three separate hashes; 60 exact SHA-256 asset comparisons in `/preview-073-2/`; historical `/preview-073/` game-v4 bytes retained and compared with local immutable bundle; 126 double-layer 404 denials across HTTPS proxy, loopback backend and prefixed backend (42 paths: Inspector, candidate/review exports, release/acceptance manifests, design/traces, protocol/reference/test/internal evidence and SQLite); POST `/api/sessions` 403 on public and local layers; `/api/health` reports `researchEnabled:false`; noindex/no-store/CSP `worker-src 'self'`, `referrer-policy`; Mainweb, `/cook/` and `/projects/cookwhat` HTTP 200. Evidence `test-results/v0732-public-security/assets.json` (private, not deployed). No telemetry, upload or participant collection.
+
 ## 0.7.3 preview candidate — private checkpoint
 
 Actual 19:36 CET HTTPS postflight PASS: 60 exact asset SHA-256 comparisons, historical entry bytes preserved, 105 404 denials across HTTPS proxy/backend/prefixed backend, POST403 on both layers, research false, noindex/no-store/CSP. Private Inspector still loopback 200 and public 404. Mainweb/CookWhat HTTPS 200. Evidence `test-results/v073-public-security/assets.json` and `test-results/v073-production/activated.txt`. Only game-essential assets (including original report JSON and portraits) public; no client-code confidentiality claim.

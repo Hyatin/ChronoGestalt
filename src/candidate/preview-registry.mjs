@@ -13,3 +13,7 @@ const topAligned=(protocol,version)=>Object.freeze({...protocol,version,paramete
 export const CHARACTER_PROTOCOL=topAligned(READY_PROTOCOL,'0.7.3-preview.1');
 export const CHARACTER_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(READY_EXTRAS).map(([mode,protocol])=>[mode,topAligned(protocol,`0.7.3-extra-${mode}-preview.1`)])));
 export const characterHash=mode=>experienceHash(CHARACTER_EXTRAS[mode]??CHARACTER_PROTOCOL);
+const expandLogs=(protocol,version)=>Object.freeze({...protocol,version,parameters:Object.freeze({...protocol.parameters,presentationVersion:'same-screen-sequential-v5',rendererVersion:'scene-log-v2-board.4-six',baseProtocolVersion:protocol.version}),questions:Object.freeze(protocol.questions.map(question=>Object.freeze({...question,conditions:Object.freeze(question.conditions.map(condition=>Object.freeze({...condition,config:Object.freeze({...condition.config,lines:question.id==='Q16'||['I00','I01'].includes(condition.config.activity)?condition.config.lines:6})})))})))});
+export const POLISHED_PROTOCOL=expandLogs(CHARACTER_PROTOCOL,'0.7.3-preview.2');
+export const POLISHED_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(CHARACTER_EXTRAS).map(([mode,protocol])=>[mode,expandLogs(protocol,`0.7.3-extra-${mode}-preview.2`)])));
+export const polishedHash=mode=>experienceHash(POLISHED_EXTRAS[mode]??POLISHED_PROTOCOL);

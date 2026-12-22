@@ -1,5 +1,8 @@
 # R2 descriptive profile rules (0.6.3-report.1)
 
+## 0.7.3-preview.2 presentation only
+The classifier, evidence thresholds, fallback paths and all original bilingual articles are unchanged. Ideal simulation is manually started, independently seeded, never scored; FLOW/MOMENTUM and fallback show compact status, ACTIVITY and CLARITY natural activity, RHYTHM batched natural activity, SIGNAL rich technical logs, HARMONY adaptive progress and technical activity, MINIMAL optional technical details. Dynamic history is bounded at six, with no manufactured messages. Stop cancels/freezes rather than promising resume. Share poster is generated from current report statistics and original matching portrait; 1080×1350, both role names and slogans, non-diagnostic disclosure. Synthetic rendering tests do not establish scoring reachability.
+
 ## Character report candidate (0.7.3-preview.1)
 
 `character-report-v1` is an independent content version. The original 10 `profiles.json` states are displayed directly, with WebP images loaded only on report entry. The existing candidate scorer and contrast mapping, independent round thresholds, RHYTHM restriction, CLARITY extension condition, anchors, secondary tendencies and fallback rules are unchanged. Standard shows core paragraphs; an additional valid extension response unlocks extended chapters. Dynamic evidence summarizes accepted scorer rows, support/opposition/no-direction and actual counts; no personality-intensity or confidence claims. The ideal example is independent, manually started; pause terminates the current demonstration and retains its state, replay starts a fresh simulation, end clears it. Synthetic dictionary rendering is not real classification reachability. Candidate acceptance remains incomplete.
