@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3-preview.3 (private visual adaptation candidate, 2026-12-22)
+- Non-experimental public UI adapted to Hyatin Design System v1.0.0 (Mainweb `1a82a43`): scoped public tokens, self-hosted Geist/Geist Mono, neutral surfaces/blue accent, 10px controls, 14px cards, 56px nav, 150ms transitions and inline Lucide icons on landing/consent/timing-health/report outer shell. Frozen experiment screens, report ideal simulation, role content/portraits/colors and share-card generator retained; public localStorage theme/locale compatibility limited to non-experimental scope.
+- Display version separated from unchanged research protocol `0.7.3-preview.2` (same three hashes). Independent immutable `/preview-073-3/` bundle, exact allowlist, server/build flags and prepared (not executed) deploy/rollback script; public preview.2 untouched, research collection disabled.
+- Acceptance PASS: 57/57 source tests; design-token/allowlist/hash checks; 27 paired before/after screenshots and public font/theme/overflow/touch checks; 177-condition-per-build frozen style/layout comparisons; 10 ideal styles and 20 poster hashes identical; real Chromium standard complete 12/36, full complete 20/60, Progress/Long representative 1/3, smoke/layout/timing-health/character-roles all PASS with peak 2/final 0 Workers. See `TEST_REPORT.md`, `DESIGN_SYSTEM_ADAPTATION_v0.7.3-preview.3.md`. Engineering evidence only; owner visual/scientific approval and public deployment pending.
+
 ## 0.7.3-preview.2 (public preview, activated 2026-12-22)
 - Ordinary dynamic log history increases from three to six visible rows; Q16 explicit density and blank/static conditions preserved. Separate presentation protocol/hashes; no changes to event generation, timing, random allocation or scoring. Complete 20-question and Extra parameter table in `EXPERIMENT_PROTOCOL_v0.7.3-preview.2.md`.
 - Role-dependent ideal examples use compact status or six-row dynamic panels, optional MINIMAL technical details, top-aligned history and Stop simulation instead of Pause; MIXED/INSUFFICIENT remain neutral.
