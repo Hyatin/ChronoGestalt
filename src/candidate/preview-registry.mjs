@@ -17,3 +17,7 @@ const expandLogs=(protocol,version)=>Object.freeze({...protocol,version,paramete
 export const POLISHED_PROTOCOL=expandLogs(CHARACTER_PROTOCOL,'0.7.3-preview.2');
 export const POLISHED_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(CHARACTER_EXTRAS).map(([mode,protocol])=>[mode,expandLogs(protocol,`0.7.3-extra-${mode}-preview.2`)])));
 export const polishedHash=mode=>experienceHash(POLISHED_EXTRAS[mode]??POLISHED_PROTOCOL);
+const unify=(protocol,version)=>Object.freeze({...protocol,version,parameters:Object.freeze({...protocol.parameters,presentationVersion:'same-screen-sequential-v6-hyatin',rendererVersion:'scene-log-v2-board.5-hyatin',baseProtocolVersion:protocol.version,visualDesignVersion:'hyatin-design-system-v1.0.0'})});
+export const UNIFIED_PROTOCOL=unify(POLISHED_PROTOCOL,'0.7.3-preview.3');
+export const UNIFIED_EXTRAS=Object.freeze(Object.fromEntries(Object.entries(POLISHED_EXTRAS).map(([mode,protocol])=>[mode,unify(protocol,`0.7.3-extra-${mode}-preview.3`)])));
+export const unifiedHash=mode=>experienceHash(UNIFIED_EXTRAS[mode]??UNIFIED_PROTOCOL);

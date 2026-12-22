@@ -1,115 +1,81 @@
-# ChronoGestalt × Hyatin Design System v1.0.0 — visual adaptation candidate
+# ChronoGestalt × Hyatin Design System v1.0.0 — full-application unification (0.7.3-preview.3)
 
-Candidate display version: **0.7.3-preview.3** (private candidate, not deployed).
-Research protocol version: **0.7.3-preview.2** (unchanged; immutable bundle `data/preview-073-2/` retained).
-Baseline commit: `a3577a747a92fe4d6e6e24f1c0e2d9de40679d10` (public preview.2).
-Design source: `/home/hyatin/Mainweb/HYATIN_DESIGN_SYSTEM.md` and `/home/hyatin/Mainweb/hyatin-design-tokens.css`, Mainweb commit `1a82a43fa4a571335ec1bff4c0175fc7c7b9cd8b`.
-This is an engineering/visual adaptation record. It is not a new scientific-validity conclusion and does not resume formal research collection.
+Final display version: **0.7.3-preview.3**.
+Final experimental presentation protocol: **0.7.3-preview.3** (new hashes; `0.7.3-preview.2` historical bundle/protocol retained).
+Design source: `/home/hyatin/Mainweb/HYATIN_DESIGN_SYSTEM.md`, `/home/hyatin/Mainweb/hyatin-design-tokens.css`, Mainweb commit `1a82a43fa4a571335ec1bff4c0175fc7c7b9cd8b`.
+Baseline before this round: candidate commit `a3fb6cae8dd388f106d6f6b01ebee6a7f5753783` (partial public-only adaptation) and historical `0.7.3-preview.2` (immutable `data/preview-073-2/`).
+This is engineering/visual acceptance evidence, not a new scientific-validity conclusion.
 
-## 1. Scope and freeze boundaries
+## 1. Scope — whole application unified
 
-| Scope | Screens / regions | Treatment |
-|---|---|---|
-| A. Public product UI | `landing`, `consent`, `timing-health` (standalone tool), report outer shell/typography/cards/controls, public header/footer on those screens | Hyatin Design System v1.0.0: neutral background (`#ffffff` / `#05070b`), card (`#0f1216` dark), blue accent (`#0071df` / `#0091ff`), Geist + CJK stack, Geist Mono, 10px controls, 14px cards/panels, 56px nav, 150ms transitions, Lucide inline icons, thin borders, no teal wash/glow/heavy shadows |
-| B. Frozen experiment scope | `tutorial`, `intro`, `stimulus` board, `gap`, `answer` selection, `interrupted`, `exit`, all stimulus cards/logs/progress/selection chrome, and the report's actual `.task-window` ideal waiting simulation | Kept on original `ui/style.css` and preview.2 behavior; no public scope class/variable applies |
-| C. Project brand | Official concentric-circle mark, wordmark accent, role portraits/character illustrations and role-specific poster palette | Brand teal retained via `--cg-*` tokens; logo geometry unchanged; share-card generator untouched |
+Owner decision expanded the visual scope from non-experimental surfaces to the entire application. The previously confirmed preview.3 landing design (neutral black/white surfaces, blue accent, Geist/Geist Mono, 10px controls, 14px cards, 56px navigation, Lucide icons, thin borders, no teal wash/glow/heavy shadows) is now the visual basis everywhere:
 
-Conservative freeze decisions recorded for owner confirmation: consent/entry and report outer containers were adapted because they are non-experimental product UI; tutorial, in-session gameplay/selection, interruption/exit and all formal stimuli remain byte-for-byte on the original CSS path. No back-to-project-page link was added because no such control existed and product functionality is frozen.
+| Area | Unified result |
+|---|---|
+| Public/preparation | Landing (unchanged confirmed layout + new landing-only back-link to `https://hyatin.com/projects/chronogestalt`, bilingual, desktop text/compact mobile icon), entrances, consent, guide/tutorial, practice, timing health, header/settings |
+| Formal experiment | Intro/round prompt, ABC cards, task windows, titles/status/log panels, progress tracks/fills, blank/static/dynamic/I05 conditions, transitions/gaps, fastest/slowest/all-tie selection, interrupted/exit/staged report, all main/Extra modes |
+| Reports | Outer typography/cards/buttons, all 10 roles + fallback reports, character articles, dimension cards, ideal waiting interface and its actual simulated animation/controls |
+| Share posters | All 40 dynamic variants (10 roles × zh/en × light/dark), 1080×1350, neutral background, Geist typography, role palette as accent only, original logo/portraits/full faces/quotes/stats/slogans/URL/non-diagnostic text |
+
+Retained by design: official Logo brand colors, original role illustrations and role-specific poster accents, semantic slowest amber (hourglass + text), I05 visual-log format distinction (now using public primary accent), and all planned experimental condition differences.
 
 ## 2. Implementation and isolation
 
-- Added `src/ui/hyatin-tokens.css`: embedded Hyatin Design System v1.0.0 tokens with source commit provenance; public semantic values copied from Mainweb. Public tokens are scoped to `html[data-ui-scope="hyatin-public"]` (light) and `...[data-theme="dark"]` rather than global `:root`, preventing leakage into frozen screens and preventing the historic `--muted` / `--accent` semantic collision. `--cg-*` brand tokens stay on their official prefix.
-- Added self-hosted Geist / Geist Mono woff2 subsets (`src/ui/fonts/`, 11 files copied from Mainweb `_next/static/media`, same `@font-face` unicode ranges/fallbacks) and served them same-origin with `font/woff2`. No runtime dependency on Mainweb, external font service, CSS framework or component library.
-- Added `src/ui/hyatin-public.css`: scoped public UI styling plus an explicit frozen boundary resetting legacy tokens/typography on `.ideal-display` and `.report-ideal .task-window`. Report outer width/padding matches baseline so the embedded simulation keeps its exact box; public mobile gutter elsewhere is 16px.
-- Added `src/ui/public-ui.mjs` (loaded only in the preview.3 namespace): toggles `data-ui-scope` only on public screens; reads/writes Mainweb-compatible `localStorage.theme` (`light`/`dark`/`system`) and `localStorage.locale` (`en`/`zh`) with existing defaults kept; follows `prefers-color-scheme` only while on public landing/consent; never changes theme during frozen experiment screens or from external storage changes; renders small inline Lucide icons (Moon, Sun, Activity, Minus, ArrowUpRight) for public header/cards and restores original glyphs on frozen screens.
-- `src/ui/app.mjs`, `src/candidate/game-v4.mjs`: minimal version-gated hooks (no active `designUI` on old preview namespaces); no changes to session allocation, timing, scoring, report content/logic, worker protocol or stimulus renderer.
-- `scripts/build-preview.mjs`, `src/preview-assets.mjs`, `src/server.mjs`: new `--preview0733` build and `/preview-073-3/` immutable namespace, exact new asset allowlist, `version: 0.7.3-preview.3` with `protocolVersion: 0.7.3-preview.2`; historical preview.2 builds/routes and asset lists unchanged. `deploy/mainweb-chronogestalt-route.ts` and `deploy/preview-073-3.sh` prepare (not execute) future allowlisted deployment/rollback.
-- `ui/style.css`, `ui/scene.mjs`, `ui/run.mjs`, `ui/character-report.mjs/css`, `ui/timing-health.*`, `src/engine/**`, `src/experiments/**`, `src/candidate/{presentation-v2,board,log-templates-v2,random*,strategies,feedback*,task-worker*,report*,preview-registry,extra-registry,registry*}` and the character report pack are unchanged. Existing rows 12→20, three stimuli, ties, mode B, and dual-Worker isolation are untouched.
-- Added files: `src/ui/hyatin-tokens.css`, `src/ui/hyatin-public.css`, `src/ui/public-ui.mjs`, `src/ui/fonts/*.woff2` + `PROVENANCE.md`, `scripts/design-acceptance.mjs`, `tests/design-system.test.mjs`, `deploy/preview-073-3.sh`, this document. Modified: `src/ui/app.mjs`, `src/candidate/game-v4.mjs`, `src/preview-assets.mjs`, `src/server.mjs`, `scripts/build-preview.mjs`, `scripts/browser-experience.mjs` (preview.3 flag + direct-fixture scope isolation), `scripts/check-preview-public.mjs` (future preview.3 flag), `deploy/mainweb-chronogestalt-route.ts` (future exact allowlist), `package.json`/`package-lock.json` display version, plus acceptance/status docs. No Mainweb file, service, proxy, DNS or tunnel was edited.
+- `src/ui/hyatin-tokens.css`: Hyatin Design System v1.0.0 tokens embedded with source commit provenance; 92 declarations verified identical to Mainweb source. Public light tokens now match `html[data-ui-scope="hyatin-public"][data-theme]`, dark tokens `...[data-theme="dark"]`; `--cg-*` brand tokens remain on the official prefix.
+- `src/ui/hyatin-public.css`: full-application scope. Legacy layout stylesheets remain loaded for preserved geometry/capacity, while legacy colour variables (`--bg`, `--surface`, `--surface2`, `--text`, `--line`, `--ink`, `--glow`, `--shadow`) are remapped to public tokens; legacy selectors that used `--accent`/`--muted` for action/text colours are explicitly overridden with primary/semantic/muted-foreground roles. Experiment container/card/log/panel/progress geometry is preserved; body line-height 1.55 is kept on experiment screens; compact <=375px log font is capped at `min(11.5px, 100cqi/25.5)` so Geist Mono vertical metrics preserve six-row fit without truncation.
+- `src/ui/public-ui.mjs`: sets the unified scope on every screen; Mainweb-compatible `localStorage.theme` (`light`/`dark`/`system`) and `locale` (`en`/`zh`); system-theme changes are followed only on landing/consent and ignored while an experiment is active; Lucide inline icons (Moon/Sun/Activity/Minus/ArrowUpRight/ArrowLeft); landing-only bilingual project link; no library dependency.
+- `src/ui/theme-init.js`: classic same-origin blocking head script (injected only in preview.3 HTML before CSS/body, no inline script, CSP unchanged) resolves stored/system theme, locale and reduced-motion and sets `data-theme`, `data-ui-scope`, `lang`, `data-motion` before first paint.
+- `src/ui/character-report.mjs`: poster generator redesigned to neutral light/dark themes with role accent (deep palette in light, light palette in dark), Geist fonts, preserved dynamic generation and all required content; save handler passes current resolved theme.
+- Protocol: `UNIFIED_PROTOCOL` / `UNIFIED_EXTRAS` / `unifiedHash` in `src/candidate/preview-registry.mjs`; `POLISHED_PROTOCOL` (preview.2) retained immutable. Build-flag preview.3 emits the new protocol; app version checks support preview.3 while retaining preview.2.
+- No changes to `src/engine/**`, `src/experiments/**`, strategy/feedback/worker/randomization/report algorithms, log templates, scene renderer, or character report pack. No Mainweb design-system/font fixes, other projects, proxy, DNS or tunnel changes.
 
-## 3. Research protocol and hashes (verified unchanged)
+## 3. First-paint theme flash — root cause and fix
 
-| Mode | Version | SHA-256 |
+- Cause: initial `ui/index.html` had no `data-theme`/`data-ui-scope`; legacy `:root` CSS painted the old dark teal background before the deferred module app initialized storage/system theme and applied the public scope. This produced the brief legacy teal flash on cold load/refresh.
+- Fix: `ui/theme-init.js` executes synchronously in `<head>` before stylesheet paint/body parse, sets the public scope and resolved theme (stored `light`/`dark`/system matchMedia), locale and reduced motion. CSP unchanged (`default-src 'self'`, no inline script); no artificial delay/mask/loading animation.
+- Evidence (`test-results/v0733-unified/first-paint/`, `checks.firstPaint` in `acceptance.json`): delayed-app cold load (cache disabled), stored-light over dark OS, throttled (140ms latency/200KB/s) system-light and system-dark scenarios all capture first rAF with `data-ui-scope=hyatin-public`, correct `data-theme`, `color-scheme`, `html/body background = oklch(0.13 0.01 260) dark / oklch(1 0 0) light`, empty app before module load, no legacy teal background; app initializes and succeeds afterward.
+
+## 4. Experimental presentation change record and protocol
+
+| Mode | Preview.2 historical | Preview.3 unified |
 |---|---|---|
-| Main (`simple`/`full`) | 0.7.3-preview.2 | `e1add0019e76bde54576945e252da167ac6541d8a7edd36c43fd80fe8ee045f8` |
-| Progress Extra | 0.7.3-extra-progress-preview.2 | `e23b21fbecd70c498fa82057f11f2fe9483b69cdd31df0f56631d5deed78719c` |
-| Long Extra | 0.7.3-extra-long-preview.2 | `c06b60d5eb210d424875ca83c6c16675ce39e41e0e3adfffd210b1fea59c90b3` |
+| Main | `e1add0019e76bde54576945e252da167ac6541d8a7edd36c43fd80fe8ee045f8` | `0f4e0584bff8d35a376c1ebe868ed2563c5e646edf13514fbd7ac6bb82cf08ee` |
+| Progress | `e23b21fbecd70c498fa82057f11f2fe9483b69cdd31df0f56631d5deed78719c` | `5ceb45cfffdad8677fe49e209c2e4fdff5fcc4ad238011bc32aec799a049e233` |
+| Long | `c06b60d5eb210d424875ca83c6c16675ce39e41e0e3adfffd210b1fea59c90b3` | `2e3fc7ede957dc1ed9c8ad0177bef0e4872baf32d93f2b56a4fb825c357d4728` |
 
-Display version 0.7.3-preview.3 is managed separately in `package.json` and the immutable bundle manifest. The candidate reuses the same protocol objects/hashes only after style/layout equivalence checks below.
+See `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` for the full unchanged/changed list. Presentation parameters changed (`presentationVersion same-screen-sequential-v6-hyatin`, `rendererVersion scene-log-v2-board.5-hyatin`, `baseProtocolVersion 0.7.3-preview.2`, `visualDesignVersion hyatin-design-system-v1.0.0`); questions/configs/conditions are inherited unchanged. Preview.2 and preview.3 are not poolable without separate scientific evaluation.
 
-## 4. Acceptance evidence
+## 5. Acceptance evidence
 
-Evidence is local/ignored under `test-results/design-v0733/` and `test-results/v0733-*` (never public). Automated engineering evidence is not human visual/UX or scientific acceptance.
+### 5.1 Full-app visual checks (real Chromium)
+- `scripts/design-acceptance.mjs` PASS: 13 landing layout states (1280/390/320/768; zh/en; light/dark) no overflow/header overlap/clipping; no legacy teal colour hits on landing; project link present only on landing with bilingual text/label and mobile icon-only fit; all four entrances/touch/settings interactions; fonts Geist + Geist Mono loaded same-origin; tokens/radii/nav/transition.
+- `test-results/v0733-unified/before/` (62 baseline preview.2 screenshots) and `after/` (82 unified screenshots) cover landing, consent, guide/tutorial, practice playing/transition, answer, fastest/slowest selection, tie, exit, report top/ideal/dimensions, timing health, plus all 10 roles in dark/light and 40 poster PNGs (`after/posters/{dark,light}/`). Contact sheets `test-results/v0733-unified/contact-sheets/posters-{dark,light}-{zh,en}.png` visually checked all 40.
+- Contrast: light foreground/bg 19.8, muted/bg 4.74, primary/bg 4.74, primary button 4.54, progress fill/track 3.77, slowest 6.85, brand/white 6.14; dark foreground/bg 17.38, muted/bg 6.23, primary/bg 6.23, primary button 6.23, progress fill/track 4.70, slowest 9.23, brand/bg 13.37.
 
-### 4.1 Public visual adaptation
+### 5.2 Experiment condition/geometry invariance checks
+`scripts/design-acceptance.mjs` PASS on 177 condition fixtures per build (8 viewport/language/theme matrices; all 20 main questions, key Q05/Q07/Q08/Q09/Q10/Q12/Q16/Q18/Q20 at 390/320/768, all Progress/Long conditions):
+- Log text and card DOM hashes identical to historical preview.2 for the same fixed-seed/controlled-frame inputs; row counts/capacities preserved (blank 0, static 1, Q16 1/3/6, dynamic <=6, Q18 matched 6); I05 visual-log intent preserved; no log overflow.
+- Card/task-window/progress-track/progress-fill/activity-panel/log-line/task-status width/height/line-height/font-size geometry identical to preview.2 across tested viewports; A/B/C cross-condition font/colour/geometry consistency within each trial; no card geometry jump after selection.
+- New theme applies uniformly: Geist body/UI, Geist Mono logs, public card/log/primary colours, no legacy teal backgrounds in fixtures.
 
-- Real headless Chromium before/after screenshots: `test-results/design-v0733/before/` (immutable preview.2 bundle) and `after/` (built candidate), plus pre-change live baseline `test-results/design-v0733/before-live/`; 27 paired page screenshots covering landing, consent, timing health and report outer/ideal at 320/390/768/1280 widths, zh/en, light/dark.
-- `scripts/design-acceptance.mjs` PASS: 13 landing layouts (320×640, 390×844, 768×1024, 1280×900; zh/en; light/dark) have no horizontal overflow, header overlap, off-screen button, or clipped card text; all four entrances (`simple`, `full`, `progress`, `long`) are present and clickable; consent/timing-health/report layouts fit at 320/390/1280. Real touch tap at 320px opens consent; theme/language/motion controls work and persist theme/locale in localStorage.
-- Actual Geist and Geist Mono loaded (`document.fonts.status=loaded`, `document.fonts.check` true; same-origin `font/woff2` 200 responses). Computed public tokens dark: `--background: oklch(0.13 0.01 260)`, `--card: oklch(0.18 0.01 260)`, `--primary: oklch(0.65 0.2 250)`; light `--background: oklch(1 0 0)`; button radius 10px, card radius 14px, nav 56px, native duration transition 0.15s, card shadow none; brand mark color resolves to `--cg-accent`. All 92 embedded public token declarations compared against Mainweb `hyatin-design-tokens.css` match exactly (0 mismatches); font subset SHA-256 provenance recorded in `src/ui/fonts/PROVENANCE.md`.
-- Theme compatibility PASS: stored `theme=light` + `locale=en` loads light/English; `system` follows emulated OS dark↔light changes and resolves on return to public UI; explicit `light` ignores OS change; entering the tutorial removes public scope, keeps legacy Inter/tutorial styles and `data-theme=dark` while OS switches to light; exiting restores public scope and the current system theme.
-- Report outer containers/controls restyled; role content, portraits, conclusion wording and share-card generator untouched. Report simulation `.ideal-display`/`.task-window` validated frozen below.
+### 5.3 Real browser flows / reports / posters
+- Real Chromium unified-bundle flows PASS (all stimuli timing-valid, peak two/final zero Workers, exact INIT allowlists, GET-only, zero JS exceptions, final tracked timers/intervals/rAF 0):
+  - Standard complete 12 rounds / 36 stimuli, 1280×900 zh, 192.000 s planned, 192.020/191.936 s task/visible, max error 1.0/16.2 ms; report + ideal replay completed; heap 2,887,424 B.
+  - Full complete 20 rounds / 60 stimuli, 390×844 en, 346.500 s planned, 346.532/346.428 s task/visible, max error 1.2/8.4 ms; report + ideal replay completed; heap 2,714,984 B.
+  - Progress representative XP01 1/3, 390×844 en, 30.000 s planned, 30.001/29.999 s, max 0.6/0.5 ms; report; heap 2,077,640 B.
+  - Long representative XL01 1/3, 1280×900 zh, 60.000 s planned, 60.002/59.999 s, max 0.8/0.6 ms; report; heap 3,114,516 B.
+  - Evidence `test-results/v0733-bundle-{simple,full,progress,long}/`.
+- Character report regression `--preview=character-roles --ideal-check` PASS: 120 synthetic report-content checks, 10 actual ideal lifecycles with pause/replay/complete/end and Worker release, 20 real PNG captures light theme; full 40-variant poster generation PASS (all 1080×1350, unique hashes, neutral dark/light backgrounds, 10 distinct role accents per theme; all 40 viewed via contact sheets).
+- Character layout `--preview=character-layout` PASS: 28 layouts, all 72 Q18 templates, six-row capacity; timing-health PASS 28 homepage layouts + bilingual check; smoke PASS; source `npm test` 57/57 PASS (`test-results/v0733-source-tests.log`).
 
-### 4.2 Frozen experiment invariance
+## 6. Preview, deployment and rollback
 
-- `scripts/design-acceptance.mjs` PASS comparing immutable preview.2 against candidate with the same browser, fixed root seed `0123456789abcdef0123456789abcdef`, language, theme, viewport and controlled frames (177 condition fixtures per build = 354 comparisons):
-  - All 20 main questions × 3 conditions (60 stimuli) at 1280×900 dark/en: computed styles, element geometry, HTML hash, log text/capacity and card selection states are byte-hash identical.
-  - Key main Q05, Q07, Q08, Q09, Q10, Q12, Q16, Q18, Q20 × 3 conditions at 390×844 light/zh, 320×640 dark/zh and 768×1024 light/en: identical.
-  - All Progress Extra 4×3 and Long Extra 2×3 conditions at desktop and mobile matrices: identical; log row counts respect capacity (Q16 1/3/6; blank 0; static 1; dynamic ≤ configured lines; 6-row dynamic cap).
-  - Real tutorial → practice → answer → selection (fastest/slowest) flow computed-style hashes identical (`eea91e4f…`); real practice board, logs, progress bar and selection chrome receive no public CSS.
-  - Browser smoke `node scripts/browser-experience.mjs --preview0733 --bundle --preview=smoke` PASS (mobile 320 real practice/round, six rankings/tie/reselect, keyboard Space, touch, exit cleanup, no page upload).
-- Representative computed style / layout table (identical baseline vs candidate; candidate values from `test-results/design-v0733/key-styles-summary.json`, desktop 1280×900 dark/en):
+- Private candidate preview: `PORT=8773 node src/server.mjs --preview-073-3` (loopback only; SSH forward `ssh -L 8773:127.0.0.1:8773 <pi-host>`; `http://127.0.0.1:8773/chronogestalt/`).
+- Public production activation (approved by owner) uses `deploy/preview-073-3.sh stage|activate|rollback` and the updated exact allowlist in `deploy/mainweb-chronogestalt-route.ts`; script health checks read full JSON via node (no `curl | grep -q`/SIGPIPE misjudgement). Backup paths `~/Mainweb/backup/chronogestalt-v0733-20261222`, `.next.cg-v0733`; previous build retained as `.next.bak-chronogestalt-v0733-20261222`; rollback restores preview.2 route/drop-in/build while preserving R0 Inspector denial and research-disabled state.
+- Deployment status: pending activation (see DEPLOYMENT.md and final delivery note for build IDs and HTTPS verification).
 
-| Fixture | Activity / capacity / rendered rows | Key frozen values |
-|---|---|---|
-| Q05 | A I00/cap3/0 rows; B I02/cap6/6; C I01/cap3/1 | Task window 312×280, radius 10px, Inter; panel 110px; progress track 15px visible; prompt 110px / 27px; header 94px |
-| Q07 | A I04/6/6; B I03/6/6; C I02/6/6 | Log 10.902px / 16px; task/panel/progress/prompt/header as above |
-| Q08 | A I03/6/6; B I05/6/6; C I04/6/6 | Same frozen geometry/typography |
-| Q09 | A I00/3/0; B I00/3/0; C I03/6/6 | Same frozen geometry/typography |
-| Q10 | A I00/3/0; B I03/6/6; C I03/6/6 | Same frozen geometry/typography |
-| Q12 | A I00/3/0; B I03/6/6; C I03/6/6 | Same frozen geometry/typography |
-| Q16 | A I03/6/6; B I03/1/1; C I03/3/3 | Explicit 6/1/3 density preserved |
-| Q18 | A I03/6/6; B I03/6/6; C I03/6/6 | Matched 6-row templates preserved |
-| Q20 | A I03/6/6; B I01/3/1; C I03/6/6 | Same frozen geometry/typography |
-| Progress XP01–XP04 | 12 conditions, all I03/6/6 | Identical desktop and 390×844 mobile |
-| Long XL01–XL02 | 6 conditions, all I03/6/6 | Identical desktop and 390×844 mobile |
+## 7. Remaining limitations / NOT RUN
 
-### 4.3 Ideal waiting interfaces and share posters
-
-- All 10 roles (`FLOW`, `MOMENTUM`, `ACTIVITY`, `RHYTHM`, `CLARITY`, `SIGNAL`, `MINIMAL`, `HARMONY`, `MIXED`, `INSUFFICIENT`) render identical `.report-ideal .task-window` DOM and computed styles/geometry (including injected log line, progress fill, hidden MINIMAL details state and active activity config) in baseline vs candidate (10/10 hashes equal).
-- 20 bilingual dynamic 1080×1350 share poster PNG bytes are identical in baseline vs candidate (SHA-256 match for all 10 roles × zh/en; canvas code/portraits untouched). Reference hashes in `test-results/design-v0733/acceptance.json`.
-- Candidate real browser `--preview=character-roles --ideal-check` PASS: 120 synthetic report-content checks, 10 actual ideal simulations with pause/replay/complete/end and Worker release, 20 real PNG captures, no clipping; evidence `test-results/v0733-bundle-character-roles/` (10 `ideal-*.json`, `synthetic-*-ideal-{complete,ended}.png`).
-
-### 4.4 Real playback, resources and release checks
-
-- `npm test`: **57/57 PASS** (`test-results/v0733-source-tests.log`), including new design token scope/provenance/hash tests and historical regressions; frozen source module diff against baseline `a3577a7` empty.
-- Real Chromium flows on immutable preview.3 bundle (same automated harness; engineering evidence only):
-  - Standard complete: 12 rounds / 36 stimuli, 1280×900 zh, 192.000 s planned, 192.020/191.887 s task/visible, max absolute task/visual error 0.7/16.2 ms; real report + ideal replay completed; final zero tracked timers/intervals/rAF/Workers.
-  - Full complete: 20 rounds / 60 stimuli, 390×844 en, 346.500 s planned, 346.534/346.429 s task/visible, max 0.9/14.3 ms; passed all 20 questions incl. Q16/Q18/Q20; final zero tracked resources/Workers.
-  - Progress representative: XP01 1 round / 3 stimuli, 390×844 en, 30.000 s planned, 30.002/29.999 s task/visible, max 0.6/0.8 ms; report reached, final zero resources/Workers.
-  - Long representative: XL01 1 round / 3 stimuli, 1280×900 zh, 60.000 s planned, 60.002/59.995 s task/visible, max 0.6/4.1 ms; report reached, final zero resources/Workers.
-  - All flows: peak two Workers, final zero; feedback INIT keys exactly `activityState,config,progressState,runId,type`, task INIT keys exactly `durationMs,runId,taskState,type`; same-origin GET-only; zero JS exceptions. Evidence `test-results/v0733-bundle-{simple,full,progress,long}/`.
-- Additional browser checks: smoke PASS; `character-layout` PASS 28 layouts / 72 Q18 templates / six-row capacity; `character-roles --ideal-check` PASS (120 report-content checks, 10 real ideal lifecycles with pause/replay/complete/end and Worker release, 20 PNGs); `timing-health` PASS 28 homepage layouts and bilingual complete/cancel/return/copy summary (`normal`, Worker/RAF present).
-- Candidate security/test isolation PASS (`tests/design-system.test.mjs`): exact 74-asset allowlist, `font/woff2` MIME, old preview.2 namespace excludes new design files, release/acceptance/design/traces/report-preview/Inspector/candidate/internal paths 404, POST 403, `demoOnly:true`, `researchEnabled:false`. Live preview.2 remains served by unchanged PID 2636683 (`/api/protocol` version 0.7.3-preview.2; Inspector 404; private 8766 PID 2238011 unchanged). No public deployment performed; rollback of successful public release NOT RUN.
-
-## 5. Candidate preview and future deployment
-
-Candidate preview (private/loopback only; do not expose publicly):
-
-```
-PORT=8773 node src/server.mjs --preview-073-3
-# On administrator machine: ssh -L 8773:127.0.0.1:8773 <pi-host>
-# Open http://127.0.0.1:8773/chronogestalt/
-```
-
-The server is demo-only, GET-only, noindex/no-store/CSP, denies Inspector/candidate/release/acceptance/internal paths, returns `researchEnabled:false` / `demoOnly:true`, and never forwards Mainweb cookies/credentials.
-
-Future public activation (separate task after owner approval; NOT EXECUTED this round): stage with `bash deploy/preview-073-3.sh stage` against a backup, verify isolated 8876 smoke and exact new asset hashes, then `activate` (scoped Mainweb build swap + scoped Chrono user drop-in `--preview-073-3`), followed by `node scripts/check-preview-public.mjs --preview0733` and real public smoke. Rollback: `bash deploy/preview-073-3.sh rollback` verifies saved BUILD_IDs, restores preview.2 route/drop-in/build, restarts only the scoped services and rechecks protocol/Inspector denial. Public preview.2 remains live and untouched by this round; no Mainweb, CookWhat, proxy, DNS or tunnel edits were made.
-
-## 6. Context differences, limitations and open items for owner
-
-- Visual context changes by design: public landing/consent/timing-health/report outer UI use neutral Hyatin surfaces, blue accent and Geist; frozen experiment screens (`tutorial` onward through selection/exit) deliberately revert to the preview.2 dark-teal/Inter environment and original header glyphs. This boundary is intentional to keep stimuli/decision context unchanged, but it is a visible pre/post-experiment context difference and is recorded separately from the unchanged protocol hashes.
-- Report outer typography/padding/card background changed (allowed); the actual `.task-window` simulation keeps identical DOM, computed style and box dimensions (report shell width/padding aligned to baseline). Position of the ideal card on the page may shift because outer report typography changed.
-- No back-to-Mainweb-project link was added because none existed and product features are frozen; propose for owner decision.
-- Theme/locale persistence uses Mainweb-compatible localStorage keys only on public UI; old preview bundles are unaffected. Existing default locale remains Chinese; stored `en`/`zh` and `light`/`dark`/`system` are honored. OS theme changes are ignored while frozen experiment screens are active; stored theme preference resolves on return to public UI.
-- Public pages load two additional local stylesheets and self-hosted Geist subsets (same-origin GET only; no runtime Mainweb dependency). Real flow timing/resource checks below show no introduced Worker/timing anomaly; this remains engineering evidence, not human UX/scientific validation.
-- NOT RUN: public candidate deployment/HTTPS postflight, full rollback rehearsal, physical phones/high-DPI/real touch hardware, Firefox/WebKit visual matrix, screen-reader/human accessibility audit, human visual acceptance, and any new scientific-validity conclusion. Million-sample randomization audits and large historical performance reruns were intentionally not repeated because engines/registries/workers and resource-release code were untouched; existing regression suite passed.
+- Physical phones/high-DPI hardware, Firefox/WebKit visual matrix, screen-reader/human visual reading acceptance, and any new scientific-validity conclusion are NOT RUN; engineering evidence only.
+- Million-sample randomization audits and large historical performance reruns intentionally not repeated (algorithms/registries/workers unchanged); affected visual/real-flow tests were rerun.
+- Role-specific poster accent colours are used only as identification accents; if owner wants stronger role-colour presence in posters/reports, a follow-up visual refinement can be requested without protocol change.

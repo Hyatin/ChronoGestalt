@@ -3,11 +3,10 @@
    Version: v1.0.0 (2026-12-22)
    Source: /home/hyatin/Mainweb/hyatin-design-tokens.css
    Source commit: 1a82a43fa4a571335ec1bff4c0175fc7c7b9cd8b (Mainweb)
-   Scope: public semantic tokens apply ONLY while
-   html[data-ui-scope="hyatin-public"] is set (non-experimental screens).
-   Dark mode uses ChronoGestalt's existing html[data-theme="dark"] mechanism.
-   Frozen experiment screens never receive this scope and keep ui/style.css
-   legacy tokens unchanged. Official brand tokens use the --cg-* prefix.
+   Scope: public semantic tokens apply while html[data-ui-scope="hyatin-public"]
+   is set (now the whole application: theme-init.js before first paint and
+   public-ui.mjs afterwards). Dark mode uses ChronoGestalt's existing
+   html[data-theme="dark"] mechanism. Official brand tokens use --cg-*.
    Fonts: self-hosted Geist / Geist Mono subsets copied from Mainweb
    _next/static/media (SIL Open Font License), served same-origin.
    ========================================================================== */
@@ -61,7 +60,7 @@
 /* --------------------------------------------------------------------------
    1. Public semantic tokens (Mainweb :root / .dark) — scoped to public UI
    -------------------------------------------------------------------------- */
-html[data-ui-scope="hyatin-public"] {
+html[data-ui-scope="hyatin-public"][data-theme] {
   color-scheme: light;
 
   --background: oklch(1 0 0);                 /* #ffffff */

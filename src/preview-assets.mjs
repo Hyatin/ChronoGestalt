@@ -3,4 +3,4 @@ export const readyAssets=Object.freeze([...previewAssets,'candidate/ready-feedba
 export const timingAssets=Object.freeze([...readyAssets,'candidate/timed-feedback-worker.mjs','ui/timing-diagnostics.mjs','ui/timing-health.mjs','ui/timing-health-worker.mjs','ui/timing-health.css']);
 export const characterAssets=Object.freeze([...timingAssets,'ui/character-report.mjs','ui/character-report.css','report/content/profiles.json',...['flow','momentum','activity','rhythm','clarity','signal','minimal','harmony','mixed','insufficient'].map(id=>`report/images/${id}.webp`)]);
 const fontAssets=Object.freeze(['geist-cyrillic-ext','geist-cyrillic','geist-vietnamese','geist-latin-ext','geist-latin','geist-mono-cyrillic-ext','geist-mono-cyrillic','geist-mono-symbols','geist-mono-vietnamese','geist-mono-latin-ext','geist-mono-latin'].map(name=>`ui/fonts/${name}.woff2`));
-export const designAssets=Object.freeze([...characterAssets,'ui/hyatin-tokens.css','ui/hyatin-public.css','ui/public-ui.mjs',...fontAssets]);
+export const designAssets=Object.freeze([...characterAssets,'ui/hyatin-tokens.css','ui/hyatin-public.css','ui/public-ui.mjs','ui/theme-init.js',...fontAssets]);

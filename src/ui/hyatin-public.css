@@ -1,13 +1,29 @@
 /* ==========================================================================
-   ChronoGestalt — Hyatin Design System v1.0.0 public UI adaptation
-   Applies only while html[data-ui-scope="hyatin-public"] is set by public-ui.mjs
-   on non-experimental screens (landing, consent, report outer UI, timing check).
-   Frozen experiment screens keep ui/style.css unchanged. The report's ideal
-   waiting simulation (.task-window) is explicitly reset to frozen tokens below.
+   ChronoGestalt — Hyatin Design System v1.0.0 full-application adaptation
+   Active for the whole application while html[data-ui-scope="hyatin-public"]
+   is set (theme-init.js at first paint + public-ui.mjs). Legacy layout CSS
+   remains loaded for frozen geometry/capacity; legacy colour aliases are
+   remapped to public tokens and colliding legacy accent/muted selectors are
+   explicitly overridden below.
    ========================================================================== */
 
-html[data-ui-scope="hyatin-public"] {
+html[data-ui-scope="hyatin-public"][data-theme] {
   background: var(--background);
+  /* Remap historical layout variables to public tokens without touching the
+     frozen layout rules in ui/style.css. --muted/--accent keep their public
+     semantic surface values; legacy selectors using them as action/text are
+     overridden explicitly below. */
+  --bg: var(--background);
+  --surface: var(--card);
+  --surface2: var(--muted);
+  --text: var(--foreground);
+  --line: var(--border);
+  --ink: var(--primary-foreground);
+  --glow: var(--muted);
+  --shadow: none;
+}
+html[data-ui-scope="hyatin-public"][data-theme="light"] {
+  color-scheme: light;
 }
 html[data-ui-scope="hyatin-public"] body {
   background: var(--background);
@@ -19,11 +35,6 @@ html[data-ui-scope="hyatin-public"] body {
 html[data-ui-scope="hyatin-public"] .shell {
   max-width: var(--hy-container-6xl);
   padding: 0 var(--hy-page-gutter);
-}
-/* Report outer width is retained so the frozen ideal simulation keeps its exact box. */
-html[data-ui-scope="hyatin-public"] .shell:has(.report-screen) {
-  max-width: 1100px;
-  padding: 0 44px;
 }
 html[data-ui-scope="hyatin-public"] .topbar {
   height: var(--hy-nav-height);
@@ -75,6 +86,28 @@ html[data-ui-scope="hyatin-public"] .settings button {
 }
 html[data-ui-scope="hyatin-public"] .settings button:disabled {
   opacity: 0.5;
+}
+html[data-ui-scope="hyatin-public"] .project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: var(--hy-radius-md);
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background-color var(--hy-duration) var(--hy-ease),
+    color var(--hy-duration) var(--hy-ease);
+}
+html[data-ui-scope="hyatin-public"] .project-link:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+html[data-ui-scope="hyatin-public"] .project-link svg {
+  width: 15px;
+  height: 15px;
 }
 html[data-ui-scope="hyatin-public"] button {
   font-family: var(--hy-font-sans);
@@ -567,22 +600,170 @@ html[data-ui-scope="hyatin-public"] footer span {
   font-family: var(--hy-font-mono);
 }
 
-/* Explicit frozen boundary: the ideal waiting simulation inside the report
-   keeps the exact preview.2 legacy tokens/typography and is never restyled
-   by public CSS. */
-html[data-ui-scope="hyatin-public"] .ideal-display,
-html[data-ui-scope="hyatin-public"] .report-ideal .task-window {
-  --muted: #a6bcb9;
-  --accent: #8de3c5;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+/* --------------------------------------------------------------------------
+   Full-application unification: experiment, selection, transition and report
+   surfaces. Layout geometry (card/log/panel/progress sizes) is preserved by
+   ui/style.css + board.css + preview.css; this block only overrides colours,
+   fonts and radii, and resolves legacy --accent/--muted semantic collisions.
+   -------------------------------------------------------------------------- */
+html[data-ui-scope="hyatin-public"] .game-screen,
+html[data-ui-scope="hyatin-public"] .board-screen {
   line-height: 1.55;
-  letter-spacing: normal;
-  color: var(--text);
 }
-html[data-ui-scope="hyatin-public"][data-theme="light"] .ideal-display,
-html[data-ui-scope="hyatin-public"][data-theme="light"] .report-ideal .task-window {
-  --muted: #49645f;
-  --accent: #176e5b;
+/* Preserve baseline experiment board container/card geometry across viewports. */
+html[data-ui-scope="hyatin-public"] .shell:has(.board-screen) {
+  max-width: 1100px;
+  padding: 0 44px;
+}
+html[data-ui-scope="hyatin-public"] .shell:has(.board-screen) .topbar {
+  height: var(--hy-nav-height);
+}
+html[data-ui-scope="hyatin-public"] .shell:has(.game-screen) main {
+  padding: 44px 0 52px;
+}
+html[data-ui-scope="hyatin-public"] .tutorial-step {
+  border-radius: var(--hy-radius-xl);
+}
+html[data-ui-scope="hyatin-public"] .tutorial-step p,
+html[data-ui-scope="hyatin-public"] .round-track .current {
+  color: var(--muted-foreground);
+}
+html[data-ui-scope="hyatin-public"] .round-track .done {
+  background: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .round-track .current {
+  background: var(--muted-foreground);
+}
+html[data-ui-scope="hyatin-public"] .task-icon,
+html[data-ui-scope="hyatin-public"] .visual-log {
+  color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .simulation-label {
+  color: var(--foreground);
+}
+html[data-ui-scope="hyatin-public"] .task-status,
+html[data-ui-scope="hyatin-public"] .sequence span,
+html[data-ui-scope="hyatin-public"] .answer-caption,
+html[data-ui-scope="hyatin-public"] .metric-panel summary,
+html[data-ui-scope="hyatin-public"] .ideal-card p {
+  color: var(--muted-foreground);
+}
+html[data-ui-scope="hyatin-public"] .progress-fill {
+  background: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .task-complete .task-status {
+  color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .activity-panel {
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-family: var(--hy-font-mono);
+}
+html[data-ui-scope="hyatin-public"] .task-window,
+html[data-ui-scope="hyatin-public"] .board-card,
+html[data-ui-scope="hyatin-public"] .board-placeholder,
+html[data-ui-scope="hyatin-public"] .gap-panel,
+html[data-ui-scope="hyatin-public"] .answer-card,
+html[data-ui-scope="hyatin-public"] .metric-panel,
+html[data-ui-scope="hyatin-public"] .stimulus-letter {
+  border-radius: var(--hy-radius-xl);
+}
+html[data-ui-scope="hyatin-public"] .stimulus-letter {
+  color: var(--primary);
+  font-family: var(--hy-font-mono);
+}
+html[data-ui-scope="hyatin-public"] .sequence .selected {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+html[data-ui-scope="hyatin-public"] .answer-card.fastest {
+  border-color: var(--primary);
+  background: var(--muted);
+  color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .answer-card.slowest {
+  border-color: #e4ac54;
+  background: var(--muted);
+  color: #e4ac54;
+}
+html[data-ui-scope="hyatin-public"][data-theme="light"] .answer-card.slowest {
+  border-color: #98600b;
+  color: #805000;
+}
+html[data-ui-scope="hyatin-public"] .answer-card.fastest .answer-caption,
+html[data-ui-scope="hyatin-public"] .answer-card.slowest .answer-caption {
+  color: inherit;
+}
+html[data-ui-scope="hyatin-public"] .choice-note {
+  color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .chip[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+html[data-ui-scope="hyatin-public"] .result-track i {
+  background: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .board-badge {
+  color: var(--muted-foreground);
+}
+html[data-ui-scope="hyatin-public"] .board-placeholder {
+  color: var(--muted-foreground);
+  border-radius: var(--hy-radius-xl);
+}
+html[data-ui-scope="hyatin-public"] .board-card[data-state="running"] {
+  border-color: var(--primary);
+  outline-color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .board-card[data-state="running"] .board-badge,
+html[data-ui-scope="hyatin-public"] .board-card.fastest .board-badge {
+  color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .board-card.fastest {
+  border-color: var(--primary);
+}
+html[data-ui-scope="hyatin-public"] .board-choice {
+  min-height: 0;
+  border-radius: var(--hy-radius-xl);
+}
+html[data-ui-scope="hyatin-public"] .board-choice:not(:disabled):active {
+  transform: none;
+}
+html[data-ui-scope="hyatin-public"] .board-choice:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+html[data-ui-scope="hyatin-public"] .progress-track {
+  background: var(--border);
+}
+html[data-ui-scope="hyatin-public"] .task-titlebar {
+  background: var(--muted);
+  border-bottom-color: var(--border);
+}
+html[data-ui-scope="hyatin-public"] .task-window {
+  border-color: var(--border);
+  background: var(--card);
+}
+html[data-ui-scope="hyatin-public"] .task-file,
+html[data-ui-scope="hyatin-public"] .task-title {
+  color: var(--foreground);
+}
+html[data-ui-scope="hyatin-public"] .board-card .board-placeholder::before {
+  background: var(--border);
+}
+html[data-ui-scope="hyatin-public"] .ideal-card .task-window,
+html[data-ui-scope="hyatin-public"] .ideal-display .task-window {
+  font-family: var(--hy-font-sans);
+  color: var(--foreground);
+}
+html[data-ui-scope="hyatin-public"] .ideal-display .activity-panel {
+  background: var(--background);
+  font-family: var(--hy-font-mono);
+}
+html[data-ui-scope="hyatin-public"] .ideal-display .task-status {
+  color: var(--muted-foreground);
 }
 
 @media (max-width: 650px) {
@@ -611,9 +792,14 @@ html[data-ui-scope="hyatin-public"][data-theme="light"] .report-ideal .task-wind
   html[data-ui-scope="hyatin-public"] .settings {
     gap: 0;
   }
+  html[data-ui-scope="hyatin-public"] .settings {
+    flex-shrink: 0;
+  }
   html[data-ui-scope="hyatin-public"] .settings .quiet {
     min-width: 36px;
     padding: 6px 8px;
+    white-space: nowrap;
+    flex: 0 0 auto;
   }
   html[data-ui-scope="hyatin-public"] .icon-button {
     width: 36px;
@@ -621,6 +807,12 @@ html[data-ui-scope="hyatin-public"][data-theme="light"] .report-ideal .task-wind
   }
   html[data-ui-scope="hyatin-public"] main {
     padding: 28px 0 40px;
+  }
+  html[data-ui-scope="hyatin-public"] .shell:has(.game-screen) main {
+    padding: 28px 0 35px;
+  }
+  html[data-ui-scope="hyatin-public"] .shell:has(.board-screen) main {
+    padding-block: 6px;
   }
   html[data-ui-scope="hyatin-public"] .landing .hero h1 {
     font-size: clamp(32px, 9vw, 48px);
@@ -651,11 +843,18 @@ html[data-ui-scope="hyatin-public"][data-theme="light"] .report-ideal .task-wind
   html[data-ui-scope="hyatin-public"] .report-hero {
     padding: 20px;
   }
-  html[data-ui-scope="hyatin-public"] .shell:has(.report-screen) {
-    padding: 0 18px;
-  }
   html[data-ui-scope="hyatin-public"] .ideal-card {
-    padding: 18px;
+    padding: 16px;
+  }
+  html[data-ui-scope="hyatin-public"] .project-link {
+    padding: 6px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    justify-content: center;
+  }
+  html[data-ui-scope="hyatin-public"] .project-link span {
+    display: none;
   }
   html[data-ui-scope="hyatin-public"] .character-hero h1 {
     font-size: 32px;
@@ -676,5 +875,41 @@ html[data-ui-scope="hyatin-public"][data-theme="light"] .report-ideal .task-wind
     font-size: 11px;
     flex-wrap: wrap;
     gap: 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  html[data-ui-scope="hyatin-public"] .brand {
+    font-size: 15px;
+    gap: 6px;
+  }
+  html[data-ui-scope="hyatin-public"] .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  html[data-ui-scope="hyatin-public"] .settings .quiet {
+    min-width: 32px;
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  html[data-ui-scope="hyatin-public"] .icon-button {
+    width: 32px;
+    min-width: 32px;
+  }
+  html[data-ui-scope="hyatin-public"] .project-link {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 5px;
+  }
+}
+@media (max-width: 850px) {
+  html[data-ui-scope="hyatin-public"] .shell:has(.board-screen) {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 375px) {
+  html[data-ui-scope="hyatin-public"] .board-card .log-line {
+    font-size: min(11.5px, calc(100cqi / 25.5));
   }
 }

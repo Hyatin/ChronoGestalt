@@ -4,21 +4,45 @@ let contentPromise;
 export function loadProfiles(){return contentPromise??=fetch(contentURL).then(response=>{if(!response.ok)throw Error('Report content unavailable');return response.json();}).catch(error=>{contentPromise=null;throw error;});}
 const node=(tag,text,parent,className='')=>{const el=document.createElement(tag);el.className=className;if(text!==undefined)el.textContent=text;parent.append(el);return el;};
 const palettes={FLOW:['#1e3b3c','#a0e8d9'],MOMENTUM:['#453228','#ffcc92'],ACTIVITY:['#203a50','#a9d8ff'],RHYTHM:['#382b4c','#d7bbff'],CLARITY:['#24454b','#b2e9f4'],SIGNAL:['#292f50','#c2caff'],MINIMAL:['#473d32','#f0d7b3'],HARMONY:['#254439','#b5e5bb'],MIXED:['#413832','#e1c8b6'],INSUFFICIENT:['#34414e','#c5d5e5']};
-export async function shareCard(item,stats,language,portrait){
+const POSTER_SANS='Geist, "Geist Fallback", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+const POSTER_MONO='"Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace';
+const POSTER_THEMES={light:{background:'#ffffff',card:'#ffffff',soft:'#f5f5f5',foreground:'#0a0a0a',muted:'#737373',border:'#e5e5e5',brand:'#176e5b'},dark:{background:'#05070b',card:'#0f1216',soft:'#181b1f',foreground:'#eeeeee',muted:'#8f8f8f',border:'rgba(255,255,255,0.14)',brand:'#8de3c5'}};
+export async function shareCard(item,stats,language,portrait,theme){
+ const resolvedTheme=theme==='light'?'light':theme==='dark'?'dark':(document.documentElement.dataset.theme==='light'?'light':'dark');
+ const c=POSTER_THEMES[resolvedTheme];
  await portrait.decode();await document.fonts.ready;
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d'),[background,accent]=palettes[item.id];
- const gradient=ctx.createLinearGradient(0,0,0,1350);gradient.addColorStop(0,background);gradient.addColorStop(1,'#101c22');ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1350);
- const tr=(zh,en)=>language==='zh'?zh:en,copy=item[language],white='#f3f6f5',muted='#c5d1d1';
- const text=(value,x,y,size,color=white,weight='normal',max=960,family='sans-serif')=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px ${family}`;while(ctx.measureText(value).width>max&&size>15)ctx.font=`${weight} ${--size}px ${family}`;ctx.fillText(value,x,y);return ctx.measureText(value).width;};
- ctx.strokeStyle=accent;ctx.lineWidth=1.5;for(const [offset,radius] of [[0,28],[-6,20],[6,20]]){ctx.beginPath();ctx.arc(88+offset,78,radius,0,Math.PI*2);ctx.stroke();}ctx.fillStyle=accent;ctx.beginPath();ctx.arc(88,78,5,0,Math.PI*2);ctx.fill();
- const brandWidth=text('Chrono',134,85,36,white,'bold');text('Gestalt',134+brandWidth,85,36,accent,'bold');text('时间统感',134,112,20,muted);text(tr('我的等待感知画像','My waiting profile'),730,88,24,muted,'normal',290);
- ctx.save();ctx.beginPath();ctx.roundRect(60,138,960,640,24);ctx.clip();ctx.fillStyle=background;ctx.fillRect(60,138,960,640);const scale=Math.min(960/portrait.naturalWidth,640/portrait.naturalHeight),width=portrait.naturalWidth*scale,height=portrait.naturalHeight*scale;ctx.drawImage(portrait,60+(960-width)/2,138+(640-height)/2,width,height);ctx.restore();
- text(copy.name,60,875,language==='zh'?68:60,white,'bold');text(item[language==='zh'?'en':'zh'].name,62,919,31,accent,'normal');
- const rule=y=>{ctx.strokeStyle=accent;ctx.globalAlpha=.4;ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(1020,y);ctx.stroke();ctx.globalAlpha=1;};rule(939);
- const quote=`“${copy.quote}”`,tokens=language==='zh'?[...quote]:quote.split(/(?<=\s)/);let lines=[],size=33;for(;size>=22;size--){ctx.font=`${size}px sans-serif`;lines=[];let line='';for(const token of tokens){if(line&&ctx.measureText(line+token).width>960){lines.push(line.trimEnd());line=token.trimStart();}else line+=token;}if(line)lines.push(line.trimEnd());if(lines.length<=3)break;}lines.forEach((line,index)=>text(line,60,985+index*(size+9),size));
- text(tr(`${stats.completed} 有效轮  ·  ${stats.distinctRounds} 可区分  ·  ${stats.tieRounds} 无法区分  ·  ${stats.invalidRounds} 无效`,`${stats.completed} valid  ·  ${stats.distinctRounds} distinct  ·  ${stats.tieRounds} tied  ·  ${stats.invalidRounds} invalid`),60,1117,26,muted);rule(1145);
- text('Time is measured.',60,1195,32,accent,'italic',500,'serif');text('Waiting is felt.',60,1235,32,accent,'italic',500,'serif');text('时间可以度量，等待需要感知。',60,1281,21,muted);
- const url='hyatin.com/chronogestalt/';ctx.font='bold 27px sans-serif';text(url,1020-ctx.measureText(url).width,1214,27,white,'bold');const disclaimer=tr('本次选择画像 · 非心理诊断','Choice profile · Not a psychological diagnosis');ctx.font='20px sans-serif';text(disclaimer,Math.max(560,1020-ctx.measureText(disclaimer).width),1261,20,muted,'normal',460);
+ try{await Promise.all([document.fonts.load('600 36px "Geist"','ChronoGestalt'),document.fonts.load('16px "Geist Mono"','0123456789')]);}catch{}
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');
+ const [deep,lightAccent]=palettes[item.id],roleAccent=resolvedTheme==='light'?deep:lightAccent;
+ ctx.fillStyle=c.background;ctx.fillRect(0,0,1080,1350);
+ const tr=(zh,en)=>language==='zh'?zh:en,copy=item[language];
+ const text=(value,x,y,size,color=c.foreground,weight='normal',max=960,family=POSTER_SANS)=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px ${family}`;while(ctx.measureText(value).width>max&&size>15)ctx.font=`${weight} ${--size}px ${family}`;ctx.fillText(value,x,y);return ctx.measureText(value).width;};
+ const rightText=(value,y,size,color=c.muted,weight='normal',max=460,family=POSTER_SANS)=>{ctx.font=`${weight} ${size}px ${family}`;let s=size;while(ctx.measureText(value).width>max&&s>15)ctx.font=`${weight} ${--s}px ${family}`;ctx.fillStyle=color;const w=ctx.measureText(value).width;ctx.fillText(value,1020-w,y);return w;};
+ // Official brand mark (concentric circles) and wordmark keep brand colours.
+ ctx.strokeStyle=c.brand;ctx.lineWidth=1.8;for(const [offset,radius] of [[0,28],[-6,20],[6,20]]){ctx.beginPath();ctx.arc(88+offset,78,radius,0,Math.PI*2);ctx.stroke();}
+ ctx.fillStyle=c.brand;ctx.beginPath();ctx.arc(88,78,5,0,Math.PI*2);ctx.fill();
+ const brandWidth=text('Chrono',134,85,36,c.foreground,'bold');text('Gestalt',134+brandWidth,85,36,c.brand,'bold');
+ text('时间统感',134,112,20,c.muted);
+ rightText(tr('我的等待感知画像','My waiting profile'),88,24,c.muted,'normal',290);
+ // Neutral portrait frame; preserve original image and full face (contain).
+ ctx.save();ctx.beginPath();ctx.roundRect(60,138,960,640,24);ctx.clip();ctx.fillStyle=c.soft;ctx.fillRect(60,138,960,640);
+ const scale=Math.min(960/portrait.naturalWidth,640/portrait.naturalHeight),width=portrait.naturalWidth*scale,height=portrait.naturalHeight*scale;
+ ctx.drawImage(portrait,60+(960-width)/2,138+(640-height)/2,width,height);ctx.restore();
+ ctx.strokeStyle=c.border;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(61,139,958,638,23);ctx.stroke();
+ // Neutral typography with role palette as identification accent only.
+ text(copy.name,60,875,language==='zh'?68:60,c.foreground,'bold');
+ text(item[language==='zh'?'en':'zh'].name,62,919,31,roleAccent,'normal');
+ const rule=y=>{ctx.strokeStyle=c.border;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(60,y);ctx.lineTo(1020,y);ctx.stroke();};
+ rule(939);ctx.strokeStyle=roleAccent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(60,939);ctx.lineTo(168,939);ctx.stroke();
+ const quote=`“${copy.quote}”`,tokens=language==='zh'?[...quote]:quote.split(/(?<=\s)/);let lines=[],size=33;
+ for(;size>=22;size--){ctx.font=`${size}px ${POSTER_SANS}`;lines=[];let line='';for(const token of tokens){if(line&&ctx.measureText(line+token).width>960){lines.push(line.trimEnd());line=token.trimStart();}else line+=token;}if(line)lines.push(line.trimEnd());if(lines.length<=3)break;}
+ lines.forEach((line,index)=>text(line,60,985+index*(size+9),size,c.foreground));
+ text(tr(`${stats.completed} 有效轮  ·  ${stats.distinctRounds} 可区分  ·  ${stats.tieRounds} 无法区分  ·  ${stats.invalidRounds} 无效`,`${stats.completed} valid  ·  ${stats.distinctRounds} distinct  ·  ${stats.tieRounds} tied  ·  ${stats.invalidRounds} invalid`),60,1117,26,c.muted,'normal',960,POSTER_MONO);
+ rule(1145);
+ text('Time is measured.',60,1195,32,roleAccent,'italic 500',500);text('Waiting is felt.',60,1235,32,roleAccent,'italic 500',500);
+ text('时间可以度量，等待需要感知。',60,1281,21,c.muted);
+ rightText('hyatin.com/chronogestalt/',1214,27,c.foreground,'bold',560,POSTER_MONO);
+ rightText(tr('本次选择画像 · 非心理诊断','Choice profile · Not a psychological diagnosis'),1261,20,c.muted,'normal',460);
  return canvas;
 }
 export function renderCharacterContent(host,stats,language,extended,profiles){
@@ -52,7 +76,8 @@ export function renderCharacterContent(host,stats,language,extended,profiles){
  const supported=stats.rows.find(row=>row.id===stats.role);if(!fallback&&supported?.nSeen)node('p',tr(`${supported.nPos} / ${supported.nSeen} 轮独立相关对照支持此方向，建议仅基于本次选择。`,`${supported.nPos} of ${supported.nSeen} independent relevant rounds support this direction; the suggestion is based only on these choices.`),ideal);
  const cards=host.querySelectorAll('.dimension-grid .dimension-card');for(const [index,row] of stats.rows.entries())if(cards[index])cards[index].querySelector('h2').textContent=names(row.id);
  const save=host.querySelector('#save-card');save.onclick=async()=>{
-  const canvas=await shareCard(item,stats,language,portrait);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
+  const theme=document.documentElement.dataset.theme==='light'?'light':'dark';
+  const canvas=await shareCard(item,stats,language,portrait,theme);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
  };
  return item;
 }

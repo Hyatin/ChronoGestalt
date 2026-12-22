@@ -9,6 +9,11 @@ old="$app/.next.bak-chronogestalt-v0733-20261222"
 route="$app/src/app/chronogestalt/[[...path]]/route.ts"
 dropin="$HOME/.config/systemd/user/chronogestalt.service.d/72-preview.conf"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+expect_protocol() {
+  local url=$1 body
+  body=$(curl -fsS --retry 5 --retry-connrefused "$url") || return 1
+  printf '%s' "$body" | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{const r=JSON.parse(s);if(r.version!=="0.7.3-preview.3"||r.protocolVersion!=="0.7.3-preview.3"||r.researchEnabled!==false)process.exit(1)})'
+}
 case ${1:-} in
 stage)
   test -f "$repo/data/preview-073-3/release.json"
@@ -26,7 +31,7 @@ stage)
   ;;
 activate)
   test -f "$repo/data/preview-073-3/acceptance.json" && test -f "$repo/data/preview-073-3/release.json"
-  node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync(process.argv[1]));if(a.status!=="PASS"||a.version!=="0.7.3-preview.3"||a.protocolVersion!=="0.7.3-preview.2")process.exit(1)' "$repo/data/preview-073-3/acceptance.json"
+  node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync(process.argv[1]));if(a.status!=="PASS"||a.version!=="0.7.3-preview.3"||a.protocolVersion!=="0.7.3-preview.3")process.exit(1)' "$repo/data/preview-073-3/acceptance.json"
   test ! -e "$old"
   test "$(cat "$app/.next/BUILD_ID")" = "$(cat "$backup/BUILD_ID.before")"
   test "$(cat "$stage/BUILD_ID")" = "$(cat "$backup/BUILD_ID.after")"
@@ -36,12 +41,12 @@ activate)
   printf '[Service]\nExecStart=\nExecStart=/usr/bin/node src/server.mjs --preview-073-3\n' > "$dropin"
   systemctl --user daemon-reload
   systemctl --user restart chronogestalt.service
-  curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8765/api/protocol | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{const r=JSON.parse(s);if(r.version!=="0.7.3-preview.3"||r.protocolVersion!=="0.7.3-preview.2"||r.researchEnabled!==false)process.exit(1)})'
+  expect_protocol http://127.0.0.1:8765/api/protocol
   cp "$repo/deploy/mainweb-chronogestalt-route.ts" "$route"
   mv "$app/.next" "$old"
   mv "$stage" "$app/.next"
-  sudo -n systemctl restart mainweb.service
-  curl -fsSL --retry 5 --retry-connrefused http://127.0.0.1:8000/chronogestalt/api/protocol | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{const r=JSON.parse(s);if(r.version!=="0.7.3-preview.3"||r.protocolVersion!=="0.7.3-preview.2"||r.researchEnabled!==false)process.exit(1)})'
+  sudo systemctl restart mainweb.service
+  expect_protocol http://127.0.0.1:8000/chronogestalt/api/protocol
   test "$(curl -sL -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/chronogestalt/inspector/manifest.json)" = 404
   test "$(curl -sL -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/chronogestalt/preview-073-3/release.json)" = 404
   curl -fsSL -o /dev/null http://127.0.0.1:8000/
@@ -56,7 +61,7 @@ rollback)
       mv "$app/.next" "$app/.next.rollback-v0733-$(date +%Y%m%d-%H%M%S)"
     fi
     mv "$old" "$app/.next"
-    sudo -n systemctl restart mainweb.service
+    sudo systemctl restart mainweb.service
   fi
   cp "$backup/route.ts.before" "$route"
   cp "$backup/72-preview.conf.before" "$dropin"

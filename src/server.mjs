@@ -28,7 +28,8 @@ export function createServer({inspector=false,publicPreview=false,preview2=false
    const bytes=await readFile(directory+(path==='/'?'ui/index.html':asset));
    const mime=path==='/'?'text/html':asset.endsWith('.css')?'text/css':asset.endsWith('.json')?'application/json':asset.endsWith('.webp')?'image/webp':asset.endsWith('.woff2')?'font/woff2':'text/javascript';
    const links=['candidate/board.css','candidate/preview.css','ui/timing-health.css','ui/character-report.css',...(isNew?['ui/hyatin-tokens.css','ui/hyatin-public.css']:[])];
-   res.writeHead(200,{'Content-Type':mime});res.end(path==='/'?bytes.toString().replaceAll('__BASE__',base).replace('/ui/style.css',`/${namespace}/ui/style.css`).replace('/ui/app.mjs',`/${namespace}/candidate/game-v4.mjs`).replace('0.6.3 · PREVIEW',`${isNew?'0.7.3-preview.3':polished?'0.7.3-preview.2':'0.7.3-preview.1'} · PREVIEW`).replace('</head>',`${links.map(name=>`<link rel="stylesheet" href="${base}/${namespace}/${name}">`).join('')}</head>`):bytes);
+   const headScript=isNew?`<script src="${base}/${namespace}/ui/theme-init.js"></script>`:'';
+   res.writeHead(200,{'Content-Type':mime});res.end(path==='/'?bytes.toString().replaceAll('__BASE__',base).replace('<meta charset="utf-8">',`<meta charset="utf-8">${headScript}`).replace('/ui/style.css',`/${namespace}/ui/style.css`).replace('/ui/app.mjs',`/${namespace}/candidate/game-v4.mjs`).replace('0.6.3 · PREVIEW',`${isNew?'0.7.3-preview.3':polished?'0.7.3-preview.2':'0.7.3-preview.1'} · PREVIEW`).replace('</head>',`${links.map(name=>`<link rel="stylesheet" href="${base}/${namespace}/${name}">`).join('')}</head>`):bytes);
   }catch{json(503,{error:'preview_unavailable'});}return;
  }
  if(publicPreview&&!inspector&&(path==='/'||path==='/api/protocol'||path.startsWith('/preview-072/')||(use2&&path.startsWith('/preview-072-2/'))||(use3&&path.startsWith('/preview-072-3/')))){
