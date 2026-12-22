@@ -15,6 +15,7 @@ for (const asset of [...assets]) if (asset.startsWith("preview-073/")) assets.ad
 for (const asset of [...assets]) if (asset.startsWith("preview-073-2/")) assets.add(asset.replace("preview-073-2/", "preview-073-3/"));
 for (const asset of ["ui/hyatin-tokens.css", "ui/hyatin-public.css", "ui/public-ui.mjs", "ui/theme-init.js", "ui/fonts/geist-cyrillic-ext.woff2", "ui/fonts/geist-cyrillic.woff2", "ui/fonts/geist-vietnamese.woff2", "ui/fonts/geist-latin-ext.woff2", "ui/fonts/geist-latin.woff2", "ui/fonts/geist-mono-cyrillic-ext.woff2", "ui/fonts/geist-mono-cyrillic.woff2", "ui/fonts/geist-mono-symbols.woff2", "ui/fonts/geist-mono-vietnamese.woff2", "ui/fonts/geist-mono-latin-ext.woff2", "ui/fonts/geist-mono-latin.woff2"]) assets.add(`preview-073-3/${asset}`);
 for (const asset of [...assets]) if (asset.startsWith("preview-073-3/")) assets.add(asset.replace("preview-073-3/", "preview-073-4/"));
+for (const asset of [...assets]) if (asset.startsWith("preview-073-4/")) assets.add(asset.replace("preview-073-4/", "preview-073-5/"));
 function error(status: number) { return Response.json({error: status === 403 ? "demo_only" : status === 404 ? "not_found" : "preview_unavailable"}, {status, headers: {"cache-control":"no-store", "x-robots-tag":"noindex, nofollow"}}); }
 export async function GET(request: NextRequest) {
   const path = request.nextUrl.pathname;

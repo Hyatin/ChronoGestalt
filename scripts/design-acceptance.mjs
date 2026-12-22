@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {createServer} from '../src/server.mjs';
 
 const ROOT=resolve('.');
-const OUT=resolve('test-results/v0734-unified');
+const OUT=resolve('test-results/v0735-unified');
 const FIXED_SEED='0123456789abcdef0123456789abcdef';
 const ROLES=['FLOW','MOMENTUM','ACTIVITY','RHYTHM','CLARITY','SIGNAL','MINIMAL','HARMONY','MIXED','INSUFFICIENT'];
 const KEY_QUESTIONS=['Q05','Q07','Q08','Q09','Q10','Q12','Q16','Q18','Q20'];
@@ -19,7 +19,7 @@ const sha=value=>createHash('sha256').update(typeof value==='string'?value:JSON.
 const contrast=(a,b)=>{const lum=hex=>{const n=parseInt(hex.slice(1),16),c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*c[0]+.7152*c[1]+.0722*c[2];};const x=lum(a),y=lum(b);return Math.round(((Math.max(x,y)+.05)/(Math.min(x,y)+.05))*100)/100;};
 
 async function startServer(candidate,{delayGame=0}={}){
- const server=createServer({publicPreview:true,preview0733:candidate,preview0732:!candidate,...(candidate?{designDirectory:resolve('data/preview-073-4')+'/'}:{polishedDirectory:resolve('data/preview-073-2')+'/'})});
+ const server=createServer({publicPreview:true,preview0735:candidate,preview0732:!candidate,...(candidate?{nextDirectory:resolve('data/preview-073-5')+'/'}:{polishedDirectory:resolve('data/preview-073-2')+'/'})});
  if(delayGame){const handler=server.listeners('request')[0];server.removeListener('request',handler);server.on('request',(req,res)=>{if(req.url.includes('/candidate/game-v4.mjs'))setTimeout(()=>handler(req,res),delayGame);else handler(req,res);});}
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
  const port=server.address().port;
@@ -125,7 +125,7 @@ async function captureScreens(session,namespace,outDir,{fullRoles=false,posters=
  let posterManifest=null;
  if(posters){
   await session.reset({width:1280,height:900,mobile:false,language:'zh',theme:'dark'});
-  const isUnified=namespace==='preview-073-4';
+  const isUnified=namespace==='preview-073-5';
   const themes=isUnified?['dark','light']:['legacy'];
   const posterInfo=await session.evaluate(`(async()=>{const mod=await import('/chronogestalt/${namespace}/ui/character-report.mjs');const profiles=await mod.loadProfiles();const out={};for(const theme of ${JSON.stringify(themes)})for(const lang of ['zh','en'])for(const item of profiles.profiles){const stats={role:item.id,completed:20,distinctRounds:14,tieRounds:4,invalidRounds:2,secondary:[],rows:[],observations:[],reportVersion:'synthetic'};const img=new Image();img.src='/chronogestalt/${namespace}/report/'+item.image;await img.decode();const canvas=${isUnified}?await mod.shareCard(item,stats,lang,img,theme):await mod.shareCard(item,stats,lang,img);const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});const dig=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());const ctx=canvas.getContext('2d');const bg=Array.from(ctx.getImageData(4,4,1,1).data);const accent=Array.from(ctx.getImageData(100,939,1,1).data);out[theme+'/'+item.id+'-'+lang]={size:blob.size,width:canvas.width,height:canvas.height,sha:Array.from(new Uint8Array(dig),b=>b.toString(16).padStart(2,'0')).join(''),bg,accent,data};}return out;})()`);
   posterManifest={};for(const [k,v] of Object.entries(posterInfo)){const [theme,name]=k.split('/');await mkdir(join(outDir,'posters',theme),{recursive:true,mode:0o700});await writeFile(join(outDir,'posters',theme,name+'.png'),Buffer.from(v.data.split(',')[1],'base64'));posterManifest[k]={size:v.size,width:v.width,height:v.height,sha:v.sha,bg:v.bg,accent:v.accent};}
@@ -267,7 +267,7 @@ async function compareFixtures(baseline,candidate,report){
  ];
  report.fixtures=[];let count=0;
  for(const cfg of matrix){
-  const key=cfg.mode+':'+cfg.label;const oldData=await fixtureRun(baseline,'preview-073-2',cfg),newData=await fixtureRun(candidate,'preview-073-4',cfg);
+  const key=cfg.mode+':'+cfg.label;const oldData=await fixtureRun(baseline,'preview-073-2',cfg),newData=await fixtureRun(candidate,'preview-073-5',cfg);
   assert.deepEqual(Object.keys(newData).filter(k=>k!=='colors'),Object.keys(oldData).filter(k=>k!=='colors'),key);
   for(const question of Object.keys(oldData).filter(k=>k!=='colors')){
    const oldQ=oldData[question],newQ=newData[question];count++;
@@ -325,8 +325,8 @@ async function main(){
   try{report.baseline.screens=await captureScreens(baselineBrowser,'preview-073-2',join(OUT,'before'),{fullRoles:false,posters:true});assert.deepEqual(baselineBrowser.issues,[]);}finally{await baselineBrowser.close();}
   const candidateBrowser=await openBrowser(candidateServer.base);
   try{
-   report.candidate.screens=await captureScreens(candidateBrowser,'preview-073-4',join(OUT,'after'),{fullRoles:true,posters:true});
-   report.checks.public=await candidateVisualChecks(candidateBrowser,'preview-073-4');
+   report.candidate.screens=await captureScreens(candidateBrowser,'preview-073-5',join(OUT,'after'),{fullRoles:true,posters:true});
+   report.checks.public=await candidateVisualChecks(candidateBrowser,'preview-073-5');
    assert.deepEqual(candidateBrowser.issues,[]);
    const external=[...candidateBrowser.requests].filter(url=>!url.startsWith(candidateServer.base.replace(/\/$/,''))&&url!==`http://127.0.0.1:${candidateServer.port}/favicon.ico`);
    assert.deepEqual(external,[],'external requests');report.checks.network={requests:candidateBrowser.requests.length,fontRequests:report.checks.public.fontResponses.length,external};
@@ -342,7 +342,7 @@ async function main(){
   assert.equal(Object.keys(baselinePosters).length,20);
   const roleAccentCheck={};for(const theme of ['dark','light']){const set=new Set();for(const role of ROLES)set.add(candidatePosters[`${theme}/${role}-zh`].accent.slice(0,3).join(','));assert(set.size>=6,`${theme} role accents vary (${set.size})`);roleAccentCheck[theme]=[...set];}
   report.checks.posters={count:Object.keys(candidatePosters).length,all1080x1350:true,unique:true,themeBackgrounds:true,roleAccentVariants:roleAccentCheck};
-  report.timestamp=new Date().toISOString();report.versions={baseline:'0.7.3-preview.2',candidate:'0.7.3-preview.3',protocol:'0.7.3-preview.3'};
+  report.timestamp=new Date().toISOString();report.versions={baseline:'0.7.3-preview.2',candidate:'0.7.3-preview.5',protocol:'0.7.3-preview.3'};
   await writeFile(join(OUT,'acceptance.json'),JSON.stringify(report,null,2));
   console.log('PASS full-app visual acceptance:',report.comparisons.fixtureCount,'frozen-geometry fixtures, 40 posters, first-paint, all screens');
  }finally{await baselineServer.close();await candidateServer.close();await delayedServer.close();}

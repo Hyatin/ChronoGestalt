@@ -112,3 +112,31 @@ test('preview.4 patch removes Motion control, keeps OS reduced-motion and unchan
   }finally{await new Promise(resolve=>server.close(resolve));}
  }finally{await rm(directory,{recursive:true,force:true});await rm(oldDirectory,{recursive:true,force:true});}
 });
+
+test('preview.5 interaction patch keeps protocol hashes and interactive fixes are present',async()=>{
+ const app=await readFile('src/ui/app.mjs','utf8'),report=await readFile('src/ui/character-report.mjs','utf8'),route=await readFile('deploy/mainweb-chronogestalt-route.ts','utf8');
+ for(const expected of ["consentMode=null","function rerenderForLanguage()","showReport(refresh=false)","'cancel-exit'","exitRestart=()=>","if(!import.meta.url.includes('/preview-'))landing();","if(app.dataset.screen!=='interrupted')return"])assert(app.includes(expected),expected);
+ assert(report.includes('if(saving)return')&&report.includes('save.disabled=false'));
+ assert(route.includes('preview-073-5/'));
+ const directory=await mkdtemp(join(tmpdir(),'cg0735-')),oldDirectory=await mkdtemp(join(tmpdir(),'cg0734-'));
+ try{
+  execFileSync(process.execPath,['scripts/build-preview.mjs','--preview0735','--output='+directory]);
+  execFileSync(process.execPath,['scripts/build-preview.mjs','--preview0734','--output='+oldDirectory]);
+  const release=JSON.parse(await readFile(join(directory,'release.json'))),oldRelease=JSON.parse(await readFile(join(oldDirectory,'release.json')));
+  assert.equal(release.version,'0.7.3-preview.5');assert.equal(release.protocolVersion,'0.7.3-preview.3');assert.deepEqual(release.hashes,UNIFIED_HASHES);assert.deepEqual(release.assets,designAssets);
+  assert.equal(oldRelease.version,'0.7.3-preview.4');assert.equal(oldRelease.protocolVersion,'0.7.3-preview.3');assert.deepEqual(oldRelease.hashes,UNIFIED_HASHES);
+  const server=createServer({publicPreview:true,preview0735:true,nextDirectory:directory+'/',patchDirectory:oldDirectory+'/',polishedDirectory:oldDirectory+'/'});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+   const base=`http://127.0.0.1:${server.address().port}/chronogestalt`;
+   const html=await fetch(base+'/').then(response=>response.text());
+   assert.match(html,/0\.7\.3-preview\.5 · PREVIEW/);assert.match(html,/preview-073-5\/candidate\/game-v4\.mjs/);assert.match(html,/preview-073-5\/ui\/theme-init\.js/);
+   const protocol=await fetch(base+'/api/protocol').then(response=>response.json());
+   assert.deepEqual(protocol,{version:'0.7.3-preview.5',protocolVersion:'0.7.3-preview.3',hash:UNIFIED_HASHES.main,extraHashes:{progress:UNIFIED_HASHES.progress,long:UNIFIED_HASHES.long},researchEnabled:false});
+   for(const asset of designAssets){const response=await fetch(base+'/preview-073-5/'+asset);assert.equal(response.status,200,asset);}
+   for(const asset of ['candidate/game-v4.mjs','ui/app.mjs']){const response=await fetch(base+'/preview-073-4/'+asset);assert.equal(response.status,200,asset);assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(join(oldDirectory,asset)),asset);}
+   for(const path of ['/preview-073-5/release.json','/preview-073-5/acceptance.json','/preview-073-5/candidate/design.mjs','/preview-073-5/candidate/traces.json','/inspector/manifest.json','/candidate/manifest.json'])assert.equal((await fetch(base+path)).status,404,path);
+   assert.equal((await fetch(base+'/api/sessions',{method:'POST',body:'{}'})).status,403);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+ }finally{await rm(directory,{recursive:true,force:true});await rm(oldDirectory,{recursive:true,force:true});}
+});

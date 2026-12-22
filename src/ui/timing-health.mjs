@@ -21,7 +21,7 @@ export function measureTiming(signal,render=()=>{}){
 
 export function copyButton(parent,summary,tr){
  const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=tr('复制诊断摘要','Copy diagnostic summary');parent.append(button);
- button.onclick=async()=>{const text=JSON.stringify(summary,null,2);try{await navigator.clipboard.writeText(text);button.textContent=tr('已复制','Copied');}catch{const field=document.createElement('textarea');field.readOnly=true;field.value=text;field.setAttribute('aria-label',tr('诊断摘要','Diagnostic summary'));parent.append(field);field.select();}};return button;
+ button.onclick=async()=>{const text=JSON.stringify(summary,null,2);try{await navigator.clipboard.writeText(text);button.textContent=tr('已复制','Copied');}catch{let field=parent.querySelector('textarea[data-timing-copy]');if(!field){field=document.createElement('textarea');field.readOnly=true;field.dataset.timingCopy='1';field.setAttribute('aria-label',tr('诊断摘要','Diagnostic summary'));parent.append(field);}field.value=text;field.select();}};return button;
 }
 
 export function showTimingHealth(app,signal,tr,back){

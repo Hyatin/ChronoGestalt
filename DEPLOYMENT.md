@@ -1,5 +1,10 @@
 # ChronoGestalt preview deployment
 
+## 0.7.3-preview.5 — interaction logic audit patch (2026-12-23)
+- Display version `0.7.3-preview.5`; protocol remains `0.7.3-preview.3` with unchanged hashes (rationale in `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` §6). Independent immutable `data/preview-073-5/` built with `node scripts/build-preview.mjs --preview0735`; published preview-073-4/3/2 bundles preserved.
+- `deploy/preview-073-5.sh` reuses preview.4 silent startup retry helper; backup `~/Mainweb/backup/chronogestalt-v0735-20261223`, staged `.next.cg-v0735`, previous preview.4 build retained `.next.bak-chronogestalt-v0735-20261223`; route allowlist includes exact `/preview-073-5/` 75 assets; drop-in `--preview-073-5`; rollback restores preview.4.
+- PATCH5_DEPLOY_STATUS
+
 ## 0.7.3-preview.4 — Motion control removal patch (2026-12-22)
 - Display version `0.7.3-preview.4`; experimental protocol remains `0.7.3-preview.3` with unchanged hashes (rationale in `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` §5). Independent immutable bundle `data/preview-073-4/` built with `node scripts/build-preview.mjs --preview0734`; published `data/preview-073-3/` immutable package untouched.
 - Staged activation: `deploy/preview-073-4.sh stage|activate|rollback`; backup `~/Mainweb/backup/chronogestalt-v0734-20261222`, staged `.next.cg-v0734`, previous preview.3 build retained `.next.bak-chronogestalt-v0734-20261222`; route allowlist includes exact `/preview-073-4/` assets (copied from preview.3 design asset set); drop-in `--preview-073-4`; health checks parse complete JSON via node; sudo interactive for manual password. Rollback restores preview.3 route/drop-in/build and retains R0 denials/research false.

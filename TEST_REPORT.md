@@ -1,5 +1,16 @@
 # Acceptance evidence — 2026-12-20
 
+## 0.7.3-preview.5 — interaction logic audit patch (2026-12-23)
+
+| Gate | Verdict | Evidence |
+|---|---|---|
+| Source regression | PASS 59/59 | `npm test`; new preview.5 source/namespace/protocol-hash test; all historical tests (`test-results/v0735-source-tests.log`) |
+| Interaction acceptance | PASS | `scripts/interaction-acceptance.mjs`: settings/language/theme persistence+keyboard+rapid+hash history; four entrances consent language/theme preserving mode; tutorial lock; exit cancel restore; rapid double agree; practice/formal touch + lock + worker release; all six rankings + tie + change choice; answer-state exit cancel; main report fixture language/theme refresh, reportShownAt=1, brand-exit cancel; ideal start/stop/replay/complete/end/language-abort/theme-stable; single download guard; Extra report unlock/language/theme/play-again session reset; timing health lock/cancel/clean-next-flow. Evidence `test-results/v0735-interaction/` incl. preview.4 before defect reproduction and delayed-config race check |
+| Browser regressions | PASS | preview.5 smoke real practice/round; timing-health 28 layouts + bilingual check; background-tab interrupt release; `character-roles --ideal-check` all 10 roles (120 content checks, 10 ideal lifecycles, 20 PNGs) |
+| Protocol impact | PASS unchanged | Protocol `0.7.3-preview.3` hashes unchanged; no experiment/stimulus/timing/Worker/randomization/scoring/report-content/poster changes; rationale in `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` §6 and `INTERACTION_LOGIC_AUDIT_v0.7.3-preview.5.md` |
+| Long/full reruns | NOT RUN | Preview.5 full-duration complete 12/20 and 40-poster visual re-review not repeated: core timing/Worker/log/scoring/report/poster code unchanged; preview.5 smoke real formal round + targeted interaction/timing/lifecycle regressions passed |
+| Public deployment | DEPLOY_PREVIEW5_VERDICT |
+
 ## 0.7.3-preview.4 — Motion control removal patch (2026-12-22)
 
 | Gate | Verdict | Evidence |
