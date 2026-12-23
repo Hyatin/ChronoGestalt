@@ -60,10 +60,10 @@ None to questions, Extra questions, 12/20 rounds, shared core, randomization, du
 ## 5. Acceptance summary (to be updated with deploy postflight)
 
 - `npm test`: **59/59 PASS** (`test-results/v0735-source-tests.log`).
-- `scripts/interaction-acceptance.mjs`: PASS — settings/consent/four entrances/tutorial/exit cancel/answer restore/six rankings/tie/practice cleanup/main report fixture/ideal lifecycle/language abort/theme stability/save guard/extra report replay/timing health; evidence `test-results/v0735-interaction/acceptance.json` and before repro.
+- `scripts/interaction-acceptance.mjs`: PASS locally and on public HTTPS (`--public`) — settings/language/theme/four entrances/extra entrance/tutorial/exit cancel/answer restore/six rankings/tie/practice cleanup/main report fixture/ideal lifecycle/language abort/theme stability/save guard/extra report replay/timing health; evidence `test-results/v0735-interaction/acceptance.json`, `test-results/v0735-public-interaction/acceptance.json`, before repro and delayed-config race JSON.
 - Existing targeted browser regressions on preview.5: smoke PASS, timing-health 28 layouts PASS, background-tab interrupt PASS, all 10 role report/ideal lifecycle (`character-roles --ideal-check`) PASS.
 - Full real-duration complete 12/20 sessions and 40-poster visual re-review were not repeated because core experiment timing/Worker/log/report/poster algorithms and assets are unchanged; preview.4 evidence remains applicable with UI-only patch verified by smoke/real round, interruption, timing health and interaction fixtures.
-- Public deployment: DEPLOY_VERDICT.
+- Public deployment PASS: activated 2026-12-23 as `0.7.3-preview.5`; Chrono PID `2922971` `--preview-073-5`, Mainweb PID `2923020` BUILD_ID `_EVumw713Q4zoLp8mmqA7` (previous preview.4 `vyxnOXoJ2zTa3rX1bdPbU` retained `.next.bak-chronogestalt-v0735-20261223`); HTTPS protocol `0.7.3-preview.5`/protocolVersion `0.7.3-preview.3` with unchanged hashes; health `demoOnly:true, researchEnabled:false`; POST403; `check-preview-public --preview0735` PASS 75 exact assets + 189 double-layer denials; public HTTPS interaction acceptance PASS (all consent/exit/report/ideal/extra/timing fixes); public smoke/first-paint/OS reduced-motion PASS; Mainweb/CookWhat HTTP 200 and design files untouched; private Inspector local 200/public 404 PID `2238011` unchanged; no temporary processes. Live rollback rehearsal NOT RUN; backup/old build retained.
 
 ## 6. Remaining limitations / not covered
 

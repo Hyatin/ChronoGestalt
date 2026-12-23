@@ -5,11 +5,10 @@ import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
-const OUT=resolve('test-results/v0735-interaction');
+const publicRun=process.argv.includes('--public');
+const OUT=resolve(publicRun?'test-results/v0735-public-interaction':'test-results/v0735-interaction');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-const server=createServer({publicPreview:true,preview0735:true,nextDirectory:resolve('data/preview-073-5')+'/'});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const base=`http://127.0.0.1:${server.address().port}/chronogestalt/`;
+let server=null,base;if(publicRun){base='https://hyatin.com/chronogestalt/';}else{server=createServer({publicPreview:true,preview0735:true,nextDirectory:resolve('data/preview-073-5')+'/'});await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}/chronogestalt/`;}
 const profile=await mkdtemp(join(tmpdir(),'cg-int-'));
 const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--window-size=1280,900',`--user-data-dir=${profile}`,base],{stdio:['ignore','ignore','pipe']});
 let socket,issues=[],report={};
@@ -230,7 +229,7 @@ try{
  await click('#simple');await wait("document.querySelector('#app').dataset.screen==='consent'");await click('#agree');await wait("document.querySelector('#app').dataset.screen==='tutorial'");assert.equal(await ev("!!document.querySelector('#practice')"),true);
  await click('.exit');await wait("document.querySelector('#app').dataset.screen==='exit'");await click('#confirm-exit');await wait("document.querySelector('#app').dataset.screen==='landing'");
  report.timingHealth={locked:true,cancelRelease:true,returnUnlock:true,cleanNextFlow:true};
- await writeFile(join(OUT,'acceptance.json'),JSON.stringify({status:'PASS',version:'0.7.3-preview.5',protocolVersion:'0.7.3-preview.3',timestamp:new Date().toISOString(),report,issues},null,2));
+ await writeFile(join(OUT,'acceptance.json'),JSON.stringify({status:'PASS',version:'0.7.3-preview.5',protocolVersion:'0.7.3-preview.3',publicRun,timestamp:new Date().toISOString(),report,issues},null,2));
  assert.deepEqual(issues,[]);
  console.log('PASS interaction acceptance: consent/settings/challenges/exit/selection/report/ideal/extra/timing',JSON.stringify(report));
-}finally{socket?.close();chrome.kill('SIGTERM');await rm(profile,{recursive:true,force:true}).catch(()=>{});server.close();}
+}finally{socket?.close();chrome.kill('SIGTERM');await rm(profile,{recursive:true,force:true}).catch(()=>{});server?.close();}
