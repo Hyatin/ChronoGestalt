@@ -2,7 +2,7 @@
 
 ## 海报映射与素材核验
 
-映射由报告已经计算出的角色 ID 与当前语言确定。源文件在 `ChronoGestalt_Character_Report_Pack/ChronoGestalt_Cinematic_Posters_10/`，公网路径为 `/chronogestalt/preview-073-6/report/posters/` 加表中的相对路径。下载名称为 `ChronoGestalt-<ROLE>-<zh|en>.png`。每行的 SHA-256 同时适用于设计清单、源文件和隔离构建中的 PNG。
+映射由报告已经计算出的角色 ID 与当前语言确定。源文件在 `ChronoGestalt_Character_Report_Pack/ChronoGestalt_Cinematic_Posters_10/`，公网路径为 `/chronogestalt/preview-073-6/report/posters/` 加表中的相对路径。下载名称为 `ChronoGestalt-<ROLE>-<zh|en>.png`。每行的 SHA-256 同时适用于设计清单、源文件、隔离构建与正式 HTTPS 的对应 PNG。公网下载资产哈希记录在 `test-results/v0736-public-security/assets.json`。
 
 | 角色 | 语言 | 相对路径 | 字节 | SHA-256 | 原图 QR | 540×960 QR | 360×640 QR |
 |---|---|---|---:|---|---|---|---|

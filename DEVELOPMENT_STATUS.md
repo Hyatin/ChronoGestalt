@@ -4,7 +4,7 @@
 
 - 20 张海报和私有哈希清单已集成至 develop。实现和验收见 [分享海报交付说明](SHARE_POSTERS_v0.7.3-preview.6.md) 及 [测试报告](TEST_REPORT.md)。
 - 终止本轮产品功能扩展。下一阶段为实验设计、心理物理学依据、角色判定和统计分析专项审核，纳入阶段报告与海报的暴露影响。
-- 发布状态见 [部署记录](DEPLOYMENT.md)。
+- 2026-12-26 公网应用已切换为 0.7.3-preview.6，科研呈现协议及三个哈希维持原值。私有 origin/develop 已收到发布提交。详见 [部署记录](DEPLOYMENT.md)。
 
 ## 0.7.3-preview.5 — interaction logic audit patch (2026-12-23)
 - Audit + fixes: P1 consent language resets/mode loss, Extra report settings lock, missing cancel-exit/state loss; P2 pre-config click race, async start race, Extra replay stale session, poster save race/double click, ideal simulation Stop/Start consistency, duplicate reportShownAt metadata; P3 timing copy fallback/skip-round guard. No experiment/Worker/timing/randomization/scoring/report-content/poster logic changed; protocol stays `0.7.3-preview.3` hashes unchanged with recorded rationale.

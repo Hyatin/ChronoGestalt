@@ -16,6 +16,9 @@
 | 两个 Extra 各一轮真实代表性回归 | PASS | `v0736/progress.log`、`v0736/long.log`，Extra 报告无海报及海报请求 |
 | 10 种理想等待界面与资源释放 | PASS | `v0736-bundle-character-roles/ideal-*.json`，启动、停止、完成、结束模拟及 Worker 清理 |
 | 隔离构建安全、Mainweb 暂存 | PASS | `v0736/backend-security/assets.json`，96 资产及 225 404 断言，GET-only、POST 403、no-store、noindex、CSP 和健康配置；8876 Next 暂存 smoke |
+| 公网资产、安全及 HTTPS 入口 | PASS | `v0736-public-security/assets.json`，96 项资产（20 张 PNG）与隔离构建一致，225 项封堵断言通过；Mainweb、CookWhat 和二维码入口 200，Inspector 公网 404 |
+| 公网 Chromium smoke、双语、下载、分享调用及首帧 | PASS | `v0736/public-smoke.log`、`v0736-public-interaction/acceptance.json`，实际下载英文 ACTIVITY 原图并核对哈希，切换中文后预览对应图，模拟 Web Share 接收正确 PNG |
+| 公网真实标准 12 轮与报告 | PASS | `v0736/public-simple.log`、`v0736-public-simple/`，36 次正式刺激，中文 MIXED 海报与独立重放判定一致。实验期间无新增海报请求，Worker 峰值 2，结束后 0 |
 | 真实手机原生分享界面、真机二维码扫描、微信、小红书 | NOT RUN | Chromium 文件 API 测试与模拟压缩覆盖软件行为 |
 | 历史百万级随机化及大规模性能审计、生产回滚演练 | NOT RUN | 沿用历史验收。本轮检查实际 Worker 生命周期、阶段切换及协议文件差异 |
 

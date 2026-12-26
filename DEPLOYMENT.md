@@ -4,6 +4,8 @@
 
 - 应用构建 `data/preview-073-6/`，科研呈现协议 `0.7.3-preview.3`，保留 preview.2–preview.5。后端与 Mainweb 仅放行 `/preview-073-6/` 的 96 个精确运行资源。公开健康检查返回 `demoOnly:true, researchEnabled:false`。
 - `deploy/preview-073-6.sh` 支持 `stage|activate|rollback`。隔离 ChronoGestalt 构建在 8877 完成 96 项哈希及 225 项封堵检查。Mainweb 使用备份 `~/Mainweb/backup/chronogestalt-v0736-20261226/`，暂存构建 `.next.cg-v0736` 在 8876 验收通过。候选 BUILD_ID 为 `eQsBzFz5jEjZiG4tokJ4o`，生产基线为 `bgXkxIDRxoVHNl1Vri9QN`。
+- 2026-12-26 生产激活完成。正式 HTTPS 返回应用 `0.7.3-preview.6` 与原协议及三个哈希。公网逐字节复核 96 项资源（含 20 张 PNG）和 225 项封堵断言全部 PASS。POST 返回 403，响应保持 no-store、noindex 和 CSP。证据见 `test-results/v0736/activate.log` 和 `test-results/v0736-public-security/assets.json`。
+- Mainweb 首页、两个项目页、CookWhat 应用均返回 200。二维码入口跟随规范重定向后返回 200。公网 Chromium smoke、真实标准 12 轮、语言切换、实际下载及模拟文件分享调用均通过。保留激活前构建 `.next.bak-chronogestalt-v0736-20261226`，激活所用源码和前置验收提交为 `5a34ef5`，已推送私有 `origin/develop`。
 - 检查到历史 Inspector 临时服务处于停止状态，已按既有方式恢复。它仅监听 `127.0.0.1:8766`，回环 GET 200，公网 Inspector 404。
 - 回滚使用 `bash deploy/preview-073-6.sh rollback`，校验 BUILD_ID 后恢复预览 .5 的服务参数、路由和保留的 Mainweb 构建，检查协议版本及封堵。正式生产回滚演练 NOT RUN。
 
