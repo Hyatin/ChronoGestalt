@@ -1,5 +1,26 @@
 # Acceptance evidence — 2026-12-20
 
+## 0.7.3-preview.6 分享海报验收
+
+| 验收项 | 结果 | 证据 |
+|---|---|---|
+| 20 张成品格式、角色、语言和 SHA-256，源与构建逐字节一致 | PASS | `test-results/v0736/posters.json` 和 [逐张哈希与二维码表](SHARE_POSTERS_v0.7.3-preview.6.md) |
+| 逐张视觉检查与三种尺寸的二维码 | PASS | 中文双语、英文纯英文、完整人物及二维码，OpenCV 解码 60/60。JPEG 样本为 540×960（质量 72）、360×640（质量 70） |
+| 角色语言映射、双主题、320/390/768/1280px | PASS | `v0736-bundle-character-roles/synthetic-content-checks.json`，160 个组合，以及实际 Chromium 下载的 20 份 SHA-256 证据，各文件一次下载 |
+| 分享文件与浏览器兼容行为 | PASS | `v0736-interaction/acceptance.json`，浏览器内模拟支持与不支持文件分享，校验 File 内容与文件名，覆盖取消、系统失败、下载回退、图片重试及快速切换语言 |
+| 首帧明暗主题与 preview.5 原交互 | PASS | `v0736-interaction/acceptance.json`、`v0736/preview5-interaction.log`，断言冷启动深色与已保存浅色首帧背景 |
+| 完整源码测试 | PASS | `v0736/npm-final.log`，59/59 |
+| 生成协议、固定种子分配与刺激资产 | PASS | `v0736/protocol-equality.json`，主协议及两个 Extra 对象相同，四种入口分配相同，71 个共享资源字节相同 |
+| 浏览器 smoke、标准 12 轮全流程 | PASS | `v0736/smoke.log`、`v0736/simple.log`、`v0736-bundle-simple/` |
+| 真实 20 轮及第 12–19 轮阶段报告 | PASS | `v0736/full.log`、`v0736-bundle-full/`，60 次正式刺激。`v0736/actual-roles.json` 使用 preview.5 判分重放响应，第 12–18 轮为 MIXED，第 19 轮与第 20 轮为 FLOW。各报告显示与当时角色一致的海报，继续实验时无新增海报请求。 |
+| 两个 Extra 各一轮真实代表性回归 | PASS | `v0736/progress.log`、`v0736/long.log`，Extra 报告无海报及海报请求 |
+| 10 种理想等待界面与资源释放 | PASS | `v0736-bundle-character-roles/ideal-*.json`，启动、停止、完成、结束模拟及 Worker 清理 |
+| 隔离构建安全、Mainweb 暂存 | PASS | `v0736/backend-security/assets.json`，96 资产及 225 404 断言，GET-only、POST 403、no-store、noindex、CSP 和健康配置；8876 Next 暂存 smoke |
+| 真实手机原生分享界面、真机二维码扫描、微信、小红书 | NOT RUN | Chromium 文件 API 测试与模拟压缩覆盖软件行为 |
+| 历史百万级随机化及大规模性能审计、生产回滚演练 | NOT RUN | 沿用历史验收。本轮检查实际 Worker 生命周期、阶段切换及协议文件差异 |
+
+并发跑真实 12/20 轮并同时运行 Mainweb 构建时，首次两条流程因现有计时阈值中断，记录为 FAIL（`simple-concurrent.log`、`full-concurrent.log` 及各自的 `interruption-1.json`）。串行复验沿用原计时标准。浏览器测试脚本中的首次首帧采集未启用 CDP Page 域，修正采集后通过。默认沙箱的回环绑定返回 EPERM，源码 HTTP 测试在授权环境复验。
+
 ## 0.7.3-preview.5 — interaction logic audit patch (2026-12-23)
 
 | Gate | Verdict | Evidence |

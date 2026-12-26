@@ -1,5 +1,12 @@
 # ChronoGestalt preview deployment
 
+## 0.7.3-preview.6
+
+- 应用构建 `data/preview-073-6/`，科研呈现协议 `0.7.3-preview.3`，保留 preview.2–preview.5。后端与 Mainweb 仅放行 `/preview-073-6/` 的 96 个精确运行资源。公开健康检查返回 `demoOnly:true, researchEnabled:false`。
+- `deploy/preview-073-6.sh` 支持 `stage|activate|rollback`。隔离 ChronoGestalt 构建在 8877 完成 96 项哈希及 225 项封堵检查。Mainweb 使用备份 `~/Mainweb/backup/chronogestalt-v0736-20261226/`，暂存构建 `.next.cg-v0736` 在 8876 验收通过。候选 BUILD_ID 为 `eQsBzFz5jEjZiG4tokJ4o`，生产基线为 `bgXkxIDRxoVHNl1Vri9QN`。
+- 检查到历史 Inspector 临时服务处于停止状态，已按既有方式恢复。它仅监听 `127.0.0.1:8766`，回环 GET 200，公网 Inspector 404。
+- 回滚使用 `bash deploy/preview-073-6.sh rollback`，校验 BUILD_ID 后恢复预览 .5 的服务参数、路由和保留的 Mainweb 构建，检查协议版本及封堵。正式生产回滚演练 NOT RUN。
+
 ## 0.7.3-preview.5 — interaction logic audit patch (2026-12-23)
 - Display version `0.7.3-preview.5`; protocol remains `0.7.3-preview.3` with unchanged hashes (rationale in `EXPERIMENT_PROTOCOL_v0.7.3-preview.3.md` §6). Independent immutable `data/preview-073-5/` built with `node scripts/build-preview.mjs --preview0735`; published preview-073-4/3/2 bundles preserved.
 - `deploy/preview-073-5.sh` reuses preview.4 silent startup retry helper; backup `~/Mainweb/backup/chronogestalt-v0735-20261223`, staged `.next.cg-v0735`, previous preview.4 build retained `.next.bak-chronogestalt-v0735-20261223`; route allowlist includes exact `/preview-073-5/` 75 assets; drop-in `--preview-073-5`; rollback restores preview.4.

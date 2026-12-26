@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3-preview.6
+
+- 集成 10 种结果的 20 张成品海报，按报告语言和角色 ID 加载对应的原始 1080×1920 PNG。报告支持完整预览、原图下载与浏览器文件分享。
+- 保留长篇报告、原始角色插画、实验统计和等待界面。科研呈现协议继续使用 `0.7.3-preview.3` 及原有 Main、Progress、Long 哈希。
+- 以 `preview-073-6` 独立构建和精确名单发布。素材目录、内部校验、私有 Inspector 和研究采集继续受限。
+
 ## 0.7.3-preview.5 (interaction logic audit patch, 2026-12-23)
 - Fixed P1/P2 interaction defects: consent language/theme resets/lost mode; Extra/non-character report settings locked; exit confirmation cancellation/state restoration; early pre-configuration landing race; async start double-click/settings race; Extra report replay session leakage; character poster early-fallback/duplicate-click guard; ideal simulation Stop/Start state consistency; duplicated reportShownAt on language refresh; timing copy fallback reuse; skip-round duplicate guard. Full matrix and pre/post evidence in `INTERACTION_LOGIC_AUDIT_v0.7.3-preview.5.md`.
 - Experimental presentation protocol verified unchanged (`0.7.3-preview.3`, main `0f4e0584…`, progress `5ceb45cf…`, long `2e3fc7ed…`); independent patch bundle `data/preview-073-5/` / `/preview-073-5/`, historical packages preview.4/3/2 retained.
