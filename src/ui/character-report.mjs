@@ -1,3 +1,4 @@
+const posterUI = import.meta.url.includes('/preview-073-6/') ? await import('./share-poster.mjs') : null;
 export const reportContentVersion='character-report-v1';
 const contentURL=new URL('../report/content/profiles.json',import.meta.url);
 let contentPromise;
@@ -45,7 +46,7 @@ export async function shareCard(item,stats,language,portrait,theme){
  rightText(tr('本次选择画像 · 非心理诊断','Choice profile · Not a psychological diagnosis'),1261,20,c.muted,'normal',460);
  return canvas;
 }
-export function renderCharacterContent(host,stats,language,extended,profiles){
+export function renderCharacterContent(host,stats,language,extended,profiles,posterOpen=false){
  const tr=(zh,en)=>language==='zh'?zh:en;
  const item=profiles.profiles.find(profile=>profile.id===stats.role);
  if(!item)throw Error('Unknown report role');
@@ -75,7 +76,9 @@ export function renderCharacterContent(host,stats,language,extended,profiles){
  node('p',tr('模拟示意，并非真实任务的完成比例；设计建议未经验证。','Simulation only, not actual task completion percentages; design suggestion not validated.'),ideal);
  const supported=stats.rows.find(row=>row.id===stats.role);if(!fallback&&supported?.nSeen)node('p',tr(`${supported.nPos} / ${supported.nSeen} 轮独立相关对照支持此方向，建议仅基于本次选择。`,`${supported.nPos} of ${supported.nSeen} independent relevant rounds support this direction; the suggestion is based only on these choices.`),ideal);
  const cards=host.querySelectorAll('.dimension-grid .dimension-card');for(const [index,row] of stats.rows.entries())if(cards[index])cards[index].querySelector('h2').textContent=names(row.id);
- const save=host.querySelector('#save-card');let saving=false;save.disabled=false;save.onclick=async()=>{
+ const save=host.querySelector('#save-card');
+ if(posterUI){posterUI.mountSharePoster(host,save,item.id,language,copy.name,posterOpen);return item;}
+ let saving=false;save.disabled=false;save.onclick=async()=>{
   if(saving)return;saving=true;save.disabled=true;try{
   const theme=document.documentElement.dataset.theme==='light'?'light':'dark';
   const canvas=await shareCard(item,stats,language,portrait,theme);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(blob){const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ChronoGestalt-result.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
