@@ -1,5 +1,6 @@
+import {hash} from 'node:crypto';
 import {spawn,execFileSync} from 'node:child_process';
-import {mkdtemp, rm, mkdir, writeFile,readFile} from 'node:fs/promises';
+import {mkdtemp, rm, mkdir, writeFile,readFile,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import assert from 'node:assert/strict';
@@ -18,14 +19,14 @@ const boardMode=process.argv.includes('--board');
 const boardQ18=process.argv.includes('--board-q18');
 const previewMode=process.argv.find(arg=>arg.startsWith('--preview='))?.split('=')[1];
 const bundle=process.argv.includes('--bundle'),previewPublic=process.argv.includes('--preview-public');
-const preview0735=process.argv.includes('--preview0735'),preview0734=preview0735||process.argv.includes('--preview0734'),preview0733=preview0734||process.argv.includes('--preview0733'),preview0732=preview0733||process.argv.includes('--preview0732'),preview073=preview0732||process.argv.includes('--preview073'),preview3=preview073||process.argv.includes('--preview3'),preview2=preview3||process.argv.includes('--preview2');
-const characterNamespace=preview0735?'preview-073-5':preview0734?'preview-073-4':preview0733?'preview-073-3':preview0732?'preview-073-2':'preview-073';
+const preview0736=process.argv.includes('--preview0736'),preview0735=preview0736||process.argv.includes('--preview0735'),preview0734=preview0735||process.argv.includes('--preview0734'),preview0733=preview0734||process.argv.includes('--preview0733'),preview0732=preview0733||process.argv.includes('--preview0732'),preview073=preview0732||process.argv.includes('--preview073'),preview3=preview073||process.argv.includes('--preview3'),preview2=preview3||process.argv.includes('--preview2');
+const characterNamespace=preview0736?'preview-073-6':preview0735?'preview-073-5':preview0734?'preview-073-4':preview0733?'preview-073-3':preview0732?'preview-073-2':'preview-073';
 const repeat=Number(process.argv.find(arg=>arg.startsWith('--repeat='))?.slice(9)??1);
 const seedByte=Number(process.argv.find(arg=>arg.startsWith('--seed-byte='))?.slice(12)??2);assert(Number.isInteger(seedByte)&&seedByte>=0&&seedByte<=255);
 const representative=process.argv.includes('--representative');
 if(previewMode)process.umask(0o077);
-const output=resolve(previewMode?`test-results/${preview0735?'v0735':preview0734?'v0734':preview0733?'v0733':preview0732?'v0732':preview073?'v073':preview3?'v0723':preview2?'v0722':'v072'}-${previewPublic?'public-':bundle?'bundle-':''}${previewMode}${repeat>1?'-continuous':''}${seedByte!==2?'-seed'+seedByte:''}`:boardMode?'test-results/v071-board':extraMode?`test-results/v071-${ratings?'ratings':extraMode}`:intermediate?'test-results/v070-intermediate':interaction?'test-results/v063-interaction':smoke?'test-results/v063-r1':candidateRun?(rolesOnly?'test-results/v070-roles':finalRun?'test-results/v070-game-final':'test-results/v070-game'):publicRun?(finalRun?'test-results/v063-r3-final':'test-results/v063-r3'):rolesOnly?'test-results/v063-roles':'test-results/v063-r2');await mkdir(output,{recursive:true,mode:0o700});
-const server=createServer({inspector:!!previewMode&&!bundle&&!previewPublic||boardMode||candidateRun||!!extraMode,publicPreview:bundle,preview2,preview3,preview073,preview0732,preview0733,preview0734,preview0735,...(preview073?{[preview0735?'nextDirectory':preview0734?'patchDirectory':preview0733?'designDirectory':preview0732?'polishedDirectory':'characterDirectory']:resolve(process.argv.find(arg=>arg.startsWith('--release='))?.slice(10)??('data/'+characterNamespace))+'/'}:{})});
+const output=resolve(previewMode?`test-results/${preview0736?'v0736':preview0735?'v0735':preview0734?'v0734':preview0733?'v0733':preview0732?'v0732':preview073?'v073':preview3?'v0723':preview2?'v0722':'v072'}-${previewPublic?'public-':bundle?'bundle-':''}${previewMode}${repeat>1?'-continuous':''}${seedByte!==2?'-seed'+seedByte:''}`:boardMode?'test-results/v071-board':extraMode?`test-results/v071-${ratings?'ratings':extraMode}`:intermediate?'test-results/v070-intermediate':interaction?'test-results/v063-interaction':smoke?'test-results/v063-r1':candidateRun?(rolesOnly?'test-results/v070-roles':finalRun?'test-results/v070-game-final':'test-results/v070-game'):publicRun?(finalRun?'test-results/v063-r3-final':'test-results/v063-r3'):rolesOnly?'test-results/v063-roles':'test-results/v063-r2');await mkdir(output,{recursive:true,mode:0o700});
+const server=createServer({inspector:!!previewMode&&!bundle&&!previewPublic||boardMode||candidateRun||!!extraMode,publicPreview:bundle,preview2,preview3,preview073,preview0732,preview0733,preview0734,preview0735,preview0736,...(preview073?{[preview0736?'cinematicDirectory':preview0735?'nextDirectory':preview0734?'patchDirectory':preview0733?'designDirectory':preview0732?'polishedDirectory':'characterDirectory']:resolve(process.argv.find(arg=>arg.startsWith('--release='))?.slice(10)??('data/'+characterNamespace))+'/'}:{})});
 if(['diagnose','timing-faults'].includes(previewMode)){const handler=server.listeners('request')[0];server.removeListener('request',handler);server.on('request',(request,response)=>{if(request.url.endsWith('/feedback-worker-v4.mjs'))setTimeout(()=>handler(request,response),650);else handler(request,response);});}
 if(previewMode==='worker-fault'&&preview3){const handler=server.listeners('request')[0];server.removeListener('request',handler);server.on('request',(request,response)=>{if(request.url.includes('timed-feedback-worker.mjs?runtime-fault')){response.writeHead(200,{'Content-Type':'text/javascript'});response.end("await import('./timed-feedback-worker.mjs');setTimeout(()=>{throw Error('injected runtime fault')},500);");}else handler(request,response);});}
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
@@ -49,11 +50,32 @@ try {
   let interruptions=0;const screen=async name=>{for(;;){await until(`document.querySelector('#app')?.dataset.screen===${JSON.stringify(name)}${preview3&&name==='answer'?"||document.querySelector('#app')?.dataset.screen==='interrupted'":''}`,previewMode||extraMode||boardMode?420000:40000);if(!(preview3&&name==='answer'&&await evaluate("document.querySelector('#app').dataset.screen==='interrupted'")))return;interruptions++;await shot('interruption-'+interruptions);const reason=await evaluate("document.querySelector('#interruption-reason').dataset.reason");await command('Browser.grantPermissions',{origin:new URL(base).origin,permissions:['clipboardReadWrite','clipboardSanitizedWrite']});await evaluate("[...document.querySelectorAll('#app button')].find(button=>/复制诊断摘要|Copy diagnostic summary/.test(button.textContent)).click()");await delay(200);const summary=await evaluate("navigator.clipboard.readText()");await writeFile(join(output,'interruption-'+interruptions+'.json'),JSON.stringify({reason,summary:JSON.parse(summary),networkFaults,completed:await evaluate('cgRecords.length')},null,2));console.log('INTERRUPTION',reason,summary,JSON.stringify(networkFaults));if(!previewPublic||!await evaluate("!!document.querySelector('#retry-round')"))throw Error(reason);await click('#retry-round');}};
   const click=async selector=>{assert(await evaluate(`(()=>{const node=document.querySelector(${JSON.stringify(selector)});if(!node||node.disabled)return false;node.click();return true;})()`),selector);};
   const fit=async()=>assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'), 'viewport overflow');
-  const shot=async name=>{await fit();await delay(80);const {result}=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(output,`${name}.png`),Buffer.from(result.data,'base64'));if(previewMode)await writeFile(join(output,`${name}.json`),JSON.stringify({name,mode:previewMode,version:preview0735?'0.7.3-preview.5':preview0734?'0.7.3-preview.4':preview0733?'0.7.3-preview.3':preview0732?'0.7.3-preview.2':preview073?'0.7.3-preview.1':preview3?'0.7.2-preview.3':preview2?'0.7.2-preview.2':'0.7.2-preview.1',...await evaluate('({width:innerWidth,height:innerHeight,language:document.documentElement.lang,theme:document.documentElement.dataset.theme,screen:document.querySelector("#app").dataset.screen})')},null,2));};
+  const shot=async name=>{await fit();await delay(80);const {result}=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(join(output,`${name}.png`),Buffer.from(result.data,'base64'));if(previewMode)await writeFile(join(output,`${name}.json`),JSON.stringify({name,mode:previewMode,version:preview0736?'0.7.3-preview.6':preview0735?'0.7.3-preview.5':preview0734?'0.7.3-preview.4':preview0733?'0.7.3-preview.3':preview0732?'0.7.3-preview.2':preview073?'0.7.3-preview.1':preview3?'0.7.2-preview.3':preview2?'0.7.2-preview.2':'0.7.2-preview.1',...await evaluate('({width:innerWidth,height:innerHeight,language:document.documentElement.lang,theme:document.documentElement.dataset.theme,screen:document.querySelector("#app").dataset.screen})')},null,2));};
   await command('Runtime.enable');await command('Network.enable');await screen('landing');
   await command('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate("window.cgRecords=[];document.addEventListener('cg:trial-recorded',event=>window.cgRecords.push(event.detail));");
   await shot('desktop-home');await click('#theme');await shot('desktop-dark');await click('#theme');
+  const posterRequests=()=>network.filter(item=>item.url.includes('/report/posters/'));
+  const checkSelectedPoster=async round=>{
+    await until("!!document.querySelector('.character-article')");
+    assert.equal(await evaluate("document.querySelector('#share-poster img')"),null);
+    const before=posterRequests().length;
+    await click('#save-card');
+    await until("document.querySelector('#share-poster img:not([hidden])')?.naturalWidth===1080");
+    const selection=await evaluate(`(async()=>{
+      const {loadProfiles}=await import('/chronogestalt/${characterNamespace}/ui/character-report.mjs');
+      const language=document.documentElement.lang;
+      const name=document.querySelector('.character-hero h1').textContent;
+      const role=(await loadProfiles()).profiles.find(item=>item[language].name===name).id;
+      const img=document.querySelector('#share-poster img');
+      return {role,language,src:img.src,height:img.naturalHeight};
+    })()`);
+    assert.equal(selection.height,1920);
+    assert(selection.src.endsWith('/'+(selection.language==='zh'?'chposters':'enposters')+'/ChronoGestalt_'+selection.role+'.png'));
+    assert(posterRequests().slice(before).length>0);
+    assert(posterRequests().slice(before).every(item=>item.url===selection.src));
+    await writeFile(join(output,'poster-round-'+round+'.json'),JSON.stringify(selection));
+  };
   if(previewMode==='character-layout'&&preview073){
     const records=[];
     for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],[1280,900],[1920,1080]]){
@@ -69,8 +91,14 @@ try {
   }else if(previewMode==='character-roles'&&preview073){
     const profiles=await evaluate(`fetch('/chronogestalt/${characterNamespace}/report/content/profiles.json').then(response=>response.json())`);
     const checks=[];
+    const approvals=preview0736?JSON.parse(await readFile('ChronoGestalt_Character_Report_Pack/ChronoGestalt_Cinematic_Posters_10/poster-manifest.json','utf8')).roles:null;
+    const downloads=join(profile,'downloads');
+    if(preview0736){
+      await mkdir(downloads);
+      await command('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads});
+    }
     await evaluate(`window.activeWorkers=0;window.peakWorkers=0;const Native=Worker;window.Worker=class extends Native{constructor(...args){super(...args);activeWorkers++;peakWorkers=Math.max(peakWorkers,activeWorkers)}terminate(){if(!this.closed){this.closed=true;activeWorkers--}super.terminate()}};window.pngs=[];const originalBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(callback,...args){originalBlob.call(this,blob=>{pngs.push(blob);callback(blob)},...args)};`);
-    for(const language of ['zh','en'])for(const theme of ['dark','light'])for(const width of [320,390,1280]){
+    for(const language of ['zh','en'])for(const theme of ['dark','light'])for(const width of (preview0736?[320,390,768,1280]:[320,390,1280])){
       const height=width===320?640:width===390?844:900;await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<768});
       if(await evaluate('document.documentElement.lang')!==language)await click('#language');if(await evaluate('document.documentElement.dataset.theme')!==theme)await click('#theme');
       for(const profile of profiles.profiles){
@@ -80,14 +108,45 @@ try {
         await evaluate(`document.querySelector('.character-hero img').decode()`);await fit();
         const check=await evaluate(`({name:document.querySelector('.character-hero h1').textContent,quote:document.querySelector('.character-hero blockquote').textContent,chapters:[...document.querySelectorAll('.character-article section[id]')].map(section=>({heading:section.querySelector('h2').textContent,paragraphs:[...section.querySelectorAll('p')].map(p=>p.textContent)})),image:document.querySelector('.character-hero img').src,width:innerWidth,height:innerHeight})`);
         assert.deepEqual(check.chapters,profile[language].chapters.filter(chapter=>!chapter.extendedOnly).map(({heading,paragraphs})=>({heading,paragraphs})));assert(check.image.endsWith(profile.image));checks.push({role:profile.id,language,theme,width,height,chapters:check.chapters.length});
+        if(preview0736){
+          await click('#save-card');
+          await until("document.querySelector('#share-poster img:not([hidden])')?.naturalWidth===1080");
+          const poster=await evaluate(`(()=>{const img=document.querySelector('#share-poster img'),box=img.getBoundingClientRect();return {url:img.src,height:img.naturalHeight,ratio:box.width/box.height}})()`);
+          assert(poster.url.endsWith('/'+approvals[profile.id][language].path));
+          assert.equal(poster.height,1920);
+          assert(Math.abs(poster.ratio-9/16)<0.002, JSON.stringify({poster,width,theme,language,role:profile.id}));
+          await fit();
+          if(width===390&&theme==='dark'){
+            const filename=`ChronoGestalt-${profile.id}-${language}.png`;
+            const download=join(downloads,filename);
+            await evaluate("document.querySelector('.poster-actions button').click();document.querySelector('.poster-actions button').click()");
+            let bytes;
+            for(let attempt=0;attempt<100&&!bytes;attempt++){
+              bytes=await readFile(download).catch(error=>{if(error.code!=='ENOENT')throw error;});
+              if(!bytes)await delay(50);
+            }
+            assert(bytes,'Browser download '+filename);
+            const sha256=hash('sha256',bytes);
+            assert.equal(sha256,approvals[profile.id][language].sha256);
+            await writeFile(join(output,'download-'+profile.id+'-'+language+'.json'),JSON.stringify({filename,sha256,bytes:bytes.length}));
+            await evaluate("document.querySelector('#share-poster img').scrollIntoView({block:'start',behavior:'instant'})");
+            await shot('poster-'+profile.id+'-'+language);
+          }
+          await click('#save-card');
+        }
         if(theme==='dark'&&[320,1280].includes(width)){await evaluate('scrollTo(0,0)');await shot(`synthetic-${profile.id}-${language}-${width}`);}
         if(theme==='light'&&width===1280){
           await evaluate(`(async()=>{const module=await import('/chronogestalt/${characterNamespace}/ui/character-report.mjs');document.querySelector('.character-article').remove();module.renderCharacterContent(document.querySelector('#app'),${JSON.stringify(stats)},${JSON.stringify(language)},true,await module.loadProfiles());})()`);
           const extended=await evaluate("[...document.querySelectorAll('.character-article section[id]')].map(section=>({heading:section.querySelector('h2').textContent,paragraphs:[...section.querySelectorAll('p')].map(p=>p.textContent)}))");assert.deepEqual(extended,profile[language].chapters.map(({heading,paragraphs})=>({heading,paragraphs})));
-          await click('.character-nav a');assert(await evaluate("document.activeElement.id.startsWith('character-chapter-')"));await click('#save-card');await until('pngs.length>0');const png=await evaluate("(async()=>{const blob=pngs.shift(),data=new Uint8Array(await blob.arrayBuffer());let binary='';for(const byte of data)binary+=String.fromCharCode(byte);return btoa(binary);})()");const pngBytes=Buffer.from(png,'base64');if(preview0732){assert.equal(pngBytes.readUInt32BE(16),1080);assert.equal(pngBytes.readUInt32BE(20),1350);}await writeFile(join(output,`synthetic-${profile.id}-${language}-card.png`),pngBytes);
+          await click('.character-nav a');assert(await evaluate("document.activeElement.id.startsWith('character-chapter-')"));if(!preview0736){await click('#save-card');await until('pngs.length>0');const png=await evaluate("(async()=>{const blob=pngs.shift(),data=new Uint8Array(await blob.arrayBuffer());let binary='';for(const byte of data)binary+=String.fromCharCode(byte);return btoa(binary);})()");const pngBytes=Buffer.from(png,'base64');if(preview0732){assert.equal(pngBytes.readUInt32BE(16),1080);assert.equal(pngBytes.readUInt32BE(20),1350);}await writeFile(join(output,`synthetic-${profile.id}-${language}-card.png`),pngBytes);}
           if(language==='en'&&process.argv.includes('--ideal-check')){if(preview0732&&profile.id==='MINIMAL'){assert(await evaluate("getComputedStyle(document.querySelector('.ideal-display .activity-panel')).display==='none'"));await click('button[aria-expanded=false]');assert(await evaluate("getComputedStyle(document.querySelector('.ideal-display .activity-panel')).display!=='none'"));}await click('#replay-ideal');await until('activeWorkers===2');await click('#pause-ideal');await until('activeWorkers===0');await click('#replay-ideal');await until("document.querySelector('.report-ideal .task-window.task-complete')!==null",15000);assert.equal(await evaluate('activeWorkers'),0);if(preview0732){const idealRows=await evaluate("({activity:document.querySelector('.ideal-display').dataset.activity,count:document.querySelector('.ideal-display .activity-lines').children.length,clipped:[...document.querySelectorAll('.ideal-display .log-line')].some(row=>row.scrollWidth>row.clientWidth)})");assert(!idealRows.clipped);if(['SIGNAL','ACTIVITY','HARMONY','RHYTHM'].includes(profile.id))assert.equal(idealRows.count,6);await writeFile(join(output,`ideal-${profile.id}.json`),JSON.stringify(idealRows));await evaluate("document.querySelector('.report-ideal').scrollIntoView({block:'start',behavior:'instant'})");await shot(`synthetic-${profile.id}-ideal-complete`);}await click('#replay-ideal');await until('activeWorkers===2');await click('#end-ideal');await until('activeWorkers===0');await evaluate("document.querySelector('.report-ideal').scrollIntoView({block:'start',behavior:'instant'})");await shot(`synthetic-${profile.id}-ideal-ended`);}
         }
       }
+    }
+    if(preview0736){
+      const filenames=profiles.profiles.flatMap(profile=>['zh','en'].map(language=>`ChronoGestalt-${profile.id}-${language}.png`));
+      assert.deepEqual((await readdir(downloads)).sort(),filenames.sort());
+      console.log('PASS 20 browser PNG downloads, exact bytes and one download per double click');
     }
     await writeFile(join(output,'synthetic-content-checks.json'),JSON.stringify(checks,null,2));console.log(`PASS ${checks.length} synthetic report-content checks (not scoring reachability)`);
   }else if(previewMode==='timing-health'){
@@ -156,16 +215,19 @@ try {
     for(let sessionNumber=1;sessionNumber<=repeat;sessionNumber++){
     await evaluate('window.cgRecords=[]');await sample(sessionNumber,0);await shot('home');await click('#'+previewMode);await click('#agree');await screen('tutorial');if(extra)await click('#start-extra');else{await click('#practice');await screen('answer');await click('#indistinguishable');await click('#continue');}if(!preview2){await screen('intro');await click('#next-round');}
     for(let index=0;index<count;index++){
-      await screen('stimulus');if(index===0){for(const label of ['A','B','C']){await until(`document.querySelector('.board-card[data-label=${label}]')?.dataset.state==='running'`,130000);await delay(400);await shot(`playing-${label}`);}}
-      await screen('answer');assert(await evaluate("activeWorkers===0&&peakWorkers===2&&[...document.querySelectorAll('.board-card')].every(card=>card.dataset.state==='completed')"));await sample(sessionNumber,index+1);
+      await screen('stimulus');const beforeStimulus=posterRequests().length;if(index===0){for(const label of ['A','B','C']){await until(`document.querySelector('.board-card[data-label=${label}]')?.dataset.state==='running'`,130000);await delay(400);await shot(`playing-${label}`);}}
+      await screen('answer');if(preview0736)assert.equal(posterRequests().length,beforeStimulus);assert(await evaluate("activeWorkers===0&&peakWorkers===2&&[...document.querySelectorAll('.board-card')].every(card=>card.dataset.state==='completed')"));await sample(sessionNumber,index+1);
       if(preview0732){const layout=await evaluate(`(async()=>{const prefix='/chronogestalt/${characterNamespace}/candidate/',{allocatePreview}=await import(prefix+'random-v4.mjs'),{applyDisplayCapacity}=await import(prefix+'presentation-v2.mjs'),registry=await import(prefix+'preview-registry.mjs'),mode=${JSON.stringify(previewMode)},trial=applyDisplayCapacity(await allocatePreview(mode,'${'00'.repeat(15)+seedByte.toString(16).padStart(2,'0')}'),registry.PREVIEW_EXTRAS[mode]??registry.PREVIEW_PROTOCOL)[${index}];return {question:trial.questionId,conditions:trial.conditions.map(condition=>{const card=document.querySelector('.board-card[data-label='+condition.label+']'),panel=card.querySelector('.activity-panel'),list=card.querySelector('.activity-lines'),rows=[...list.children];return {id:condition.id,activity:condition.config.activity,capacity:condition.config.lines,count:rows.length,height:panel.clientHeight,fit:list.getBoundingClientRect().bottom<=panel.getBoundingClientRect().bottom,clipped:rows.some(row=>row.scrollWidth>row.clientWidth)};})};})()`);assert.equal(new Set(layout.conditions.map(c=>c.height)).size,1);for(const c of layout.conditions){assert(c.fit&&!c.clipped);if(c.activity==='I00'||c.activity==='I01')assert.equal(c.count,c.activity==='I00'?0:1);else assert(c.count<=c.capacity);}displayRows.push(layout);await writeFile(join(output,'display-capacity.json'),JSON.stringify(displayRows,null,2));}
       if(index===0)await shot('all-completed');if(index===6)await click('#indistinguishable');else{const first='ABC'[index%3],last='ABC'[(index%3+(index%6<3?1:2))%3];await click('#choice-'+first);if(index===0)await shot('fastest');await click('#choice-'+last);if(index===0){await shot('result');await click('#change-choice');await click('#choice-'+first);await click('#choice-'+last);}}
       const stageReport=preview073&&previewMode==='full'&&process.argv.includes('--stage-reports')&&index>=11&&index<19;
       await click(stageReport||representative&&extra?'#view-report':'#continue');if(stageReport||index===count-1&&(!representative||extra))await screen('report');const records=await evaluate('cgRecords');assert.equal(records.length,index+1);assert(records.at(-1).runs.every(run=>run.timingValid&&run.complete&&run.precomplete<1));await writeFile(join(output,repeat>1?`timings-${sessionNumber}.json`:'timings.json'),JSON.stringify(records,null,2));console.log(`PASS ${previewMode} session ${sessionNumber} ${index+1}/${count}`);
-      if(stageReport){await until('!!document.querySelector(".character-article")');await shot(`stage-report-${index+1}`);await click('#extend');await screen('stimulus');}
+      if(preview0736&&stageReport){if(index===11)assert.equal(posterRequests().length,0);await checkSelectedPoster(index+1);}
+      if(stageReport){await until('!!document.querySelector(".character-article")');await shot(`stage-report-${index+1}`);await click('#extend');await screen('stimulus');if(preview0736)assert.equal(await evaluate("!!document.querySelector('#share-poster')"),false);}
     }
     if(sessionNumber<repeat){await screen('report');if(preview073)await until('!!document.querySelector(".character-article")');await click('#restart');await screen('landing');await sample(sessionNumber,'released');}
     }
+    if(preview0736&&!extra&&!representative){if(previewMode==='simple')assert.equal(posterRequests().length,0);await checkSelectedPoster(count);}
+    if(preview0736&&extra){assert.equal(posterRequests().length,0);assert.equal(await evaluate("!!document.querySelector('#share-poster')"),false);}
     if(representative&&!extra){await screen('stimulus');await click('#exit');await click('#confirm-exit');await screen('landing');}else await shot('report');if(!extra&&!representative){await click('#replay-ideal');await until("document.querySelector('.report-ideal .task-window.task-complete')!==null",15000);await shot('ideal-completed');}if(preview073&&!representative){await click('#restart');await screen('landing');await sample(repeat,'final-released');assert(await evaluate('activeWorkers===0&&resourceCounts().intervals===0&&resourceCounts().frames===0'));if(previewMode==='long'&&seedByte!==2){await command('HeapProfiler.collectGarbage');await sample(repeat,'after-explicit-gc');}}const evidence=await evaluate('({workerMessages,peakWorkers,activeWorkers,viewport:[innerWidth,innerHeight],language:document.documentElement.lang,theme:document.documentElement.dataset.theme})');assert(evidence.workerMessages.filter(row=>row.url.includes('feedback-worker')).every(row=>row.keys.join(',')==='activityState,config,progressState,runId,type'));assert(evidence.workerMessages.filter(row=>row.url.includes('task-worker')).every(row=>row.keys.join(',')==='durationMs,runId,taskState,type'));assert.equal(issues.length,0);assert(network.every(item=>item.method==='GET'&&(item.url.startsWith(previewPublic?base.replace(/\/$/,''):local)||(previewPublic&&item.url==='https://hyatin.com/favicon.ico'))));await writeFile(join(output,'audit.json'),JSON.stringify(evidence,null,2));console.log(`PASS ${previewMode} ${representative?'representative real round':'complete real session'}`);
   }else if(boardMode){
     await evaluate(`window.seed=4;window.activeWorkers=0;window.peakWorkers=0;window.workerMessages=[];const Native=Worker;window.Worker=class extends Native{constructor(...args){super(...args);this.url=String(args[0]);window.activeWorkers++;window.peakWorkers=Math.max(window.peakWorkers,window.activeWorkers)}postMessage(data,...args){if(data.type==='INIT')window.workerMessages.push({url:this.url,keys:Object.keys(data).sort(),at:performance.now()});super.postMessage(data,...args)}terminate(){if(!this.closed){this.closed=true;window.activeWorkers--}super.terminate()}};const original=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=array=>{if(array instanceof Uint8Array&&array.length===16){array.fill(0);array[15]=window.seed;return array;}return original(array);};`);
@@ -203,7 +265,7 @@ try {
   async function begin(mode,count,viewport){
     const started=Date.now();await evaluate('window.cgRecords=[]');await click(`#${mode}`);await screen('consent');await click('#agree');await screen('tutorial');await click('#practice');await choice(false);assert.equal(await evaluate('window.cgRecords.length'),0);
     for(let index=0;index<count;index++){
-      await click('#next-round');await screen('stimulus');if(index===0){await shot(`${viewport}-animation`);}
+      await click('#next-round');await screen('stimulus');const beforeStimulus=posterRequests().length;if(index===0){await shot(`${viewport}-animation`);}
       await until("['answer','interrupted'].includes(document.querySelector('#app')?.dataset.screen)",extraMode?90000:40000);
       if(await evaluate("document.querySelector('#app').dataset.screen==='interrupted'")){console.log(`${mode} round ${index+1}: timing interruption, retry`);await click('#retry-round');await screen('answer');}
       if(index===0){await click('#choice-A');assert(await evaluate("document.querySelector('#choice-A').disabled"));await shot(`${viewport}-answer`);await click('#choice-C');await click('#change-choice');}

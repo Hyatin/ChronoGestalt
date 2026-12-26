@@ -1,14 +1,18 @@
+import {hash} from 'node:crypto';
 import {spawn} from 'node:child_process';
-import {mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
+import {mkdtemp,rm,mkdir,writeFile,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createServer} from '../src/server.mjs';
 
+const cinematic=process.argv.includes('--preview0736');
+const namespace=cinematic?'preview-073-6':'preview-073-5';
+const version=cinematic?'0.7.3-preview.6':'0.7.3-preview.5';
 const publicRun=process.argv.includes('--public');
-const OUT=resolve(publicRun?'test-results/v0735-public-interaction':'test-results/v0735-interaction');
+const OUT=resolve(`test-results/${cinematic?'v0736':'v0735'}-${publicRun?'public-':''}interaction`);
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-let server=null,base;if(publicRun){base='https://hyatin.com/chronogestalt/';}else{server=createServer({publicPreview:true,preview0735:true,nextDirectory:resolve('data/preview-073-5')+'/'});await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}/chronogestalt/`;}
+let server=null,base;if(publicRun){base='https://hyatin.com/chronogestalt/';}else{server=createServer({publicPreview:true,preview0735:true,preview0736:cinematic});await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}/chronogestalt/`;}
 const profile=await mkdtemp(join(tmpdir(),'cg-int-'));
 const chrome=spawn('/usr/lib/chromium/chromium',['--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-sync','--no-proxy-server','--remote-debugging-port=0','--window-size=1280,900',`--user-data-dir=${profile}`,base],{stdio:['ignore','ignore','pipe']});
 let socket,issues=[],report={};
@@ -49,6 +53,24 @@ try{
  // hash back/forward does not reset/crash
  await ev("location.hash='#probe'");await reload();await wait("document.querySelector('#app')?.dataset.screen==='landing'");await ev('history.back()');await delay(120);assert.equal(await screens(),'landing');await ev('history.forward()');await delay(120);assert.equal(await screens(),'landing');
  report.settings={language:true,theme:true,persistence:true,rapid:true,keyboard:true,history:true};
+
+ if(cinematic){
+  await command('Page.enable');
+  const firstFrame=await command('Page.addScriptToEvaluateOnNewDocument',{source:`requestAnimationFrame(()=>{
+    const root=document.documentElement;
+    if(!root)return;
+    window.__firstTheme=[root.dataset.theme,root.dataset.uiScope,getComputedStyle(root).colorScheme,getComputedStyle(root).backgroundColor];
+  });`});
+  report.firstPaint=[];
+  for(const [stored,theme,background] of [[null,'dark','oklch(0.13 0.01 260)'],['light','light','oklch(1 0 0)']]){
+    await ev(stored?"localStorage.setItem('theme','light')":"localStorage.removeItem('theme')");
+    await reload();await wait('Array.isArray(window.__firstTheme)');
+    const first=await ev('window.__firstTheme');
+    assert.deepEqual(first,[theme,'hyatin-public',theme,background]);
+    report.firstPaint.push({stored,first});
+  }
+  await command('Page.removeScriptToEvaluateOnNewDocument',{identifier:firstFrame.result.identifier});
+ }
 
  // B. Four entrances, consent language/theme preservation, tutorial/exit restore, rapid agree
  await reset();
@@ -137,7 +159,7 @@ try{
  // D. Main report fixture: language/theme switching, ideal lifecycle, save guard
  await reset();
  await ev(`(async()=>{
-  const p='/chronogestalt/preview-073-5/';
+  const p='/chronogestalt/${namespace}/';
   const app=await import(p+'ui/app.mjs'),ui=await import(p+'ui/public-ui.mjs'),reg=await import(p+'candidate/preview-registry.mjs');
   const {sceneV2}=await import(p+'candidate/presentation-v2.mjs'),{runPreviewTimed}=await import(p+'candidate/run-v4.mjs');
   const {statesFor}=await import(p+'candidate/random-v4.mjs'),{CONFIGS}=await import(p+'candidate/strategies.mjs');
@@ -189,15 +211,77 @@ try{
  await click('#replay-ideal');await wait('window.__aw.active===2',10000);await click('#theme');await delay(150);assert.equal(await ev('window.__aw.active'),2);assert.equal(await status(),'Simulation running.');await click('#pause-ideal');await wait('window.__aw.active===0',10000);
  // save poster guarded against rapid double click
  await wait("!document.querySelector('#save-card').disabled",15000);
+ if(cinematic){
+  const posterReady="document.querySelector('#share-poster img:not([hidden])')?.naturalWidth===1080";
+  const posterUrl="document.querySelector('#share-poster img')?.src";
+  await command('Network.enable');
+  await command('Network.setBlockedURLs',{urls:['*/enposters/ChronoGestalt_ACTIVITY.png']});
+  await click('#save-card');
+  await wait("document.querySelector('#share-poster [role=status]')?.textContent.includes('Could not load')");
+  assert.equal(await ev(posterUrl),undefined);
+  await command('Network.setBlockedURLs',{urls:[]});
+  await ev(`window.__shares=0;window.__abortedFiles=0;window.__originalFetch=window.fetch;
+   navigator.canShare=({files})=>files?.[0]?.type==='image/png';
+   navigator.share=({files})=>{window.__shares++;window.__sharedFile=files[0];return new Promise((resolve,reject)=>{window.__rejectShare=reject;});};
+  `);
+  await click('#share-poster button');await wait(posterReady);
+  await wait("document.querySelector('.poster-actions button:last-child')?.textContent==='Share PNG'");
+  const english=await ev(posterUrl);
+  const filename='ChronoGestalt-ACTIVITY-en.png';
+  const approved=(JSON.parse(await readFile('ChronoGestalt_Character_Report_Pack/ChronoGestalt_Cinematic_Posters_10/poster-manifest.json','utf8'))).roles.ACTIVITY.en.sha256;
+  if(publicRun){
+   const downloadPath=join(profile,'downloads');
+   await mkdir(downloadPath);
+   await command('Browser.setDownloadBehavior',{behavior:'allow',downloadPath});
+   await click('.poster-actions button');
+   let bytes;
+   for(let attempt=0;attempt<100&&!bytes;attempt++){
+    bytes=await readFile(join(downloadPath,filename)).catch(error=>{if(error.code!=='ENOENT')throw error;});
+    if(!bytes)await delay(50);
+   }
+   assert(bytes,'Browser download from public HTTPS');
+   assert.equal(hash('sha256',bytes),approved);
+   report.publicDownload={filename,sha256:approved,bytes:bytes.length};
+  }
+  await click('#theme');assert.equal(await ev(posterUrl),english);
+  await ev("const share=document.querySelector('.poster-actions button:last-child');share.click();share.click()");
+  assert.equal(await ev('window.__shares'),1);
+  assert.deepEqual(await ev(`(async()=>{const f=window.__sharedFile;return [f.name,f.type,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')];})()`),
+   [filename,'image/png',approved]);
+  await ev("window.__rejectShare(new DOMException('cancel','AbortError'))");
+  assert.equal(await ev("document.querySelector('#share-poster [role=status]').textContent"),'');
+  await click('.poster-actions button:last-child');
+  await ev("window.__rejectShare(new Error('fixture share failure'))");
+  assert.match(await ev("document.querySelector('#share-poster [role=status]').textContent"),/Sharing failed/);
+  await click('#save-card');await ev("window.__canShare=navigator.canShare;navigator.canShare=()=>false");
+  await click('#save-card');await wait(posterReady);
+  assert(await ev("!!document.querySelector('.poster-actions a[href]')&&document.querySelectorAll('.poster-actions button').length===1"));
+  await ev("navigator.canShare=window.__canShare");
+  await ev(`window.fetch=(url,options)=>String(url).includes('/report/posters/')?new Promise((resolve,reject)=>{
+    options.signal.addEventListener('abort',()=>{window.__abortedFiles++;reject(options.signal.reason)},{once:true});
+  }):window.__originalFetch(url,options);`);
+  await click('#save-card');await click('#save-card');await wait(posterReady);
+  await delay(50);await click('#language');await wait(posterReady);
+  assert((await ev(posterUrl)).endsWith('/chposters/ChronoGestalt_ACTIVITY.png'));
+  await wait('window.__abortedFiles===1');
+  await click('#language');await wait(posterReady);assert.equal(await ev(posterUrl),english);
+  await ev("document.querySelector('#language').click();document.querySelector('#language').click()");
+  await wait(posterReady);assert.equal(await ev(posterUrl),english);
+  await click('#restart');await wait("document.querySelector('#app').dataset.screen==='landing'");
+  assert.equal(await ev("!!document.querySelector('#share-poster')"),false);
+  await wait('window.__abortedFiles>=2');
+  report.poster={imageFailureRetry:true,shareFileVerified:true,duplicateShareGuard:true,cancelSilent:true,shareErrorFallback:true,unsupportedFileFallback:true,themeStable:true,languageAbort:true,restartCleanup:true};
+ }else{
  await ev("window.__downloads=0;const orig=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download==='ChronoGestalt-result.png'){window.__downloads++;return;}return orig.call(this);};");
  await ev("document.querySelector('#save-card').click();document.querySelector('#save-card').click();");
  await wait('window.__downloads>=1',15000);await delay(400);assert.equal(await ev('window.__downloads'),1);assert.equal(await ev("document.querySelector('#save-card').disabled"),false);
  await shot('main-report-en');
  report.report={languageState:true,themeState:true,reportShownAt:1,idealLifecycle:true,idealLanguageAbort:true,idealThemeStable:true,saveGuard:true,downloads:1};
+ }
  // Extra report: settings unlock, language relay, play-again clears session
  await reset();
  await ev(`(async()=>{
-  const p='/chronogestalt/preview-073-5/';
+  const p='/chronogestalt/${namespace}/';
   const app=await import(p+'ui/app.mjs'),ui=await import(p+'ui/public-ui.mjs'),reg=await import(p+'candidate/preview-registry.mjs');
   app.configureGame({protocol:reg.PREVIEW_PROTOCOL,designUI:ui,directRounds:true,healthUI:null,
    extras:[{mode:'progress',title:['进度策略探索','Progress Strategy Lab'],length:['4轮 · 约4–5分钟','4 rounds · about 4–5 min'],description:['比较不同进度反馈方式','Compare different progress feedback styles']}],
@@ -229,7 +313,7 @@ try{
  await click('#simple');await wait("document.querySelector('#app').dataset.screen==='consent'");await click('#agree');await wait("document.querySelector('#app').dataset.screen==='tutorial'");assert.equal(await ev("!!document.querySelector('#practice')"),true);
  await click('.exit');await wait("document.querySelector('#app').dataset.screen==='exit'");await click('#confirm-exit');await wait("document.querySelector('#app').dataset.screen==='landing'");
  report.timingHealth={locked:true,cancelRelease:true,returnUnlock:true,cleanNextFlow:true};
- await writeFile(join(OUT,'acceptance.json'),JSON.stringify({status:'PASS',version:'0.7.3-preview.5',protocolVersion:'0.7.3-preview.3',publicRun,timestamp:new Date().toISOString(),report,issues},null,2));
  assert.deepEqual(issues,[]);
+ await writeFile(join(OUT,'acceptance.json'),JSON.stringify({status:'PASS',version,protocolVersion:'0.7.3-preview.3',publicRun,timestamp:new Date().toISOString(),report,issues},null,2));
  console.log('PASS interaction acceptance: consent/settings/challenges/exit/selection/report/ideal/extra/timing',JSON.stringify(report));
 }finally{socket?.close();chrome.kill('SIGTERM');await rm(profile,{recursive:true,force:true}).catch(()=>{});server?.close();}
