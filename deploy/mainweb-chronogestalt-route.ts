@@ -16,6 +16,13 @@ for (const asset of [...assets]) if (asset.startsWith("preview-073-2/")) assets.
 for (const asset of ["ui/hyatin-tokens.css", "ui/hyatin-public.css", "ui/public-ui.mjs", "ui/theme-init.js", "ui/fonts/geist-cyrillic-ext.woff2", "ui/fonts/geist-cyrillic.woff2", "ui/fonts/geist-vietnamese.woff2", "ui/fonts/geist-latin-ext.woff2", "ui/fonts/geist-latin.woff2", "ui/fonts/geist-mono-cyrillic-ext.woff2", "ui/fonts/geist-mono-cyrillic.woff2", "ui/fonts/geist-mono-symbols.woff2", "ui/fonts/geist-mono-vietnamese.woff2", "ui/fonts/geist-mono-latin-ext.woff2", "ui/fonts/geist-mono-latin.woff2"]) assets.add(`preview-073-3/${asset}`);
 for (const asset of [...assets]) if (asset.startsWith("preview-073-3/")) assets.add(asset.replace("preview-073-3/", "preview-073-4/"));
 for (const asset of [...assets]) if (asset.startsWith("preview-073-4/")) assets.add(asset.replace("preview-073-4/", "preview-073-5/"));
+for (const asset of [...assets]) if (asset.startsWith("preview-073-5/")) assets.add(asset.replace("preview-073-5/", "preview-073-6/"));
+assets.add("preview-073-6/ui/share-poster.mjs");
+for (const language of ["chposters", "enposters"]) {
+  for (const role of ["ACTIVITY", "CLARITY", "FLOW", "HARMONY", "INSUFFICIENT", "MINIMAL", "MIXED", "MOMENTUM", "RHYTHM", "SIGNAL"]) {
+    assets.add(`preview-073-6/report/posters/${language}/ChronoGestalt_${role}.png`);
+  }
+}
 function error(status: number) { return Response.json({error: status === 403 ? "demo_only" : status === 404 ? "not_found" : "preview_unavailable"}, {status, headers: {"cache-control":"no-store", "x-robots-tag":"noindex, nofollow"}}); }
 export async function GET(request: NextRequest) {
   const path = request.nextUrl.pathname;
