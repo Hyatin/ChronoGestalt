@@ -1,0 +1,107 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "qr": "https://hyatin.com/chronogestalt/",
+  "roles": {
+    "ACTIVITY": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_ACTIVITY.png",
+        "sha256": "587b181dac852b71385355cf17533d67a9fab32eec7ed45d74cc1bab1d953783"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_ACTIVITY.png",
+        "sha256": "6bd57b4f697d75b6d349800433479b15aeb14c08a7137d26513ba5b6dadf0fb5"
+      }
+    },
+    "CLARITY": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_CLARITY.png",
+        "sha256": "f01894da1cd6475173dfa71aa14385766fe0d994403c4d616b1cc163a9be88be"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_CLARITY.png",
+        "sha256": "3f0df6db79bb43905eeae9cefd9aef40059ba43002d57e3721001b764d5e78e4"
+      }
+    },
+    "FLOW": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_FLOW.png",
+        "sha256": "3c4a71251d7d51a12a1a7c05baf677bc5466ff7bb17a4bfcd5837b8832fbb318"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_FLOW.png",
+        "sha256": "c2a1cfff155ea0de8f16b56e7f903d0f4f1666259a8770f4b75b3f8d2b225d78"
+      }
+    },
+    "HARMONY": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_HARMONY.png",
+        "sha256": "dadbbf43916255c11e3f5d5fbcf88c6d1fdb2fc1a757a8e56857ddd324af9946"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_HARMONY.png",
+        "sha256": "b3ca1b64e07f4ae33b1ced40c562abad6f27966db80cc20c6d9b57325b56859e"
+      }
+    },
+    "INSUFFICIENT": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_INSUFFICIENT.png",
+        "sha256": "2092dea96a2a1e0681d4b60a520cd790e5b387a324aca5619e1b5d9cda074252"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_INSUFFICIENT.png",
+        "sha256": "ed34864736adef11a962409e335b25e5314e6e86df87ddf41e23ee416ceca683"
+      }
+    },
+    "MINIMAL": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_MINIMAL.png",
+        "sha256": "1275a9d7bde127f2f96303aa999774cef938b60358f6e766600c4171bdac9210"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_MINIMAL.png",
+        "sha256": "024d2df9a5e4f42ef55498e82650dcf1f8742e2aedc1cafdd84d5e07533c2942"
+      }
+    },
+    "MIXED": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_MIXED.png",
+        "sha256": "b113626c752d562b9c4613d17a4016089a44fb2471809f0197d6096fb0618957"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_MIXED.png",
+        "sha256": "7e37a6da6d0c62308240655af8356a41a96596bbb5ea4d5d3804360bbeda749d"
+      }
+    },
+    "MOMENTUM": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_MOMENTUM.png",
+        "sha256": "cc4805cc2f53f89bd185a370252c263d01babf6742fd4f9feba83f7dfcb59f55"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_MOMENTUM.png",
+        "sha256": "2d8698b419a7db443ea90d037777ad1b9f296d4accfaae269ccb38bb8da55d5f"
+      }
+    },
+    "RHYTHM": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_RHYTHM.png",
+        "sha256": "83564d5d84b999d8a8b82c293157a1cbed03c065ba02ffd0c7bc0563b47fc339"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_RHYTHM.png",
+        "sha256": "4d71539f0a33133a5cd28318b2a58f085a662f18ea2acec044d5995018626aec"
+      }
+    },
+    "SIGNAL": {
+      "zh": {
+        "path": "chposters/ChronoGestalt_SIGNAL.png",
+        "sha256": "d1923bbb0d81b68a045929f7b51ec2b002e17a4ff06518f16c21c65f0a8a995f"
+      },
+      "en": {
+        "path": "enposters/ChronoGestalt_SIGNAL.png",
+        "sha256": "0aa222f3ca2d5d19721b484aa8b5e5c2cec205fd5df52fc46f0b0422e3046f36"
+      }
+    }
+  }
+}
